@@ -124,6 +124,30 @@
             <div class="chart-axis"><span>2025 · baseline</span><span>2050</span><span>2075 · horizon</span></div>
             <p class="chart-note">D is shown as labor-share proxy; I is institutional-legitimacy proxy. The complete distribution and institutional states are multidimensional and are not reduced to these chart lines.</p>
           </section>
+          <section class="panel comparison-panel">
+            <div class="comparison-heading">
+              <div><div class="eyebrow">COUNTERFACTUALS · MULTI-OBJECTIVE VIEW</div><h3>Outcome trade-offs</h3><p>Compare the active run with a separate reference preset at the same year.</p></div>
+              <label class="reference-picker" for="compare-scenario">Reference preset
+                <select id="compare-scenario"><option value="baseline">Institutional inertia</option>
+<option value="redistribution">Strong redistribution</option>
+<option value="socialized">Socialized automation gains</option>
+<option value="population_decline">Population decline</option>
+<option value="concentrated">Decline + automation + concentration</option>
+<option value="shared_decline">Decline + automation + shared gains</option>
+<option value="boycott_exit">Boycott and capital exit</option>
+<option value="agi_concentrated">Concentrated AGI ownership</option>
+<option value="agi_shared">Shared AGI governance</option>
+<option value="energy_constraints">Energy and resource constraints</option>
+<option value="policy_capture">Political capture and policy lag</option>
+<option value="underconsumption">Productivity surplus / underconsumption</option>
+<option value="strong_demand">Strong demand feedback</option>
+<option value="weak_demand">Weak demand feedback</option></select>
+              </label>
+            </div>
+            <div class="comparison-cases"><span>ACTIVE <strong id="active-case-name">Baseline · current controls</strong></span><span>REFERENCE <strong id="reference-case-name">Institutional inertia</strong></span></div>
+            <div class="comparison-table" id="comparison-summary" aria-live="polite"></div>
+            <p class="chart-note">Deltas are shown in original units or percentage points. Favorable direction is metric-specific; no aggregate winner or universal welfare score is calculated.</p>
+          </section>
         </section>
 
         <aside class="insight-panel">

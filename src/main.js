@@ -7,7 +7,7 @@ import { DEFAULTS, runSimulation, scenarioConfig, getLayerValue, BASE_YEAR, END_
 import "./styles.css";
 
 const $ = id => document.getElementById(id);
-const state = { config: { ...DEFAULTS }, rows: [], year: BASE_YEAR, selected: "industrializing", layer: "population", playing: false, timer: null };
+const state = { config: { ...DEFAULTS }, rows: [], referenceRows: [], referenceScenario: "baseline", year: BASE_YEAR, selected: "industrializing", layer: "population", playing: false, timer: null };
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const layerNames = {
   population: "POPULATION INDEX", ai: "AI CAPABILITY INDEX",
@@ -279,6 +279,49 @@ function updateEvolutionChart(){
   svg.innerHTML=parts.join("");
   $("chart-year").textContent=state.year;
 }
+function updateComparison(row){
+  const reference=state.referenceRows[state.year-BASE_YEAR];
+  const presetNames={
+    baseline:"Institutional inertia",redistribution:"Strong redistribution",
+    socialized:"Socialized automation gains",population_decline:"Population decline",
+    concentrated:"Decline + automation + concentration",shared_decline:"Decline + automation + shared gains",
+    boycott_exit:"Boycott and capital exit",agi_concentrated:"Concentrated AGI ownership",
+    agi_shared:"Shared AGI governance",energy_constraints:"Energy and resource constraints",
+    policy_capture:"Political capture and policy lag",underconsumption:"Productivity surplus / underconsumption",
+    strong_demand:"Strong demand feedback",weak_demand:"Weak demand feedback"
+  };
+  $("active-case-name").textContent=presetNames[state.config.scenario]+" · current controls";
+  $("reference-case-name").textContent=presetNames[state.referenceScenario];
+  const metrics=[
+    {name:"Median consumption index",active:row.medianConsumptionIndex,reference:reference.medianConsumptionIndex,digits:1,unit:"",direction:1},
+    {name:"Bottom 20% consumption",active:row.bottom20Consumption,reference:reference.bottom20Consumption,digits:1,unit:"",direction:1},
+    {name:"Poverty proxy",active:row.povertyRate*100,reference:reference.povertyRate*100,digits:1,valueUnit:"%",unit:" pp",direction:-1},
+    {name:"Employment rate",active:row.employmentRate*100,reference:reference.employmentRate*100,digits:1,valueUnit:"%",unit:" pp",direction:1},
+    {name:"Labor share",active:row.laborShare*100,reference:reference.laborShare*100,digits:1,valueUnit:"%",unit:" pp",direction:1},
+    {name:"Institutional legitimacy",active:row.legitimacy,reference:reference.legitimacy,digits:1,valueUnit:"%",unit:" pp",direction:1},
+    {name:"Energy pressure",active:row.energyPressure*100,reference:reference.energyPressure*100,digits:1,valueUnit:"%",unit:" pp",direction:-1}
+  ];
+  const host=$("comparison-summary");
+  host.replaceChildren();
+  const header=document.createElement("div");
+  header.className="comparison-row comparison-header";
+  for(const label of ["Outcome","Active","Reference","Δ vs reference"]){
+    const cell=document.createElement("span");cell.textContent=label;header.append(cell);
+  }
+  host.append(header);
+  for(const metric of metrics){
+    const delta=metric.active-metric.reference;
+    const rowNode=document.createElement("div");
+    rowNode.className="comparison-row";
+    const name=document.createElement("span");name.className="comparison-metric";name.textContent=metric.name;
+    const active=document.createElement("strong");active.textContent=metric.active.toFixed(metric.digits)+(metric.valueUnit||"");
+    const ref=document.createElement("span");ref.textContent=metric.reference.toFixed(metric.digits)+(metric.valueUnit||"");
+    const change=document.createElement("strong");
+    change.textContent=(delta>0?"+":"")+delta.toFixed(metric.digits)+metric.unit;
+    change.className="comparison-delta "+(Math.abs(delta)<1e-8?"neutral":delta*metric.direction>=0?"favorable":"unfavorable");
+    rowNode.append(name,active,ref,change);host.append(rowNode);
+  }
+}
 function render(){
   const row=current(),base=state.rows[0];
   $("model-year").textContent=row.year;
@@ -304,6 +347,7 @@ function render(){
   updatePolicy(row);
   updateComposition(row.regions.find(r=>r.id===state.selected));
   updateEvolutionChart();
+  updateComparison(row);
   updateGlobe();
 }
 function selectRegion(id){state.selected=id;updateRegion();updateComposition(current().regions.find(r=>r.id===id));}
@@ -453,6 +497,11 @@ $("layer").addEventListener("change",event=>{state.layer=event.target.value;upda
 $("year").addEventListener("input",event=>{stop();state.year=+event.target.value;render();});
 $("play").addEventListener("click",play);
 $("export-csv").addEventListener("click",exportCSV);
+$("compare-scenario").addEventListener("change",event=>{
+  state.referenceScenario=event.target.value;
+  state.referenceRows=runSimulation(scenarioConfig(state.referenceScenario));
+  render();
+});
 $("step-back").addEventListener("click",()=>{stop();state.year=Math.max(BASE_YEAR,state.year-1);render();});
 $("step-forward").addEventListener("click",()=>{stop();state.year=Math.min(END_YEAR,state.year+1);render();});
 document.querySelectorAll(".region-option").forEach(button=>button.addEventListener("click",()=>selectRegion(button.dataset.region)));
@@ -462,6 +511,11 @@ $("reset").addEventListener("click",()=>{
     const id=key.replace(/[A-Z]/g,m=>"-"+m.toLowerCase());
     if($(id))$(id).value=value;
   }
-  state.year=BASE_YEAR;setConfigFromControls();
+  state.year=BASE_YEAR;
+  state.referenceScenario="baseline";
+  $("compare-scenario").value="baseline";
+  state.referenceRows=runSimulation(scenarioConfig("baseline"));
+  setConfigFromControls();
 });
+state.referenceRows=runSimulation(scenarioConfig(state.referenceScenario));
 state.rows=runSimulation(state.config);render();

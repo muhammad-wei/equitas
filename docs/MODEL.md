@@ -153,7 +153,7 @@ The labels denote parameter assumptions, not forecasts or claims about actual go
 
 ## 10. UI, reproducibility and export
 
-The web UI currently provides an interactive 3D Earth with country outlines and archetype markers, synthetic archetype overlays, timeline playback, year stepping, population/technology/welfare/labor/resource indicators, regional sector adoption/output breakdown, representative household distribution breakdown, a wide set of scenario controls, fourteen scenario presets, and long-form CSV export.
+The web UI currently provides an interactive 3D Earth with country outlines and archetype markers, synthetic archetype overlays, timeline playback, year stepping, population/technology/welfare/labor/resource indicators, regional sector adoption/output breakdown, representative household distribution breakdown, a wide set of scenario controls, fourteen scenario presets, a counterfactual comparison panel across seven outcome dimensions, and long-form CSV export.
 
 CSV records include simulation/scenario identifiers, year, region, sector, household group, variable, unit, synthetic-data source/classification tags, uncertainty status and a parameter snapshot. Data source is labelled synthetic-model; uncertainty is labelled not-quantified. A saved CSV is reproducible only when the same code version and complete parameter snapshot are retained.
 

@@ -14,6 +14,7 @@ Equitas is an exploratory simulator for studying how AI, robotics, population ch
 - Regional government revenue, expenditure, fiscal balance and debt stocks.
 - Energy availability constraints and consumption-to-demand-to-investment-to-capital feedback.
 - Fourteen scenario presets and controls for technology, demographics, distribution, fiscal policy, ownership, institutions and resources.
+- A counterfactual comparison panel for comparing active runs with a chosen reference preset across seven welfare, labor, institutional and resource measures, without inventing a composite score.
 - Long-form CSV export with parameter snapshots and synthetic-data provenance labels.
 - Automated tests for demographic and fiscal accounting, model bounds, normalized shares and reproducibility.
 
