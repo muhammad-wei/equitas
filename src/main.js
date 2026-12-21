@@ -151,7 +151,7 @@ function animate(){
   for(const [id,marker] of markers){
     const active=id===state.selected;
     marker.ring.scale.setScalar(active?1.28:1);
-    marker.ring.material.opacity=active?.95:.48;
+    marker.ring.material.opacity = active ? 0.95 : 0.48;
   }
   renderer.render(scene,camera);
 }
