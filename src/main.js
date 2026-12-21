@@ -59,7 +59,7 @@ const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();
 renderer.domElement.addEventListener("pointerdown",e=>{const rect=renderer.domElement.getBoundingClientRect();pointer.set((e.clientX-rect.left)/rect.width*2-1,-((e.clientY-rect.top)/rect.height)*2+1);raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects([...markers.values()].map(x=>x.marker));if(hits.length){selectRegion(hits[0].object.userData.region);}});
 function resize(){const w=host.clientWidth,h=host.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);}
 new ResizeObserver(resize).observe(host);resize();
-function animate(){requestAnimationFrame(animate);controls.update();for(const [id,m] of markers){const active=id===state.selected;m.ring.scale.setScalar(active?1.3:1);m.ring.material.opacity=active?.95:.55;}renderer.render(scene,camera);}
+function animate(){requestAnimationFrame(animate);controls.update();for(const [id,m] of markers){const active=id===state.selected;m.ring.scale.setScalar(active?1.3:1);m.ring.material.opacity=active ? 0.95 : 0.55;}renderer.render(scene,camera);}
 animate();
 
 function current(){return state.rows[state.year-BASE_YEAR];}
