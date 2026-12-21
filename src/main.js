@@ -117,8 +117,12 @@ renderer.domElement.addEventListener("click",event=>{
   const rect=renderer.domElement.getBoundingClientRect();
   pointer.set((event.clientX-rect.left)/rect.width*2-1,-((event.clientY-rect.top)/rect.height)*2+1);
   raycaster.setFromCamera(pointer,camera);
-  const hits=raycaster.intersectObjects([...markers.values()].map(x=>x.marker));
-  if(hits.length)selectRegion(hits[0].object.userData.region);
+  const markerHits=raycaster.intersectObjects([...markers.values()].map(x=>x.marker));
+  const globeHits=raycaster.intersectObject(globe,true);
+  // Do not allow selecting a marker hidden on the far side of the planet.
+  if(markerHits.length && (!globeHits.length || markerHits[0].distance < globeHits[0].distance)){
+    selectRegion(markerHits[0].object.userData.region);
+  }
 });
 function resize(){
   const width=host.clientWidth,height=host.clientHeight;
