@@ -46,9 +46,19 @@
             <div class="range-hint"><span>Weak</span><span>Strong</span></div>
           </div>
           <div class="control-group">
-            <div class="control-heading"><label for="fertility">Fertility trend</label><output id="fertility-value">−0.2%</output></div>
+            <div class="control-heading"><label for="fertility">Birth-rate adjustment</label><output id="fertility-value">−0.2%</output></div>
             <input id="fertility" type="range" min="-1.2" max="1" value="-0.2" step=".1" />
             <div class="range-hint"><span>Declining</span><span>Growing</span></div>
+          </div>
+          <div class="control-group">
+            <div class="control-heading"><label for="migration">Net migration adjustment</label><output id="migration-value">0.0‰</output></div>
+            <input id="migration" type="range" min="-3" max="3" value="0" step=".1" />
+            <div class="range-hint"><span>Net outflow</span><span>Net inflow</span></div>
+          </div>
+          <div class="control-group">
+            <div class="control-heading"><label for="task-substitution">Task substitution elasticity</label><output id="task-substitution-value">0.55</output></div>
+            <input id="task-substitution" type="range" min="0.1" max="1" value="0.55" step=".05" />
+            <div class="range-hint"><span>More complementarity</span><span>More substitution</span></div>
           </div>
           <button id="reset" class="button button-secondary">↺ Reset scenario</button>
           <p class="fine-print">All controls change a synthetic demonstration model. They are not empirical forecasts.</p>
@@ -57,7 +67,7 @@
         <section class="world-column">
           <div class="world-heading">
             <div><div class="eyebrow">PLANETARY OVERVIEW</div><h2>Earth system monitor</h2></div>
-            <div class="layer-control"><label for="layer">Visualize</label><select id="layer"><option value="population">Population</option><option value="ai">AI capability</option><option value="robotics">Robotics deployment</option><option value="prosperity">Median consumption</option><option value="inequality">Wealth concentration</option><option value="energy">Energy pressure</option></select></div>
+            <div class="layer-control"><label for="layer">Visualize</label><select id="layer"><option value="population">Population</option><option value="ai">AI capability</option><option value="robotics">Robotics deployment</option><option value="prosperity">Median consumption</option><option value="inequality">Wealth concentration</option><option value="energy">Energy pressure</option><option value="age">Age dependency</option><option value="productivity">Productivity</option></select></div>
           </div>
           <div class="globe-frame panel">
             <div class="globe-label"><span class="live-dot"></span><span id="globe-layer-name">POPULATION DENSITY INDEX</span></div>
@@ -74,7 +84,7 @@
             <article class="metric panel"><span class="metric-name">GLOBAL POPULATION</span><strong id="population-total">8.2B</strong><span class="metric-change" id="population-change">Baseline</span></article>
             <article class="metric panel"><span class="metric-name">AI CAPABILITY INDEX</span><strong id="ai-total">1.00×</strong><span class="metric-change" id="ai-change">Baseline</span></article>
             <article class="metric panel"><span class="metric-name">ROBOTICS PENETRATION</span><strong id="robotics-total">12%</strong><span class="metric-change" id="robotics-change">Baseline</span></article>
-            <article class="metric panel"><span class="metric-name">MEDIAN CONSUMPTION</span><strong id="consumption-total">$—</strong><span class="metric-change" id="consumption-change">Illustrative index</span></article>
+            <article class="metric panel"><span class="metric-name">PROSPERITY PROXY</span><strong id="consumption-total">$—</strong><span class="metric-change" id="consumption-change">Illustrative index</span></article>
           </div>
         </section>
 
@@ -90,9 +100,11 @@
             </div>
             <div class="region-stats">
               <div><span>Population</span><strong id="region-pop">4.8B</strong></div>
-              <div><span>AI capability</span><strong id="region-ai">1.00×</strong></div>
-              <div><span>Robot adoption</span><strong id="region-robots">12%</strong></div>
-              <div><span>Prosperity index</span><strong id="region-prosperity">50 / 100</strong></div>
+              <div><span>Working-age share</span><strong id="region-working">68%</strong></div>
+              <div><span>Age dependency</span><strong id="region-dependency">47%</strong></div>
+              <div><span>AI access</span><strong id="region-ai-access">34%</strong></div>
+              <div><span>Robotics adoption</span><strong id="region-robots">12%</strong></div>
+              <div><span>Prosperity proxy</span><strong id="region-prosperity">50 / 100</strong></div>
             </div>
           </section>
           <section class="panel policy-card">
@@ -104,7 +116,7 @@
             <div class="policy-row"><span>Institutional legitimacy</span><strong id="policy-legitimacy">62%</strong></div><div class="bar"><i id="bar-legitimacy"></i></div>
             <div class="policy-event" id="policy-event"><span class="event-dot"></span><span>Awaiting simulation. Policy events will appear as the model evolves.</span></div>
           </section>
-          <section class="panel note-card"><div class="eyebrow">MODEL TRANSPARENCY</div><p>Three macro-regions · five sectors · annual steps · 2025–2075. Synthetic starting conditions and illustrative transition rules.</p><a href="https://github.com/muhammad-wei/equitas" target="_blank" rel="noreferrer">Explore source & assumptions ↗</a></section>
+          <section class="panel note-card"><div class="eyebrow">MODEL TRANSPARENCY</div><p>Three synthetic macro-regions · annual cohort accounting · 2025–2075. Synthetic starting conditions; illustrative transition rules.</p><a href="https://github.com/muhammad-wei/equitas" target="_blank" rel="noreferrer">Explore source & assumptions ↗</a></section>
         </aside>
       </main>
       <footer class="footer"><span>EQUITAS RESEARCH PROTOTYPE</span><span>NOT A FORECAST · SYNTHETIC DATA · MODEL 0.1.0</span></footer>
