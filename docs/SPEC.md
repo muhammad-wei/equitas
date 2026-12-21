@@ -2,31 +2,31 @@
 
 # Earth Distribution–AI–Robotics–Population–Productivity–Consumption–Institutions Evolutionary Simulator
 
-SYSTEM DYNAMICS · AGENT-BASED MODELING · POLITICAL ECONOMY · LABOR ECONOMICS · AI &amp; ROBOTICS ECONOMICS · POPULATION ECONOMICS · PUBLIC POLICY
+SYSTEM DYNAMICS · AGENT-BASED MODELING · POLITICAL ECONOMY · LABOR ECONOMICS · AI & ROBOTICS ECONOMICS · POPULATION ECONOMICS · PUBLIC POLICY
 
-**Document type\:** System Design &amp; Research Specification (SDD)
-**Specification version\:** 1.0
-**Status\:** Proposed — Research and Development
-**Model period\:** 2000–2100
-**Primary implementation\:** Python-based simulation engine
-**Architecture\:** Hybrid System Dynamics (SD) + Agent-Based Modeling (ABM)
-**Primary objective\:** Investigate the conditional evolution of economic distribution, institutions, population, productivity, and human welfare under increasingly capable AI and robotics.
+**Document type:** System Design & Research Specification (SDD)
+**Specification version:** 1.0
+**Status:** Proposed — Research and Development
+**Model period:** 2000–2100
+**Primary implementation:** Python-based simulation engine
+**Architecture:** Hybrid System Dynamics (SD) + Agent-Based Modeling (ABM)
+**Primary objective:** Investigate the conditional evolution of economic distribution, institutions, population, productivity, and human welfare under increasingly capable AI and robotics.
 
 ---
 
-# 1\. Core System and Evolutionary Objectives
+# 1. Core System and Evolutionary Objectives
 
 ## 1.1 Fundamental Modeling Principle
 
 The simulator must not assume that technological progress, population decline, or any particular institutional arrangement inevitably produces a predetermined economic or political outcome.
 
-The model's central research problem is\:
+The model's central research problem is:
 
 **Under what combinations of technological development, automation ownership, population dynamics, resource constraints, consumption behavior, distribution mechanisms, and institutional conditions can different economic systems emerge, persist, or fail?**
 
 The model must treat society as an evolving, adaptive, interconnected system.
 
-Its core consists of seven coupled state variables\:
+Its core consists of seven coupled state variables:
 
 \[
 X(t)=\{A(t),R(t),D(t),P(t),Q(t),C(t),I(t)\}
@@ -40,7 +40,7 @@ These variables must evolve through explicit mechanisms and feedback relationshi
 
 Represents the development, deployment, accessibility, and ownership concentration of AI capabilities.
 
-Subcomponents\:
+Subcomponents:
 
 - AI capability and model performance.
 - Algorithmic efficiency.
@@ -53,7 +53,7 @@ Subcomponents\:
 - AI capability diffusion between regions.
 - Dependence on energy, semiconductor production, and critical infrastructure.
 
-Important distinction\:
+Important distinction:
 
 AI capability is not equivalent to economic productivity.
 
@@ -63,7 +63,7 @@ An AI system can become substantially more capable without producing equivalent 
 
 Represents the penetration of AI-enabled physical automation into production and services.
 
-Subcomponents\:
+Subcomponents:
 
 - Industrial robot penetration.
 - Service robot penetration.
@@ -81,7 +81,7 @@ Subcomponents\:
 - Robot utilization and downtime.
 - Hardware depreciation and replacement.
 
-The model must distinguish\:
+The model must distinguish:
 
 1. Technically automatable tasks.
 2. Economically viable automation.
@@ -96,7 +96,7 @@ Represents the mechanisms through which economic output, ownership income, produ
 
 D must be a multidimensional state, not a single redistribution coefficient.
 
-Subcomponents\:
+Subcomponents:
 
 | Dimension | Variables |
 |--------|--------|
@@ -114,7 +114,7 @@ Subcomponents\:
 
 The model must permit different combinations of these mechanisms.
 
-For example\:
+For example:
 
 - High taxation with weak public services.
 - Low taxation with strong employee ownership.
@@ -129,7 +129,7 @@ These arrangements must not be treated as equivalent.
 
 Represents the size, composition, movement, and economic participation of the population.
 
-Subcomponents\:
+Subcomponents:
 
 - Total population.
 - Age distribution.
@@ -150,7 +150,7 @@ Subcomponents\:
 
 Population dynamics must be endogenous where possible.
 
-Fertility decisions must respond to\:
+Fertility decisions must respond to:
 
 - Household income.
 - Housing affordability.
@@ -170,7 +170,7 @@ Its effects must be mediated through economic and political mechanisms.
 
 Represents the economy's capacity to produce goods and services.
 
-Subcomponents\:
+Subcomponents:
 
 - Total factor productivity (TFP).
 - Labor productivity.
@@ -187,7 +187,7 @@ Subcomponents\:
 - Organizational efficiency.
 - Automation productivity gains.
 
-The model must distinguish\:
+The model must distinguish:
 
 \[
 \text{Productivity}
@@ -205,7 +205,7 @@ Increasing productivity does not guarantee increasing consumption or welfare.
 
 Represents the consumption of goods and services by households and governments.
 
-Subcomponents\:
+Subcomponents:
 
 - Household consumption.
 - Public service consumption.
@@ -231,7 +231,7 @@ A population can have substantial unmet needs while firms simultaneously experie
 
 Represents the rules, organizations, political structures, and enforcement capabilities governing economic activity.
 
-Subcomponents\:
+Subcomponents:
 
 - Property rights.
 - Ownership arrangements.
@@ -264,11 +264,20 @@ The simulator must explicitly implement the following feedback mechanisms.
 
 ### Loop 1: Technology–Productivity–Distribution–Demand
 
-\#chatgpt-mermaid-\_r_g5\_{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:16px;fill:rgb(237, 237, 237);}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#chatgpt-mermaid-\_r_g5\_ .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_g5\_ .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_g5\_ .error-icon{fill:rgb(48, 48, 48);}#chatgpt-mermaid-\_r_g5\_ .error-text{fill:rgb(237, 237, 237);stroke:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_g5\_ .edge-thickness-normal{stroke-width:1px;}#chatgpt-mermaid-\_r_g5\_ .edge-thickness-thick{stroke-width:3.5px;}#chatgpt-mermaid-\_r_g5\_ .edge-pattern-solid{stroke-dasharray:0;}#chatgpt-mermaid-\_r_g5\_ .edge-thickness-invisible{stroke-width:0;fill:none;}#chatgpt-mermaid-\_r_g5\_ .edge-pattern-dashed{stroke-dasharray:3;}#chatgpt-mermaid-\_r_g5\_ .edge-pattern-dotted{stroke-dasharray:2;}#chatgpt-mermaid-\_r_g5\_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_g5\_ .marker.cross{stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_g5\_ svg{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:16px;}#chatgpt-mermaid-\_r_g5\_ p{margin:0;}#chatgpt-mermaid-\_r_g5\_ .label{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_g5\_ .cluster-label text{fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_g5\_ .cluster-label span{color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_g5\_ .cluster-label span p{background-color:transparent;}#chatgpt-mermaid-\_r_g5\_ .label text,#chatgpt-mermaid-\_r_g5\_ span{fill:rgb(237, 237, 237);color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_g5\_ .node rect,#chatgpt-mermaid-\_r_g5\_ .node circle,#chatgpt-mermaid-\_r_g5\_ .node ellipse,#chatgpt-mermaid-\_r_g5\_ .node polygon,#chatgpt-mermaid-\_r_g5\_ .node path{fill:rgb(9, 23, 44);stroke:rgb(31, 78, 148);stroke-width:1px;}#chatgpt-mermaid-\_r_g5\_ .rough-node .label text,#chatgpt-mermaid-\_r_g5\_ .node .label text,#chatgpt-mermaid-\_r_g5\_ .image-shape .label,#chatgpt-mermaid-\_r_g5\_ .icon-shape .label{text-anchor:middle;}#chatgpt-mermaid-\_r_g5\_ .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#chatgpt-mermaid-\_r_g5\_ .rough-node .label,#chatgpt-mermaid-\_r_g5\_ .node .label,#chatgpt-mermaid-\_r_g5\_ .image-shape .label,#chatgpt-mermaid-\_r_g5\_ .icon-shape .label{text-align:center;}#chatgpt-mermaid-\_r_g5\_ .node.clickable{cursor:pointer;}#chatgpt-mermaid-\_r_g5\_ .root .anchor path{fill:rgb(175, 175, 175)!important;stroke-width:0;stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_g5\_ .arrowheadPath{fill:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_g5\_ .edgePath .path{stroke:rgb(175, 175, 175);stroke-width:1px;}#chatgpt-mermaid-\_r_g5\_ .flowchart-link{stroke:rgb(175, 175, 175);fill:none;}#chatgpt-mermaid-\_r_g5\_ .edgeLabel{background-color:rgb(0, 0, 0);text-align:center;}#chatgpt-mermaid-\_r_g5\_ .edgeLabel p{background-color:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_g5\_ .edgeLabel rect{opacity:0.5;background-color:rgb(0, 0, 0);fill:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_g5\_ .labelBkg{background-color:rgba(0, 0, 0, 0.5);}#chatgpt-mermaid-\_r_g5\_ .cluster rect{fill:rgb(48, 48, 48);stroke:rgba(255, 255, 255, 0.15);stroke-width:1px;}#chatgpt-mermaid-\_r_g5\_ .cluster text{fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_g5\_ .cluster span{color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_g5\_ div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:12px;background:rgb(48, 48, 48);border:1px solid rgba(255, 255, 255, 0.15);border-radius:2px;pointer-events:none;z-index:100;}#chatgpt-mermaid-\_r_g5\_ .flowchartTitleText{text-anchor:middle;font-size:18px;fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_g5\_ rect.text{fill:none;stroke-width:0;}#chatgpt-mermaid-\_r_g5\_ .icon-shape,#chatgpt-mermaid-\_r_g5\_ .image-shape{background-color:rgb(0, 0, 0);text-align:center;}#chatgpt-mermaid-\_r_g5\_ .icon-shape p,#chatgpt-mermaid-\_r_g5\_ .image-shape p{background-color:rgb(0, 0, 0);padding:2px;}#chatgpt-mermaid-\_r_g5\_ .icon-shape .label rect,#chatgpt-mermaid-\_r_g5\_ .image-shape .label rect{opacity:0.5;background-color:rgb(0, 0, 0);fill:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_g5\_ .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#chatgpt-mermaid-\_r_g5\_ .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#chatgpt-mermaid-\_r_g5\_ .node .neo-node{stroke:rgb(31, 78, 148);}#chatgpt-mermaid-\_r_g5\_ [data-look="neo"].node rect,#chatgpt-mermaid-\_r_g5\_ [data-look="neo"].cluster rect,#chatgpt-mermaid-\_r_g5\_ [data-look="neo"].node polygon{stroke:url(#chatgpt-mermaid-\_r_g5\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_g5\_ [data-look="neo"].swimlane.cluster rect{filter:none;}#chatgpt-mermaid-\_r_g5\_ [data-look="neo"].node path{stroke:url(#chatgpt-mermaid-\_r_g5\_-gradient);stroke-width:1px;}#chatgpt-mermaid-\_r_g5\_ [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_g5\_ [data-look="neo"].node .neo-line path{stroke:rgb(31, 78, 148);filter:none;}#chatgpt-mermaid-\_r_g5\_ [data-look="neo"].node circle{stroke:url(#chatgpt-mermaid-\_r_g5\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_g5\_ [data-look="neo"].node circle .state-start{fill:#000000;}#chatgpt-mermaid-\_r_g5\_ [data-look="neo"].icon-shape .icon{fill:url(#chatgpt-mermaid-\_r_g5\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_g5\_ [data-look="neo"].icon-shape .icon-neo path{stroke:url(#chatgpt-mermaid-\_r_g5\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_g5\_ .node text{font-size:14px;font-weight:600;letter-spacing:normal;fill:rgb(153, 206, 255);}#chatgpt-mermaid-\_r_g5\_ .edgeLabels text{font-size:13px;font-weight:600;letter-spacing:-0.08px;fill:rgb(153, 206, 255);}#chatgpt-mermaid-\_r_g5\_ .node tspan[font-weight="normal"],#chatgpt-mermaid-\_r_g5\_ .edgeLabels tspan[font-weight="normal"]{font-weight:600;}#chatgpt-mermaid-\_r_g5\_ .edgeLabel .label rect{opacity:1;rx:13px;ry:13px;fill:rgb(0, 14, 26);stroke:rgb(26, 62, 95);stroke-width:1px;}#chatgpt-mermaid-\_r_g5\_ .node rect,#chatgpt-mermaid-\_r_g5\_ .node circle,#chatgpt-mermaid-\_r_g5\_ .node ellipse,#chatgpt-mermaid-\_r_g5\_ .node polygon,#chatgpt-mermaid-\_r_g5\_ .node path{fill:rgb(0, 40, 77);stroke:rgba(255, 255, 255, 0.1);stroke-width:1px;}#chatgpt-mermaid-\_r_g5\_ .node rect{rx:16px;ry:16px;}#chatgpt-mermaid-\_r_g5\_ .mermaid-decision .label-container{fill:rgb(0, 14, 26);stroke:rgb(26, 62, 95);stroke-dasharray:2,2;}#chatgpt-mermaid-\_r_g5\_ .edgePaths .flowchart-link{stroke:rgb(175, 175, 175);stroke-width:1px;stroke-linecap:round;stroke-linejoin:round;}#chatgpt-mermaid-\_r_g5\_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_g5\_ :root{--mermaid-font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";}AI capability AProductivity QAutomation RProfits, wages and labor shareDistribution regime DTaxes and public servicesHousehold and publicconsumptionAggregate demandInvestment and capitalformation
+```mermaid
+flowchart LR
+  A[AI capability] --> R[Automation adoption]
+  R --> Q[Productivity and output]
+  Q --> S[Profits, wages and labor share]
+  S --> D[Distribution regime]
+  D --> G[Taxes and public services]
+  G --> C[Household and public consumption]
+  C --> AD[Aggregate demand]
+  AD --> K[Investment and capital formation]
+  K --> A
+```
 
-
-
-Interpretation\:
+Interpretation:
 
 - AI and automation can increase productivity.
 - Productivity gains can increase profits and wages.
@@ -280,9 +289,17 @@ The relationship between productivity and consumption must not be assumed positi
 
 ### Loop 2: Automation–Labor Substitution–Ownership
 
-\#chatgpt-mermaid-\_r_g6\_{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:16px;fill:rgb(237, 237, 237);}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#chatgpt-mermaid-\_r_g6\_ .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_g6\_ .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_g6\_ .error-icon{fill:rgb(48, 48, 48);}#chatgpt-mermaid-\_r_g6\_ .error-text{fill:rgb(237, 237, 237);stroke:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_g6\_ .edge-thickness-normal{stroke-width:1px;}#chatgpt-mermaid-\_r_g6\_ .edge-thickness-thick{stroke-width:3.5px;}#chatgpt-mermaid-\_r_g6\_ .edge-pattern-solid{stroke-dasharray:0;}#chatgpt-mermaid-\_r_g6\_ .edge-thickness-invisible{stroke-width:0;fill:none;}#chatgpt-mermaid-\_r_g6\_ .edge-pattern-dashed{stroke-dasharray:3;}#chatgpt-mermaid-\_r_g6\_ .edge-pattern-dotted{stroke-dasharray:2;}#chatgpt-mermaid-\_r_g6\_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_g6\_ .marker.cross{stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_g6\_ svg{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:16px;}#chatgpt-mermaid-\_r_g6\_ p{margin:0;}#chatgpt-mermaid-\_r_g6\_ .label{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_g6\_ .cluster-label text{fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_g6\_ .cluster-label span{color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_g6\_ .cluster-label span p{background-color:transparent;}#chatgpt-mermaid-\_r_g6\_ .label text,#chatgpt-mermaid-\_r_g6\_ span{fill:rgb(237, 237, 237);color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_g6\_ .node rect,#chatgpt-mermaid-\_r_g6\_ .node circle,#chatgpt-mermaid-\_r_g6\_ .node ellipse,#chatgpt-mermaid-\_r_g6\_ .node polygon,#chatgpt-mermaid-\_r_g6\_ .node path{fill:rgb(9, 23, 44);stroke:rgb(31, 78, 148);stroke-width:1px;}#chatgpt-mermaid-\_r_g6\_ .rough-node .label text,#chatgpt-mermaid-\_r_g6\_ .node .label text,#chatgpt-mermaid-\_r_g6\_ .image-shape .label,#chatgpt-mermaid-\_r_g6\_ .icon-shape .label{text-anchor:middle;}#chatgpt-mermaid-\_r_g6\_ .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#chatgpt-mermaid-\_r_g6\_ .rough-node .label,#chatgpt-mermaid-\_r_g6\_ .node .label,#chatgpt-mermaid-\_r_g6\_ .image-shape .label,#chatgpt-mermaid-\_r_g6\_ .icon-shape .label{text-align:center;}#chatgpt-mermaid-\_r_g6\_ .node.clickable{cursor:pointer;}#chatgpt-mermaid-\_r_g6\_ .root .anchor path{fill:rgb(175, 175, 175)!important;stroke-width:0;stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_g6\_ .arrowheadPath{fill:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_g6\_ .edgePath .path{stroke:rgb(175, 175, 175);stroke-width:1px;}#chatgpt-mermaid-\_r_g6\_ .flowchart-link{stroke:rgb(175, 175, 175);fill:none;}#chatgpt-mermaid-\_r_g6\_ .edgeLabel{background-color:rgb(0, 0, 0);text-align:center;}#chatgpt-mermaid-\_r_g6\_ .edgeLabel p{background-color:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_g6\_ .edgeLabel rect{opacity:0.5;background-color:rgb(0, 0, 0);fill:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_g6\_ .labelBkg{background-color:rgba(0, 0, 0, 0.5);}#chatgpt-mermaid-\_r_g6\_ .cluster rect{fill:rgb(48, 48, 48);stroke:rgba(255, 255, 255, 0.15);stroke-width:1px;}#chatgpt-mermaid-\_r_g6\_ .cluster text{fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_g6\_ .cluster span{color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_g6\_ div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:12px;background:rgb(48, 48, 48);border:1px solid rgba(255, 255, 255, 0.15);border-radius:2px;pointer-events:none;z-index:100;}#chatgpt-mermaid-\_r_g6\_ .flowchartTitleText{text-anchor:middle;font-size:18px;fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_g6\_ rect.text{fill:none;stroke-width:0;}#chatgpt-mermaid-\_r_g6\_ .icon-shape,#chatgpt-mermaid-\_r_g6\_ .image-shape{background-color:rgb(0, 0, 0);text-align:center;}#chatgpt-mermaid-\_r_g6\_ .icon-shape p,#chatgpt-mermaid-\_r_g6\_ .image-shape p{background-color:rgb(0, 0, 0);padding:2px;}#chatgpt-mermaid-\_r_g6\_ .icon-shape .label rect,#chatgpt-mermaid-\_r_g6\_ .image-shape .label rect{opacity:0.5;background-color:rgb(0, 0, 0);fill:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_g6\_ .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#chatgpt-mermaid-\_r_g6\_ .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#chatgpt-mermaid-\_r_g6\_ .node .neo-node{stroke:rgb(31, 78, 148);}#chatgpt-mermaid-\_r_g6\_ [data-look="neo"].node rect,#chatgpt-mermaid-\_r_g6\_ [data-look="neo"].cluster rect,#chatgpt-mermaid-\_r_g6\_ [data-look="neo"].node polygon{stroke:url(#chatgpt-mermaid-\_r_g6\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_g6\_ [data-look="neo"].swimlane.cluster rect{filter:none;}#chatgpt-mermaid-\_r_g6\_ [data-look="neo"].node path{stroke:url(#chatgpt-mermaid-\_r_g6\_-gradient);stroke-width:1px;}#chatgpt-mermaid-\_r_g6\_ [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_g6\_ [data-look="neo"].node .neo-line path{stroke:rgb(31, 78, 148);filter:none;}#chatgpt-mermaid-\_r_g6\_ [data-look="neo"].node circle{stroke:url(#chatgpt-mermaid-\_r_g6\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_g6\_ [data-look="neo"].node circle .state-start{fill:#000000;}#chatgpt-mermaid-\_r_g6\_ [data-look="neo"].icon-shape .icon{fill:url(#chatgpt-mermaid-\_r_g6\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_g6\_ [data-look="neo"].icon-shape .icon-neo path{stroke:url(#chatgpt-mermaid-\_r_g6\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_g6\_ .node text{font-size:14px;font-weight:600;letter-spacing:normal;fill:rgb(153, 206, 255);}#chatgpt-mermaid-\_r_g6\_ .edgeLabels text{font-size:13px;font-weight:600;letter-spacing:-0.08px;fill:rgb(153, 206, 255);}#chatgpt-mermaid-\_r_g6\_ .node tspan[font-weight="normal"],#chatgpt-mermaid-\_r_g6\_ .edgeLabels tspan[font-weight="normal"]{font-weight:600;}#chatgpt-mermaid-\_r_g6\_ .edgeLabel .label rect{opacity:1;rx:13px;ry:13px;fill:rgb(0, 14, 26);stroke:rgb(26, 62, 95);stroke-width:1px;}#chatgpt-mermaid-\_r_g6\_ .node rect,#chatgpt-mermaid-\_r_g6\_ .node circle,#chatgpt-mermaid-\_r_g6\_ .node ellipse,#chatgpt-mermaid-\_r_g6\_ .node polygon,#chatgpt-mermaid-\_r_g6\_ .node path{fill:rgb(0, 40, 77);stroke:rgba(255, 255, 255, 0.1);stroke-width:1px;}#chatgpt-mermaid-\_r_g6\_ .node rect{rx:16px;ry:16px;}#chatgpt-mermaid-\_r_g6\_ .mermaid-decision .label-container{fill:rgb(0, 14, 26);stroke:rgb(26, 62, 95);stroke-dasharray:2,2;}#chatgpt-mermaid-\_r_g6\_ .edgePaths .flowchart-link{stroke:rgb(175, 175, 175);stroke-width:1px;stroke-linecap:round;stroke-linejoin:round;}#chatgpt-mermaid-\_r_g6\_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_g6\_ :root{--mermaid-font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";}AI capabilityAutomation penetrationLabor substitutionWages and labor bargainingpowerDistribution regimeOwnership of automationgainsHousehold income and welfareInstitutional legitimacy
-
-
+```mermaid
+flowchart LR
+  A[AI capability] --> R[Automation deployment]
+  R --> T[Task substitution and complementarity]
+  T --> L[Labor demand and bargaining power]
+  L --> O[Ownership and distribution of gains]
+  O --> H[Household income and welfare]
+  H --> I[Institutional legitimacy]
+  I --> D[Policy and ownership rules]
+  D --> O
+```
 
 Automation can increase the bargaining power of capital owners by reducing dependence on labor.
 
@@ -292,11 +309,19 @@ The model must calculate which mechanisms dominate under different parameter com
 
 ### Loop 3: Population–Labor Supply–Fiscal Capacity
 
-\#chatgpt-mermaid-\_r_g7\_{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:16px;fill:rgb(237, 237, 237);}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#chatgpt-mermaid-\_r_g7\_ .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_g7\_ .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_g7\_ .error-icon{fill:rgb(48, 48, 48);}#chatgpt-mermaid-\_r_g7\_ .error-text{fill:rgb(237, 237, 237);stroke:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_g7\_ .edge-thickness-normal{stroke-width:1px;}#chatgpt-mermaid-\_r_g7\_ .edge-thickness-thick{stroke-width:3.5px;}#chatgpt-mermaid-\_r_g7\_ .edge-pattern-solid{stroke-dasharray:0;}#chatgpt-mermaid-\_r_g7\_ .edge-thickness-invisible{stroke-width:0;fill:none;}#chatgpt-mermaid-\_r_g7\_ .edge-pattern-dashed{stroke-dasharray:3;}#chatgpt-mermaid-\_r_g7\_ .edge-pattern-dotted{stroke-dasharray:2;}#chatgpt-mermaid-\_r_g7\_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_g7\_ .marker.cross{stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_g7\_ svg{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:16px;}#chatgpt-mermaid-\_r_g7\_ p{margin:0;}#chatgpt-mermaid-\_r_g7\_ .label{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_g7\_ .cluster-label text{fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_g7\_ .cluster-label span{color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_g7\_ .cluster-label span p{background-color:transparent;}#chatgpt-mermaid-\_r_g7\_ .label text,#chatgpt-mermaid-\_r_g7\_ span{fill:rgb(237, 237, 237);color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_g7\_ .node rect,#chatgpt-mermaid-\_r_g7\_ .node circle,#chatgpt-mermaid-\_r_g7\_ .node ellipse,#chatgpt-mermaid-\_r_g7\_ .node polygon,#chatgpt-mermaid-\_r_g7\_ .node path{fill:rgb(9, 23, 44);stroke:rgb(31, 78, 148);stroke-width:1px;}#chatgpt-mermaid-\_r_g7\_ .rough-node .label text,#chatgpt-mermaid-\_r_g7\_ .node .label text,#chatgpt-mermaid-\_r_g7\_ .image-shape .label,#chatgpt-mermaid-\_r_g7\_ .icon-shape .label{text-anchor:middle;}#chatgpt-mermaid-\_r_g7\_ .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#chatgpt-mermaid-\_r_g7\_ .rough-node .label,#chatgpt-mermaid-\_r_g7\_ .node .label,#chatgpt-mermaid-\_r_g7\_ .image-shape .label,#chatgpt-mermaid-\_r_g7\_ .icon-shape .label{text-align:center;}#chatgpt-mermaid-\_r_g7\_ .node.clickable{cursor:pointer;}#chatgpt-mermaid-\_r_g7\_ .root .anchor path{fill:rgb(175, 175, 175)!important;stroke-width:0;stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_g7\_ .arrowheadPath{fill:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_g7\_ .edgePath .path{stroke:rgb(175, 175, 175);stroke-width:1px;}#chatgpt-mermaid-\_r_g7\_ .flowchart-link{stroke:rgb(175, 175, 175);fill:none;}#chatgpt-mermaid-\_r_g7\_ .edgeLabel{background-color:rgb(0, 0, 0);text-align:center;}#chatgpt-mermaid-\_r_g7\_ .edgeLabel p{background-color:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_g7\_ .edgeLabel rect{opacity:0.5;background-color:rgb(0, 0, 0);fill:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_g7\_ .labelBkg{background-color:rgba(0, 0, 0, 0.5);}#chatgpt-mermaid-\_r_g7\_ .cluster rect{fill:rgb(48, 48, 48);stroke:rgba(255, 255, 255, 0.15);stroke-width:1px;}#chatgpt-mermaid-\_r_g7\_ .cluster text{fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_g7\_ .cluster span{color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_g7\_ div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:12px;background:rgb(48, 48, 48);border:1px solid rgba(255, 255, 255, 0.15);border-radius:2px;pointer-events:none;z-index:100;}#chatgpt-mermaid-\_r_g7\_ .flowchartTitleText{text-anchor:middle;font-size:18px;fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_g7\_ rect.text{fill:none;stroke-width:0;}#chatgpt-mermaid-\_r_g7\_ .icon-shape,#chatgpt-mermaid-\_r_g7\_ .image-shape{background-color:rgb(0, 0, 0);text-align:center;}#chatgpt-mermaid-\_r_g7\_ .icon-shape p,#chatgpt-mermaid-\_r_g7\_ .image-shape p{background-color:rgb(0, 0, 0);padding:2px;}#chatgpt-mermaid-\_r_g7\_ .icon-shape .label rect,#chatgpt-mermaid-\_r_g7\_ .image-shape .label rect{opacity:0.5;background-color:rgb(0, 0, 0);fill:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_g7\_ .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#chatgpt-mermaid-\_r_g7\_ .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#chatgpt-mermaid-\_r_g7\_ .node .neo-node{stroke:rgb(31, 78, 148);}#chatgpt-mermaid-\_r_g7\_ [data-look="neo"].node rect,#chatgpt-mermaid-\_r_g7\_ [data-look="neo"].cluster rect,#chatgpt-mermaid-\_r_g7\_ [data-look="neo"].node polygon{stroke:url(#chatgpt-mermaid-\_r_g7\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_g7\_ [data-look="neo"].swimlane.cluster rect{filter:none;}#chatgpt-mermaid-\_r_g7\_ [data-look="neo"].node path{stroke:url(#chatgpt-mermaid-\_r_g7\_-gradient);stroke-width:1px;}#chatgpt-mermaid-\_r_g7\_ [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_g7\_ [data-look="neo"].node .neo-line path{stroke:rgb(31, 78, 148);filter:none;}#chatgpt-mermaid-\_r_g7\_ [data-look="neo"].node circle{stroke:url(#chatgpt-mermaid-\_r_g7\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_g7\_ [data-look="neo"].node circle .state-start{fill:#000000;}#chatgpt-mermaid-\_r_g7\_ [data-look="neo"].icon-shape .icon{fill:url(#chatgpt-mermaid-\_r_g7\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_g7\_ [data-look="neo"].icon-shape .icon-neo path{stroke:url(#chatgpt-mermaid-\_r_g7\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_g7\_ .node text{font-size:14px;font-weight:600;letter-spacing:normal;fill:rgb(153, 206, 255);}#chatgpt-mermaid-\_r_g7\_ .edgeLabels text{font-size:13px;font-weight:600;letter-spacing:-0.08px;fill:rgb(153, 206, 255);}#chatgpt-mermaid-\_r_g7\_ .node tspan[font-weight="normal"],#chatgpt-mermaid-\_r_g7\_ .edgeLabels tspan[font-weight="normal"]{font-weight:600;}#chatgpt-mermaid-\_r_g7\_ .edgeLabel .label rect{opacity:1;rx:13px;ry:13px;fill:rgb(0, 14, 26);stroke:rgb(26, 62, 95);stroke-width:1px;}#chatgpt-mermaid-\_r_g7\_ .node rect,#chatgpt-mermaid-\_r_g7\_ .node circle,#chatgpt-mermaid-\_r_g7\_ .node ellipse,#chatgpt-mermaid-\_r_g7\_ .node polygon,#chatgpt-mermaid-\_r_g7\_ .node path{fill:rgb(0, 40, 77);stroke:rgba(255, 255, 255, 0.1);stroke-width:1px;}#chatgpt-mermaid-\_r_g7\_ .node rect{rx:16px;ry:16px;}#chatgpt-mermaid-\_r_g7\_ .mermaid-decision .label-container{fill:rgb(0, 14, 26);stroke:rgb(26, 62, 95);stroke-dasharray:2,2;}#chatgpt-mermaid-\_r_g7\_ .edgePaths .flowchart-link{stroke:rgb(175, 175, 175);stroke-width:1px;stroke-linecap:round;stroke-linejoin:round;}#chatgpt-mermaid-\_r_g7\_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_g7\_ :root{--mermaid-font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";}Population and age structureLabor supplyAge dependencyConsumption structureWages and labor scarcitySocial security fiscal pressureDistribution and taxationInstitutional policy
+```mermaid
+flowchart LR
+  P[Population and age structure] --> L[Labor supply]
+  P --> A[Age dependency and consumption mix]
+  L --> W[Wages and labor scarcity]
+  A --> F[Social security and fiscal pressure]
+  W --> D[Distribution and taxation]
+  F --> D
+  D --> I[Institutional policy response]
+  I --> P
+```
 
-
-
-Population affects economic distribution through\:
+Population affects economic distribution through:
 
 - Labor availability.
 - Labor scarcity.
@@ -312,17 +337,32 @@ Population decline can create both opportunities and constraints.
 
 ### Loop 4: Consumption–Demand–Investment
 
-\#chatgpt-mermaid-\_r_g8\_{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:16px;fill:rgb(237, 237, 237);}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#chatgpt-mermaid-\_r_g8\_ .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_g8\_ .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_g8\_ .error-icon{fill:rgb(48, 48, 48);}#chatgpt-mermaid-\_r_g8\_ .error-text{fill:rgb(237, 237, 237);stroke:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_g8\_ .edge-thickness-normal{stroke-width:1px;}#chatgpt-mermaid-\_r_g8\_ .edge-thickness-thick{stroke-width:3.5px;}#chatgpt-mermaid-\_r_g8\_ .edge-pattern-solid{stroke-dasharray:0;}#chatgpt-mermaid-\_r_g8\_ .edge-thickness-invisible{stroke-width:0;fill:none;}#chatgpt-mermaid-\_r_g8\_ .edge-pattern-dashed{stroke-dasharray:3;}#chatgpt-mermaid-\_r_g8\_ .edge-pattern-dotted{stroke-dasharray:2;}#chatgpt-mermaid-\_r_g8\_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_g8\_ .marker.cross{stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_g8\_ svg{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:16px;}#chatgpt-mermaid-\_r_g8\_ p{margin:0;}#chatgpt-mermaid-\_r_g8\_ .label{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_g8\_ .cluster-label text{fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_g8\_ .cluster-label span{color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_g8\_ .cluster-label span p{background-color:transparent;}#chatgpt-mermaid-\_r_g8\_ .label text,#chatgpt-mermaid-\_r_g8\_ span{fill:rgb(237, 237, 237);color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_g8\_ .node rect,#chatgpt-mermaid-\_r_g8\_ .node circle,#chatgpt-mermaid-\_r_g8\_ .node ellipse,#chatgpt-mermaid-\_r_g8\_ .node polygon,#chatgpt-mermaid-\_r_g8\_ .node path{fill:rgb(9, 23, 44);stroke:rgb(31, 78, 148);stroke-width:1px;}#chatgpt-mermaid-\_r_g8\_ .rough-node .label text,#chatgpt-mermaid-\_r_g8\_ .node .label text,#chatgpt-mermaid-\_r_g8\_ .image-shape .label,#chatgpt-mermaid-\_r_g8\_ .icon-shape .label{text-anchor:middle;}#chatgpt-mermaid-\_r_g8\_ .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#chatgpt-mermaid-\_r_g8\_ .rough-node .label,#chatgpt-mermaid-\_r_g8\_ .node .label,#chatgpt-mermaid-\_r_g8\_ .image-shape .label,#chatgpt-mermaid-\_r_g8\_ .icon-shape .label{text-align:center;}#chatgpt-mermaid-\_r_g8\_ .node.clickable{cursor:pointer;}#chatgpt-mermaid-\_r_g8\_ .root .anchor path{fill:rgb(175, 175, 175)!important;stroke-width:0;stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_g8\_ .arrowheadPath{fill:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_g8\_ .edgePath .path{stroke:rgb(175, 175, 175);stroke-width:1px;}#chatgpt-mermaid-\_r_g8\_ .flowchart-link{stroke:rgb(175, 175, 175);fill:none;}#chatgpt-mermaid-\_r_g8\_ .edgeLabel{background-color:rgb(0, 0, 0);text-align:center;}#chatgpt-mermaid-\_r_g8\_ .edgeLabel p{background-color:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_g8\_ .edgeLabel rect{opacity:0.5;background-color:rgb(0, 0, 0);fill:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_g8\_ .labelBkg{background-color:rgba(0, 0, 0, 0.5);}#chatgpt-mermaid-\_r_g8\_ .cluster rect{fill:rgb(48, 48, 48);stroke:rgba(255, 255, 255, 0.15);stroke-width:1px;}#chatgpt-mermaid-\_r_g8\_ .cluster text{fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_g8\_ .cluster span{color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_g8\_ div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:12px;background:rgb(48, 48, 48);border:1px solid rgba(255, 255, 255, 0.15);border-radius:2px;pointer-events:none;z-index:100;}#chatgpt-mermaid-\_r_g8\_ .flowchartTitleText{text-anchor:middle;font-size:18px;fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_g8\_ rect.text{fill:none;stroke-width:0;}#chatgpt-mermaid-\_r_g8\_ .icon-shape,#chatgpt-mermaid-\_r_g8\_ .image-shape{background-color:rgb(0, 0, 0);text-align:center;}#chatgpt-mermaid-\_r_g8\_ .icon-shape p,#chatgpt-mermaid-\_r_g8\_ .image-shape p{background-color:rgb(0, 0, 0);padding:2px;}#chatgpt-mermaid-\_r_g8\_ .icon-shape .label rect,#chatgpt-mermaid-\_r_g8\_ .image-shape .label rect{opacity:0.5;background-color:rgb(0, 0, 0);fill:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_g8\_ .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#chatgpt-mermaid-\_r_g8\_ .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#chatgpt-mermaid-\_r_g8\_ .node .neo-node{stroke:rgb(31, 78, 148);}#chatgpt-mermaid-\_r_g8\_ [data-look="neo"].node rect,#chatgpt-mermaid-\_r_g8\_ [data-look="neo"].cluster rect,#chatgpt-mermaid-\_r_g8\_ [data-look="neo"].node polygon{stroke:url(#chatgpt-mermaid-\_r_g8\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_g8\_ [data-look="neo"].swimlane.cluster rect{filter:none;}#chatgpt-mermaid-\_r_g8\_ [data-look="neo"].node path{stroke:url(#chatgpt-mermaid-\_r_g8\_-gradient);stroke-width:1px;}#chatgpt-mermaid-\_r_g8\_ [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_g8\_ [data-look="neo"].node .neo-line path{stroke:rgb(31, 78, 148);filter:none;}#chatgpt-mermaid-\_r_g8\_ [data-look="neo"].node circle{stroke:url(#chatgpt-mermaid-\_r_g8\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_g8\_ [data-look="neo"].node circle .state-start{fill:#000000;}#chatgpt-mermaid-\_r_g8\_ [data-look="neo"].icon-shape .icon{fill:url(#chatgpt-mermaid-\_r_g8\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_g8\_ [data-look="neo"].icon-shape .icon-neo path{stroke:url(#chatgpt-mermaid-\_r_g8\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_g8\_ .node text{font-size:14px;font-weight:600;letter-spacing:normal;fill:rgb(153, 206, 255);}#chatgpt-mermaid-\_r_g8\_ .edgeLabels text{font-size:13px;font-weight:600;letter-spacing:-0.08px;fill:rgb(153, 206, 255);}#chatgpt-mermaid-\_r_g8\_ .node tspan[font-weight="normal"],#chatgpt-mermaid-\_r_g8\_ .edgeLabels tspan[font-weight="normal"]{font-weight:600;}#chatgpt-mermaid-\_r_g8\_ .edgeLabel .label rect{opacity:1;rx:13px;ry:13px;fill:rgb(0, 14, 26);stroke:rgb(26, 62, 95);stroke-width:1px;}#chatgpt-mermaid-\_r_g8\_ .node rect,#chatgpt-mermaid-\_r_g8\_ .node circle,#chatgpt-mermaid-\_r_g8\_ .node ellipse,#chatgpt-mermaid-\_r_g8\_ .node polygon,#chatgpt-mermaid-\_r_g8\_ .node path{fill:rgb(0, 40, 77);stroke:rgba(255, 255, 255, 0.1);stroke-width:1px;}#chatgpt-mermaid-\_r_g8\_ .node rect{rx:16px;ry:16px;}#chatgpt-mermaid-\_r_g8\_ .mermaid-decision .label-container{fill:rgb(0, 14, 26);stroke:rgb(26, 62, 95);stroke-dasharray:2,2;}#chatgpt-mermaid-\_r_g8\_ .edgePaths .flowchart-link{stroke:rgb(175, 175, 175);stroke-width:1px;stroke-linecap:round;stroke-linejoin:round;}#chatgpt-mermaid-\_r_g8\_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_g8\_ :root{--mermaid-font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";}ConsumptionAggregate demandCapacity utilizationInvestmentProductivityOutput and income
-
-
+```mermaid
+flowchart LR
+  C[Household consumption] --> AD[Aggregate demand]
+  AD --> U[Capacity utilization]
+  U --> K[Investment]
+  K --> Q[Capital and productivity]
+  Q --> Y[Output and income]
+  Y --> C
+```
 
 The model must allow insufficient demand to constrain investment despite high productive capacity.
 
 ### Loop 5: Institutions–Ownership–Distribution
 
-\#chatgpt-mermaid-\_r_g9\_{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:16px;fill:rgb(237, 237, 237);}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#chatgpt-mermaid-\_r_g9\_ .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_g9\_ .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_g9\_ .error-icon{fill:rgb(48, 48, 48);}#chatgpt-mermaid-\_r_g9\_ .error-text{fill:rgb(237, 237, 237);stroke:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_g9\_ .edge-thickness-normal{stroke-width:1px;}#chatgpt-mermaid-\_r_g9\_ .edge-thickness-thick{stroke-width:3.5px;}#chatgpt-mermaid-\_r_g9\_ .edge-pattern-solid{stroke-dasharray:0;}#chatgpt-mermaid-\_r_g9\_ .edge-thickness-invisible{stroke-width:0;fill:none;}#chatgpt-mermaid-\_r_g9\_ .edge-pattern-dashed{stroke-dasharray:3;}#chatgpt-mermaid-\_r_g9\_ .edge-pattern-dotted{stroke-dasharray:2;}#chatgpt-mermaid-\_r_g9\_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_g9\_ .marker.cross{stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_g9\_ svg{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:16px;}#chatgpt-mermaid-\_r_g9\_ p{margin:0;}#chatgpt-mermaid-\_r_g9\_ .label{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_g9\_ .cluster-label text{fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_g9\_ .cluster-label span{color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_g9\_ .cluster-label span p{background-color:transparent;}#chatgpt-mermaid-\_r_g9\_ .label text,#chatgpt-mermaid-\_r_g9\_ span{fill:rgb(237, 237, 237);color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_g9\_ .node rect,#chatgpt-mermaid-\_r_g9\_ .node circle,#chatgpt-mermaid-\_r_g9\_ .node ellipse,#chatgpt-mermaid-\_r_g9\_ .node polygon,#chatgpt-mermaid-\_r_g9\_ .node path{fill:rgb(9, 23, 44);stroke:rgb(31, 78, 148);stroke-width:1px;}#chatgpt-mermaid-\_r_g9\_ .rough-node .label text,#chatgpt-mermaid-\_r_g9\_ .node .label text,#chatgpt-mermaid-\_r_g9\_ .image-shape .label,#chatgpt-mermaid-\_r_g9\_ .icon-shape .label{text-anchor:middle;}#chatgpt-mermaid-\_r_g9\_ .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#chatgpt-mermaid-\_r_g9\_ .rough-node .label,#chatgpt-mermaid-\_r_g9\_ .node .label,#chatgpt-mermaid-\_r_g9\_ .image-shape .label,#chatgpt-mermaid-\_r_g9\_ .icon-shape .label{text-align:center;}#chatgpt-mermaid-\_r_g9\_ .node.clickable{cursor:pointer;}#chatgpt-mermaid-\_r_g9\_ .root .anchor path{fill:rgb(175, 175, 175)!important;stroke-width:0;stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_g9\_ .arrowheadPath{fill:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_g9\_ .edgePath .path{stroke:rgb(175, 175, 175);stroke-width:1px;}#chatgpt-mermaid-\_r_g9\_ .flowchart-link{stroke:rgb(175, 175, 175);fill:none;}#chatgpt-mermaid-\_r_g9\_ .edgeLabel{background-color:rgb(0, 0, 0);text-align:center;}#chatgpt-mermaid-\_r_g9\_ .edgeLabel p{background-color:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_g9\_ .edgeLabel rect{opacity:0.5;background-color:rgb(0, 0, 0);fill:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_g9\_ .labelBkg{background-color:rgba(0, 0, 0, 0.5);}#chatgpt-mermaid-\_r_g9\_ .cluster rect{fill:rgb(48, 48, 48);stroke:rgba(255, 255, 255, 0.15);stroke-width:1px;}#chatgpt-mermaid-\_r_g9\_ .cluster text{fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_g9\_ .cluster span{color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_g9\_ div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:12px;background:rgb(48, 48, 48);border:1px solid rgba(255, 255, 255, 0.15);border-radius:2px;pointer-events:none;z-index:100;}#chatgpt-mermaid-\_r_g9\_ .flowchartTitleText{text-anchor:middle;font-size:18px;fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_g9\_ rect.text{fill:none;stroke-width:0;}#chatgpt-mermaid-\_r_g9\_ .icon-shape,#chatgpt-mermaid-\_r_g9\_ .image-shape{background-color:rgb(0, 0, 0);text-align:center;}#chatgpt-mermaid-\_r_g9\_ .icon-shape p,#chatgpt-mermaid-\_r_g9\_ .image-shape p{background-color:rgb(0, 0, 0);padding:2px;}#chatgpt-mermaid-\_r_g9\_ .icon-shape .label rect,#chatgpt-mermaid-\_r_g9\_ .image-shape .label rect{opacity:0.5;background-color:rgb(0, 0, 0);fill:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_g9\_ .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#chatgpt-mermaid-\_r_g9\_ .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#chatgpt-mermaid-\_r_g9\_ .node .neo-node{stroke:rgb(31, 78, 148);}#chatgpt-mermaid-\_r_g9\_ [data-look="neo"].node rect,#chatgpt-mermaid-\_r_g9\_ [data-look="neo"].cluster rect,#chatgpt-mermaid-\_r_g9\_ [data-look="neo"].node polygon{stroke:url(#chatgpt-mermaid-\_r_g9\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_g9\_ [data-look="neo"].swimlane.cluster rect{filter:none;}#chatgpt-mermaid-\_r_g9\_ [data-look="neo"].node path{stroke:url(#chatgpt-mermaid-\_r_g9\_-gradient);stroke-width:1px;}#chatgpt-mermaid-\_r_g9\_ [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_g9\_ [data-look="neo"].node .neo-line path{stroke:rgb(31, 78, 148);filter:none;}#chatgpt-mermaid-\_r_g9\_ [data-look="neo"].node circle{stroke:url(#chatgpt-mermaid-\_r_g9\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_g9\_ [data-look="neo"].node circle .state-start{fill:#000000;}#chatgpt-mermaid-\_r_g9\_ [data-look="neo"].icon-shape .icon{fill:url(#chatgpt-mermaid-\_r_g9\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_g9\_ [data-look="neo"].icon-shape .icon-neo path{stroke:url(#chatgpt-mermaid-\_r_g9\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_g9\_ .node text{font-size:14px;font-weight:600;letter-spacing:normal;fill:rgb(153, 206, 255);}#chatgpt-mermaid-\_r_g9\_ .edgeLabels text{font-size:13px;font-weight:600;letter-spacing:-0.08px;fill:rgb(153, 206, 255);}#chatgpt-mermaid-\_r_g9\_ .node tspan[font-weight="normal"],#chatgpt-mermaid-\_r_g9\_ .edgeLabels tspan[font-weight="normal"]{font-weight:600;}#chatgpt-mermaid-\_r_g9\_ .edgeLabel .label rect{opacity:1;rx:13px;ry:13px;fill:rgb(0, 14, 26);stroke:rgb(26, 62, 95);stroke-width:1px;}#chatgpt-mermaid-\_r_g9\_ .node rect,#chatgpt-mermaid-\_r_g9\_ .node circle,#chatgpt-mermaid-\_r_g9\_ .node ellipse,#chatgpt-mermaid-\_r_g9\_ .node polygon,#chatgpt-mermaid-\_r_g9\_ .node path{fill:rgb(0, 40, 77);stroke:rgba(255, 255, 255, 0.1);stroke-width:1px;}#chatgpt-mermaid-\_r_g9\_ .node rect{rx:16px;ry:16px;}#chatgpt-mermaid-\_r_g9\_ .mermaid-decision .label-container{fill:rgb(0, 14, 26);stroke:rgb(26, 62, 95);stroke-dasharray:2,2;}#chatgpt-mermaid-\_r_g9\_ .edgePaths .flowchart-link{stroke:rgb(175, 175, 175);stroke-width:1px;stroke-linecap:round;stroke-linejoin:round;}#chatgpt-mermaid-\_r_g9\_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_g9\_ :root{--mermaid-font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";}InstitutionsProperty rightsTaxation and regulationOwnership rulesAutomation gains distributionDistributionLegitimacy
-
-
+```mermaid
+flowchart LR
+  I[Institutions] --> P[Property rights]
+  I --> T[Taxation and regulation]
+  I --> O[Ownership rules]
+  P --> G[Automation gains allocation]
+  T --> G
+  O --> G
+  G --> D[Distribution]
+  D --> L[Legitimacy and institutional feedback]
+  L --> I
+```
 
 Institutions determine how technology-generated economic surplus is allocated.
 
@@ -330,9 +370,19 @@ Institutional rules must affect incentives, capital formation, innovation, and i
 
 ### Loop 6: Resource–Technology–Productivity Constraints
 
-\#chatgpt-mermaid-\_r_ga\_{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:16px;fill:rgb(237, 237, 237);}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#chatgpt-mermaid-\_r_ga\_ .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_ga\_ .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-\_r_ga\_ .error-icon{fill:rgb(48, 48, 48);}#chatgpt-mermaid-\_r_ga\_ .error-text{fill:rgb(237, 237, 237);stroke:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_ga\_ .edge-thickness-normal{stroke-width:1px;}#chatgpt-mermaid-\_r_ga\_ .edge-thickness-thick{stroke-width:3.5px;}#chatgpt-mermaid-\_r_ga\_ .edge-pattern-solid{stroke-dasharray:0;}#chatgpt-mermaid-\_r_ga\_ .edge-thickness-invisible{stroke-width:0;fill:none;}#chatgpt-mermaid-\_r_ga\_ .edge-pattern-dashed{stroke-dasharray:3;}#chatgpt-mermaid-\_r_ga\_ .edge-pattern-dotted{stroke-dasharray:2;}#chatgpt-mermaid-\_r_ga\_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_ga\_ .marker.cross{stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_ga\_ svg{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:16px;}#chatgpt-mermaid-\_r_ga\_ p{margin:0;}#chatgpt-mermaid-\_r_ga\_ .label{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_ga\_ .cluster-label text{fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_ga\_ .cluster-label span{color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_ga\_ .cluster-label span p{background-color:transparent;}#chatgpt-mermaid-\_r_ga\_ .label text,#chatgpt-mermaid-\_r_ga\_ span{fill:rgb(237, 237, 237);color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_ga\_ .node rect,#chatgpt-mermaid-\_r_ga\_ .node circle,#chatgpt-mermaid-\_r_ga\_ .node ellipse,#chatgpt-mermaid-\_r_ga\_ .node polygon,#chatgpt-mermaid-\_r_ga\_ .node path{fill:rgb(9, 23, 44);stroke:rgb(31, 78, 148);stroke-width:1px;}#chatgpt-mermaid-\_r_ga\_ .rough-node .label text,#chatgpt-mermaid-\_r_ga\_ .node .label text,#chatgpt-mermaid-\_r_ga\_ .image-shape .label,#chatgpt-mermaid-\_r_ga\_ .icon-shape .label{text-anchor:middle;}#chatgpt-mermaid-\_r_ga\_ .node .katex path{fill:#000;stroke:#000;stroke-width:1px;}#chatgpt-mermaid-\_r_ga\_ .rough-node .label,#chatgpt-mermaid-\_r_ga\_ .node .label,#chatgpt-mermaid-\_r_ga\_ .image-shape .label,#chatgpt-mermaid-\_r_ga\_ .icon-shape .label{text-align:center;}#chatgpt-mermaid-\_r_ga\_ .node.clickable{cursor:pointer;}#chatgpt-mermaid-\_r_ga\_ .root .anchor path{fill:rgb(175, 175, 175)!important;stroke-width:0;stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_ga\_ .arrowheadPath{fill:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_ga\_ .edgePath .path{stroke:rgb(175, 175, 175);stroke-width:1px;}#chatgpt-mermaid-\_r_ga\_ .flowchart-link{stroke:rgb(175, 175, 175);fill:none;}#chatgpt-mermaid-\_r_ga\_ .edgeLabel{background-color:rgb(0, 0, 0);text-align:center;}#chatgpt-mermaid-\_r_ga\_ .edgeLabel p{background-color:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_ga\_ .edgeLabel rect{opacity:0.5;background-color:rgb(0, 0, 0);fill:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_ga\_ .labelBkg{background-color:rgba(0, 0, 0, 0.5);}#chatgpt-mermaid-\_r_ga\_ .cluster rect{fill:rgb(48, 48, 48);stroke:rgba(255, 255, 255, 0.15);stroke-width:1px;}#chatgpt-mermaid-\_r_ga\_ .cluster text{fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_ga\_ .cluster span{color:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_ga\_ div.mermaidTooltip{position:absolute;text-align:center;max-width:200px;padding:2px;font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:12px;background:rgb(48, 48, 48);border:1px solid rgba(255, 255, 255, 0.15);border-radius:2px;pointer-events:none;z-index:100;}#chatgpt-mermaid-\_r_ga\_ .flowchartTitleText{text-anchor:middle;font-size:18px;fill:rgb(237, 237, 237);}#chatgpt-mermaid-\_r_ga\_ rect.text{fill:none;stroke-width:0;}#chatgpt-mermaid-\_r_ga\_ .icon-shape,#chatgpt-mermaid-\_r_ga\_ .image-shape{background-color:rgb(0, 0, 0);text-align:center;}#chatgpt-mermaid-\_r_ga\_ .icon-shape p,#chatgpt-mermaid-\_r_ga\_ .image-shape p{background-color:rgb(0, 0, 0);padding:2px;}#chatgpt-mermaid-\_r_ga\_ .icon-shape .label rect,#chatgpt-mermaid-\_r_ga\_ .image-shape .label rect{opacity:0.5;background-color:rgb(0, 0, 0);fill:rgb(0, 0, 0);}#chatgpt-mermaid-\_r_ga\_ .label-icon{display:inline-block;height:1em;overflow:visible;vertical-align:-0.125em;}#chatgpt-mermaid-\_r_ga\_ .node .label-icon path{fill:currentColor;stroke:revert;stroke-width:revert;}#chatgpt-mermaid-\_r_ga\_ .node .neo-node{stroke:rgb(31, 78, 148);}#chatgpt-mermaid-\_r_ga\_ [data-look="neo"].node rect,#chatgpt-mermaid-\_r_ga\_ [data-look="neo"].cluster rect,#chatgpt-mermaid-\_r_ga\_ [data-look="neo"].node polygon{stroke:url(#chatgpt-mermaid-\_r_ga\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_ga\_ [data-look="neo"].swimlane.cluster rect{filter:none;}#chatgpt-mermaid-\_r_ga\_ [data-look="neo"].node path{stroke:url(#chatgpt-mermaid-\_r_ga\_-gradient);stroke-width:1px;}#chatgpt-mermaid-\_r_ga\_ [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_ga\_ [data-look="neo"].node .neo-line path{stroke:rgb(31, 78, 148);filter:none;}#chatgpt-mermaid-\_r_ga\_ [data-look="neo"].node circle{stroke:url(#chatgpt-mermaid-\_r_ga\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_ga\_ [data-look="neo"].node circle .state-start{fill:#000000;}#chatgpt-mermaid-\_r_ga\_ [data-look="neo"].icon-shape .icon{fill:url(#chatgpt-mermaid-\_r_ga\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_ga\_ [data-look="neo"].icon-shape .icon-neo path{stroke:url(#chatgpt-mermaid-\_r_ga\_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-\_r_ga\_ .node text{font-size:14px;font-weight:600;letter-spacing:normal;fill:rgb(153, 206, 255);}#chatgpt-mermaid-\_r_ga\_ .edgeLabels text{font-size:13px;font-weight:600;letter-spacing:-0.08px;fill:rgb(153, 206, 255);}#chatgpt-mermaid-\_r_ga\_ .node tspan[font-weight="normal"],#chatgpt-mermaid-\_r_ga\_ .edgeLabels tspan[font-weight="normal"]{font-weight:600;}#chatgpt-mermaid-\_r_ga\_ .edgeLabel .label rect{opacity:1;rx:13px;ry:13px;fill:rgb(0, 14, 26);stroke:rgb(26, 62, 95);stroke-width:1px;}#chatgpt-mermaid-\_r_ga\_ .node rect,#chatgpt-mermaid-\_r_ga\_ .node circle,#chatgpt-mermaid-\_r_ga\_ .node ellipse,#chatgpt-mermaid-\_r_ga\_ .node polygon,#chatgpt-mermaid-\_r_ga\_ .node path{fill:rgb(0, 40, 77);stroke:rgba(255, 255, 255, 0.1);stroke-width:1px;}#chatgpt-mermaid-\_r_ga\_ .node rect{rx:16px;ry:16px;}#chatgpt-mermaid-\_r_ga\_ .mermaid-decision .label-container{fill:rgb(0, 14, 26);stroke:rgb(26, 62, 95);stroke-dasharray:2,2;}#chatgpt-mermaid-\_r_ga\_ .edgePaths .flowchart-link{stroke:rgb(175, 175, 175);stroke-width:1px;stroke-linecap:round;stroke-linejoin:round;}#chatgpt-mermaid-\_r_ga\_ .marker{fill:rgb(175, 175, 175);stroke:rgb(175, 175, 175);}#chatgpt-mermaid-\_r_ga\_ :root{--mermaid-font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";}AI capabilityCompute demandRoboticsMaterial demandEnergy demandResource constraintsProductivityInvestment in efficiency
-
-
+```mermaid
+flowchart LR
+  A[AI capability] --> C[Compute demand]
+  R[Robotics] --> M[Material demand]
+  A --> E[Energy demand]
+  R --> E
+  C --> X[Resource constraints]
+  M --> X
+  E --> X
+  X --> Q[Productivity and deployment]
+  Q --> K[Investment in efficiency]
+  K --> X
+```
 
 AI and robotics must not be treated as costless or infinitely scalable.
 
@@ -344,7 +394,7 @@ Energy, minerals, land, water, carbon emissions, and compute availability constr
 
 The model must not optimize for one predetermined economic or institutional endpoint.
 
-Instead, define a multi-objective evaluation vector\:
+Instead, define a multi-objective evaluation vector:
 
 \[
 V(t)=
@@ -354,7 +404,7 @@ V_5\\V_6\\V_7\\V_8
 \end{bmatrix}
 \]
 
-Where\:
+Where:
 
 | Objective | Evaluation dimension |
 |--------|--------|
@@ -373,7 +423,7 @@ The simulator must not silently collapse these objectives into one score.
 
 ### Multi-objective evaluation
 
-The system must provide\:
+The system must provide:
 
 1. Individual objective trajectories.
 2. Normalized objective comparisons.
@@ -384,13 +434,13 @@ The system must provide\:
 7. Intergenerational evaluation.
 8. Sensitivity to alternative welfare weights.
 
-A weighted evaluation may be offered\:
+A weighted evaluation may be offered:
 
 \[
 W=\sum_{i=1}^{8}w_iV_i
 \]
 
-Subject to\:
+Subject to:
 
 \[
 w_i\geq0,\qquad \sum_iw_i=1
@@ -404,7 +454,7 @@ A scenario is Pareto-dominated if another scenario performs at least as well in 
 
 ### Critical distinction: Productivity versus welfare
 
-The model must explicitly identify the following possible outcome\:
+The model must explicitly identify the following possible outcome:
 
 - AI capability increases.
 - Robotics penetration increases.
@@ -416,7 +466,7 @@ The model must explicitly identify the following possible outcome\:
 
 This is a possible productivity-surplus/underconsumption outcome.
 
-The opposite outcome must also be possible\:
+The opposite outcome must also be possible:
 
 - Productivity increases.
 - Ownership becomes more broadly distributed.
@@ -429,11 +479,11 @@ Neither outcome is predetermined.
 
 ---
 
-# 2\. Questions This Model Can and Cannot Answer
+# 2. Questions This Model Can and Cannot Answer
 
 ## 2.1 Questions the Model Can Answer
 
-The simulator should investigate\:
+The simulator should investigate:
 
 **Technology and distribution**
 
@@ -469,7 +519,7 @@ The simulator should investigate\:
 
 ## 2.2 Questions the Model Cannot Answer Reliably
 
-The simulator cannot\:
+The simulator cannot:
 
 - Predict the exact year AGI will emerge.
 - Predict the exact year human labor becomes economically unnecessary.
@@ -486,11 +536,11 @@ Its outputs are conditional scenario results, not deterministic forecasts.
 
 ---
 
-# 3\. Project Overview and Research Questions
+# 3. Project Overview and Research Questions
 
 ## 3.1 Project Definition
 
-The project is a research-grade evolutionary economic simulator combining\:
+The project is a research-grade evolutionary economic simulator combining:
 
 - System Dynamics.
 - Agent-Based Modeling.
@@ -505,11 +555,11 @@ The simulator will model interactions between technological development, ownersh
 
 ## 3.2 Primary Research Questions
 
-The main research question\:
+The main research question:
 
 **How do technological automation, demographic transitions, ownership structures, consumption behavior, and institutional adaptation jointly influence the long-term distribution of economic resources and human welfare?**
 
-Secondary questions\:
+Secondary questions:
 
 - Can economic output grow while median household welfare declines?
 - Can automation increase leisure without creating widespread income insecurity?
@@ -539,7 +589,7 @@ These are research hypotheses, not established universal laws.
 
 ---
 
-# 4\. System Boundary and Assumption List
+# 4. System Boundary and Assumption List
 
 ## 4.1 Time Boundary
 
@@ -559,7 +609,7 @@ No specific future year should be assigned a deterministic technological or inst
 
 Full version: 6–10 economic regions.
 
-Proposed regional archetypes\:
+Proposed regional archetypes:
 
 1. North America.
 2. European Union.
@@ -574,7 +624,7 @@ Proposed regional archetypes\:
 
 These are modeling categories, not claims that every country within a region behaves identically.
 
-MVP: three configurable regions representing\:
+MVP: three configurable regions representing:
 
 - Advanced, capital-intensive economies.
 - Industrializing, manufacturing-intensive economies.
@@ -582,7 +632,7 @@ MVP: three configurable regions representing\:
 
 ## 4.3 Economic Boundary
 
-Include\:
+Include:
 
 - Households.
 - Firms.
@@ -598,7 +648,7 @@ Include\:
 
 ## 4.4 Resource Boundary
 
-Include explicit constraints for\:
+Include explicit constraints for:
 
 - Energy.
 - Critical minerals.
@@ -628,7 +678,7 @@ Every assumption must be documented and configurable where practical.
 
 ---
 
-# 5\. Definitions of Agents, Sectors, Regions, and Time Steps
+# 5. Definitions of Agents, Sectors, Regions, and Time Steps
 
 ## 5.1 Agent Architecture
 
@@ -636,7 +686,7 @@ The ABM must include eight agent categories.
 
 ### Household agents
 
-Attributes\:
+Attributes:
 
 - Household size.
 - Age composition.
@@ -652,7 +702,7 @@ Attributes\:
 - Social security eligibility.
 - Exposure to automation.
 
-Decision rules\:
+Decision rules:
 
 - Consume or save.
 - Participate in the labor market.
@@ -667,7 +717,7 @@ Decision rules\:
 
 Represent labor-market participants within households.
 
-Attributes\:
+Attributes:
 
 - Occupation.
 - Skill profile.
@@ -678,7 +728,7 @@ Attributes\:
 - Bargaining coverage.
 - Retraining accessibility.
 
-Decision rules\:
+Decision rules:
 
 - Accept employment offers.
 - Change employers.
@@ -690,7 +740,7 @@ Decision rules\:
 
 ### Firm agents
 
-Attributes\:
+Attributes:
 
 - Sector.
 - Capital stock.
@@ -706,7 +756,7 @@ Attributes\:
 - Debt.
 - International mobility.
 
-Decision rules\:
+Decision rules:
 
 - Hire workers.
 - Invest in automation.
@@ -723,7 +773,7 @@ Decision rules\:
 
 Represent shareholders, private equity owners, institutional investors, and other capital owners.
 
-Attributes\:
+Attributes:
 
 - Wealth.
 - Ownership shares.
@@ -732,7 +782,7 @@ Attributes\:
 - Political influence.
 - Risk tolerance.
 
-Decision rules\:
+Decision rules:
 
 - Invest.
 - Divest.
@@ -743,7 +793,7 @@ Decision rules\:
 
 ### Government agents
 
-Attributes\:
+Attributes:
 
 - Tax authority.
 - Public debt.
@@ -754,7 +804,7 @@ Attributes\:
 - Policy preferences.
 - Public service capacity.
 
-Decision rules\:
+Decision rules:
 
 - Set taxes.
 - Allocate budgets.
@@ -766,7 +816,7 @@ Decision rules\:
 
 ### Labor organizations
 
-Include\:
+Include:
 
 - Trade unions.
 - Industry associations.
@@ -774,7 +824,7 @@ Include\:
 - Professional organizations.
 - Civil society organizations.
 
-Decision rules\:
+Decision rules:
 
 - Organize workers.
 - Negotiate.
@@ -789,7 +839,7 @@ Represent deployed automated production capacity.
 
 They do not need human-like preferences.
 
-Attributes\:
+Attributes:
 
 - Capability.
 - Utilization.
@@ -803,7 +853,7 @@ Attributes\:
 
 ### Financial institutions
 
-Attributes\:
+Attributes:
 
 - Lending capacity.
 - Interest rates.
@@ -812,7 +862,7 @@ Attributes\:
 - International exposure.
 - Asset concentration.
 
-Decision rules\:
+Decision rules:
 
 - Finance investment.
 - Allocate credit.
@@ -837,7 +887,7 @@ Full model: ten sectors.
 | Digital services | AI, software, platforms, telecommunications |
 | Public services | Administration, public safety, social services |
 
-MVP combines these into five sectors\:
+MVP combines these into five sectors:
 
 1. Primary production and resources.
 2. Manufacturing and construction.
@@ -847,7 +897,7 @@ MVP combines these into five sectors\:
 
 ## 5.3 Time Step
 
-Annual simulation cycle\:
+Annual simulation cycle:
 
 1. Update exogenous conditions.
 2. Update AI capability.
@@ -868,7 +918,7 @@ Within-year events may be approximated through transition probabilities or suban
 
 ---
 
-# 6\. Variable Table and Data Dictionary
+# 6. Variable Table and Data Dictionary
 
 ## 6.1 Core State Variables
 
@@ -982,7 +1032,7 @@ D and I must not be represented by one combined variable.
 
 ## 6.6 Vulnerability Variables
 
-Separate indicators must be calculated for\:
+Separate indicators must be calculated for:
 
 - Low-skilled workers.
 - Displaced workers.
@@ -999,11 +1049,11 @@ These groups may overlap. Their results must not be added together as if they we
 
 ## 6.7 Exogenous Versus Endogenous Variables
 
-Every variable must carry a metadata field\:
+Every variable must carry a metadata field:
 
 `variable_class = endogenous | exogenous | scenario_control | calibrated_constant`
 
-Examples\:
+Examples:
 
 | Variable | Default classification |
 |--------|--------|
@@ -1024,15 +1074,15 @@ The classification must be visible in the UI and exported data.
 
 ---
 
-# 7\. Mechanism Equations, Rules, and Pseudocode
+# 7. Mechanism Equations, Rules, and Pseudocode
 
 ## 7.1 Modeling Architecture
 
-Use a hybrid model\:
+Use a hybrid model:
 
 **System Dynamics layer**
 
-Handles\:
+Handles:
 
 - Aggregate production.
 - Capital accumulation.
@@ -1044,7 +1094,7 @@ Handles\:
 
 **ABM layer**
 
-Handles\:
+Handles:
 
 - Household decisions.
 - Firm investment.
@@ -1058,7 +1108,7 @@ Agents interact with aggregate state variables. Their collective decisions updat
 
 ## 7.2 Production Function
 
-For region \(r\) and sector \(s\)\:
+For region \(r\) and sector \(s\):
 
 \[
 Y_{r,s,t}=
@@ -1073,7 +1123,7 @@ This is a preliminary functional specification.
 
 The final implementation should support a task-based production function or nested CES structure because AI, labor, robots, and traditional capital are not necessarily simple substitutes.
 
-A proposed labor-automation structure\:
+A proposed labor-automation structure:
 
 \[
 Y=A\left[
@@ -1082,14 +1132,14 @@ Y=A\left[
 \right]^{1/\rho}
 \]
 
-Where\:
+Where:
 
-- \(L\)\: Human labor input.
-- \(M\)\: Effective automated task capacity.
-- \(\theta\)\: Relative contribution.
-- \(\rho\)\: Substitution parameter.
+- \(L\): Human labor input.
+- \(M\): Effective automated task capacity.
+- \(\theta\): Relative contribution.
+- \(\rho\): Substitution parameter.
 
-The substitution elasticity is\:
+The substitution elasticity is:
 
 \[
 \sigma=\frac{1}{1-\rho}
@@ -1099,19 +1149,19 @@ The model must distinguish task substitution from complete occupational replacem
 
 ## 7.3 AI Capability Growth
 
-A baseline growth formulation\:
+A baseline growth formulation:
 
 \[
 A_{t+1}=A_t
 \exp(g_A+\epsilon_A)
 \]
 
-Where\:
+Where:
 
-- \(g_A\)\: Scenario-controlled capability growth.
-- \(\epsilon_A\)\: Stochastic innovation shock.
+- \(g_A\): Scenario-controlled capability growth.
+- \(\epsilon_A\): Stochastic innovation shock.
 
-Growth may be constrained by\:
+Growth may be constrained by:
 
 - Compute availability.
 - Research investment.
@@ -1121,7 +1171,7 @@ Growth may be constrained by\:
 - Algorithmic efficiency.
 - Institutional restrictions.
 
-An optional logistic saturation model\:
+An optional logistic saturation model:
 
 \[
 A_t=\frac{A_{\max}}
@@ -1134,7 +1184,7 @@ Neither formulation should be treated as a known universal AI capability law.
 
 ## 7.4 Compute Concentration
 
-Calculate the concentration of AI compute using the Herfindahl-Hirschman Index\:
+Calculate the concentration of AI compute using the Herfindahl-Hirschman Index:
 
 \[
 HHI_A=\sum_i s_i^2
@@ -1142,7 +1192,7 @@ HHI_A=\sum_i s_i^2
 
 Where \(s_i\) is the share of compute controlled by firm or ownership group \(i\)\.
 
-Concentration must influence\:
+Concentration must influence:
 
 - Market power.
 - AI access costs.
@@ -1153,14 +1203,14 @@ Concentration must influence\:
 
 ## 7.5 Automation Adoption
 
-Firm \(i\) adopts automation if\:
+Firm \(i\) adopts automation if:
 
 \[
 NPV_i^{automation}>
 NPV_i^{human}
 \]
 
-Where the comparison includes\:
+Where the comparison includes:
 
 - Capital expenditure.
 - Maintenance costs.
@@ -1175,7 +1225,7 @@ Where the comparison includes\:
 - Regulatory costs.
 - Relocation alternatives.
 
-Adoption probability may be represented as\:
+Adoption probability may be represented as:
 
 \[
 Pr(R_i=1)=
@@ -1195,14 +1245,14 @@ Exposure_j=
 \sum_k w_{j,k}a_{k}
 \]
 
-Where\:
+Where:
 
-- \(w_{j,k}\)\: Task weight in occupation \(j\)\.
-- \(a_k\)\: Technical automation capability for task \(k\)\.
+- \(w_{j,k}\): Task weight in occupation \(j\)\.
+- \(a_k\): Technical automation capability for task \(k\)\.
 
 Effective displacement additionally depends on deployment cost, adoption, regulation, and human complementarity.
 
-Employment change\:
+Employment change:
 
 \[
 \Delta L=
@@ -1223,7 +1273,7 @@ Automation can eliminate tasks while creating new occupations or increasing dema
 K_{t+1}=(1-\delta_K)K_t+I_t
 \]
 
-Investment depends on\:
+Investment depends on:
 
 - Expected profitability.
 - Interest rates.
@@ -1239,7 +1289,7 @@ I_t=f(\Pi_t,Demand_t,r_t,Policy_t,Resources_t)
 
 ## 7.8 Distribution of Automation Gains
 
-The automation surplus must be divided among\:
+The automation surplus must be divided among:
 
 1. Capital owners.
 2. Employees.
@@ -1247,7 +1297,7 @@ The automation surplus must be divided among\:
 4. Government revenue.
 5. Consumers through lower prices.
 
-A conceptual allocation\:
+A conceptual allocation:
 
 \[
 S_A=
@@ -1262,7 +1312,7 @@ It must not be assigned through an arbitrary fixed assumption in the core model.
 
 ## 7.9 Household Income
 
-For household \(h\)\:
+For household \(h\):
 
 \[
 Y_h=
@@ -1273,19 +1323,19 @@ B_h+
 O_h
 \]
 
-Where\:
+Where:
 
-- \(W_h\)\: Labor income.
-- \(R_h\)\: Capital and property income.
-- \(T_h\)\: Public transfers.
-- \(B_h\)\: Public service benefits expressed in equivalent value.
-- \(O_h\)\: Other income.
+- \(W_h\): Labor income.
+- \(R_h\): Capital and property income.
+- \(T_h\): Public transfers.
+- \(B_h\): Public service benefits expressed in equivalent value.
+- \(O_h\): Other income.
 
 Avoid double-counting public services as both cash income and actual household consumption.
 
 ## 7.10 Consumption Function
 
-A baseline\:
+A baseline:
 
 \[
 C_h=c_h(Y_h-T_hax_h)
@@ -1293,14 +1343,14 @@ C_h=c_h(Y_h-T_hax_h)
 
 Where \(c_h\) is household marginal propensity to consume.
 
-A more complete formulation\:
+A more complete formulation:
 
 \[
 C_h=f(Y_h,Wealth_h,Debt_h,
 Uncertainty_h,Age_h,Prices_h)
 \]
 
-Aggregate demand\:
+Aggregate demand:
 
 \[
 AD=C_{household}+C_{government}+I+G_{net}
@@ -1312,7 +1362,7 @@ Consumption must be constrained by real productive capacity and available resour
 
 ## 7.11 Productivity Feedback
 
-Productivity growth\:
+Productivity growth:
 
 \[
 g_Q=
@@ -1322,7 +1372,7 @@ EnergyEfficiency,Innovation)
 
 Where \(g_H\) represents human capital improvement.
 
-The realized productivity benefit must be adjusted for\:
+The realized productivity benefit must be adjusted for:
 
 - Deployment delays.
 - Organizational adaptation.
@@ -1336,26 +1386,26 @@ The realized productivity benefit must be adjusted for\:
 
 Use age-structured population accounting.
 
-For each age group\:
+For each age group:
 
 \[
 P_{a+1,t+1}=P_{a,t}(1-m_{a,t})+Migration_{a,t}
 \]
 
-Births\:
+Births:
 
 \[
 Births_t=
 \sum_a F_{a,t}P^{fertile}_{a,t}
 \]
 
-Total population\:
+Total population:
 
 \[
 P_{t+1}=P_t+Births_t-Deaths_t+NetMigration_t
 \]
 
-Fertility\:
+Fertility:
 
 \[
 F_t=f(
@@ -1374,7 +1424,7 @@ The model must not assume that income growth necessarily increases or decreases 
 
 ## 7.13 Fiscal Sustainability
 
-Government revenue\:
+Government revenue:
 
 \[
 Revenue=
@@ -1386,7 +1436,7 @@ Tax_{labor}
 +OtherRevenue
 \]
 
-Government expenditure\:
+Government expenditure:
 
 \[
 Expenditure=
@@ -1398,13 +1448,13 @@ Infrastructure+
 DebtService
 \]
 
-Fiscal balance\:
+Fiscal balance:
 
 \[
 FB=Revenue-Expenditure
 \]
 
-Social security sustainability must account for\:
+Social security sustainability must account for:
 
 - Contributors.
 - Beneficiaries.
@@ -1420,7 +1470,7 @@ Social security sustainability must account for\:
 
 Institutional change must be endogenous in the main model.
 
-A policy-change probability can be modeled as\:
+A policy-change probability can be modeled as:
 
 \[
 Pr(\Delta D)=
@@ -1437,7 +1487,7 @@ Pr(\Delta D)=
 
 Where \(\sigma\) is the logistic function.
 
-Additional variables\:
+Additional variables:
 
 - Protest intensity.
 - Electoral pressure.
@@ -1454,7 +1504,7 @@ Policy implementation must have a separate probability and time delay.
 
 A government may announce a policy without successfully implementing it.
 
-Institutional changes must have costs\:
+Institutional changes must have costs:
 
 - Administrative costs.
 - Political resistance.
@@ -1490,8 +1540,6 @@ FOR each household:
 END
 ```
 
-
-
 ### Firm behavior
 
 ```
@@ -1518,8 +1566,6 @@ FOR each firm:
 
 END
 ```
-
-
 
 ### Government behavior
 
@@ -1552,8 +1598,6 @@ FOR each government:
 END
 ```
 
-
-
 ### Labor organization behavior
 
 ```
@@ -1573,11 +1617,9 @@ FOR each labor organization:
 END
 ```
 
-
-
 ## 7.16 Capital Mobility
 
-Capital relocation probability must respond to\:
+Capital relocation probability must respond to:
 
 - Tax differentials.
 - Regulatory differences.
@@ -1597,7 +1639,7 @@ Physical infrastructure, intellectual property, financial assets, and highly mob
 
 ## 7.17 Failure Mechanisms
 
-The simulator must explicitly model\:
+The simulator must explicitly model:
 
 - Automation gain concentration.
 - Aging-related fiscal crisis.
@@ -1618,7 +1660,7 @@ The model must allow recovery, adaptation, and institutional reform after crises
 
 ---
 
-# 8\. Scenario Matrix and Experimental Design
+# 8. Scenario Matrix and Experimental Design
 
 ## 8.1 Mandatory Scenarios
 
@@ -1647,11 +1689,11 @@ All scenario labels describe assumptions, not predicted outcomes.
 
 The simulator must support controlled experiments.
 
-Example\:
+Example:
 
 **Experiment 1: Identical technology, different distribution**
 
-Hold constant\:
+Hold constant:
 
 - AI capability growth.
 - Automation deployment costs.
@@ -1659,14 +1701,14 @@ Hold constant\:
 - Energy availability.
 - Population trajectory.
 
-Change\:
+Change:
 
 - Ownership.
 - Taxation.
 - Public services.
 - Bargaining coverage.
 
-Compare\:
+Compare:
 
 - Median consumption.
 - Labor share.
@@ -1677,21 +1719,21 @@ Compare\:
 
 **Experiment 2: Identical institutions, different population trajectories**
 
-Hold constant\:
+Hold constant:
 
 - Technology.
 - Ownership.
 - Taxation.
 - Public services.
 
-Change\:
+Change:
 
 - Fertility.
 - Mortality.
 - Migration.
 - Age structure.
 
-Measure the effects on\:
+Measure the effects on:
 
 - Labor supply.
 - Wages.
@@ -1702,7 +1744,7 @@ Measure the effects on\:
 
 **Experiment 3: Identical automation, different ownership**
 
-Compare\:
+Compare:
 
 - Private ownership.
 - Employee ownership.
@@ -1715,7 +1757,7 @@ Measure who receives the additional surplus.
 
 Hold production technology constant and change household consumption propensity and income distribution.
 
-Measure the impact on\:
+Measure the impact on:
 
 - Capacity utilization.
 - Investment.
@@ -1725,7 +1767,7 @@ Measure the impact on\:
 
 ## 8.3 Factorial Experimental Design
 
-The simulator must support\:
+The simulator must support:
 
 - One-factor-at-a-time analysis.
 - Full factorial experiments for small parameter sets.
@@ -1740,7 +1782,7 @@ Avoid testing only one favorable parameter combination.
 
 The system should identify interaction effects.
 
-For example\:
+For example:
 
 \[
 Effect_{Automation}
@@ -1754,7 +1796,7 @@ when the mechanisms interact nonlinearly.
 
 ## 8.4 Shock Experiments
 
-Optional shocks\:
+Optional shocks:
 
 - AI capability breakthrough.
 - Compute price collapse.
@@ -1772,11 +1814,11 @@ Shock magnitude, duration, and recovery must be configurable.
 
 ---
 
-# 9\. Indicators, Visualization, and Multi-Objective Evaluation
+# 9. Indicators, Visualization, and Multi-Objective Evaluation
 
 ## 9.1 Annual Output Requirements
 
-For every region, scenario, and simulated year, output\:
+For every region, scenario, and simulated year, output:
 
 **Core state trajectories**
 
@@ -1868,15 +1910,11 @@ Report separate outcome trajectories for all groups defined in Section 6.6.
 
 The UI must provide the following visualizations.
 
-
-
 **1\. Seven-variable evolutionary dashboard**
 
 Display A, R, D, P, Q, C, I across time with synchronized region and scenario filters.
 
 ---
-
-
 
 **2\. Distribution dashboard**
 
@@ -1884,15 +1922,11 @@ Lorenz curves, income shares, wealth concentration, ownership structures, and la
 
 ---
 
-
-
 **3\. Population dashboard**
 
 Age pyramids, fertility, mortality, migration, and dependency ratios.
 
 ---
-
-
 
 **4\. Pareto frontier explorer**
 
@@ -1900,15 +1934,11 @@ Compare welfare, sustainability, equality, innovation, and stability.
 
 ---
 
-
-
 **5\. Causal feedback explorer**
 
 Show relationships between automation, productivity, demand, distribution, and institutions.
 
 ---
-
-
 
 **6\. Resource constraints dashboard**
 
@@ -1916,7 +1946,7 @@ Track energy, minerals, carbon, compute, and material efficiency.
 
 ## 9.3 Multi-Objective Comparison
 
-The comparison engine must support\:
+The comparison engine must support:
 
 - Scenario ranking by individual objective.
 - Pareto dominance identification.
@@ -1935,7 +1965,7 @@ The interface should explain why a scenario performs well on some objectives and
 
 Aggregate GDP and average consumption are insufficient.
 
-The simulator must calculate\:
+The simulator must calculate:
 
 - Mean household consumption.
 - Median household consumption.
@@ -1946,7 +1976,7 @@ The simulator must calculate\:
 - Poverty gap.
 - Basic-needs deprivation.
 
-Where possible, include a distribution-sensitive welfare measure\:
+Where possible, include a distribution-sensitive welfare measure:
 
 \[
 W_{\epsilon}=
@@ -1960,7 +1990,7 @@ The inequality-aversion parameter must be configurable and should not replace th
 
 ## 9.5 Leisure and Job Quality
 
-Leisure must be measured as available non-work time after accounting for\:
+Leisure must be measured as available non-work time after accounting for:
 
 - Paid work.
 - Unpaid care work.
@@ -1968,7 +1998,7 @@ Leisure must be measured as available non-work time after accounting for\:
 - Education and retraining.
 - Unemployment-related job searching.
 
-Job quality should include\:
+Job quality should include:
 
 - Employment security.
 - Physical risk.
@@ -1981,11 +2011,11 @@ Unemployment must not automatically be counted as desirable leisure.
 
 ---
 
-# 10\. Calibration, Validation, Sensitivity Analysis, and Monte Carlo
+# 10. Calibration, Validation, Sensitivity Analysis, and Monte Carlo
 
 ## 10.1 Calibration Principles
 
-The simulator must distinguish\:
+The simulator must distinguish:
 
 1. Historical calibration.
 2. Structural parameter estimation.
@@ -1999,7 +2029,7 @@ Parameters must not be tuned solely to produce a preferred political or economic
 
 Use historical observations from 2000 onward where available.
 
-Calibration targets\:
+Calibration targets:
 
 - GDP and productivity.
 - Labor share.
@@ -2017,7 +2047,7 @@ Calibration targets\:
 
 ## 10.3 Validation
 
-Validation should include\:
+Validation should include:
 
 **Historical fit**
 
@@ -2037,7 +2067,7 @@ Do agents respond plausibly to economic incentives?
 
 **Extreme-condition validation**
 
-Does the system behave sensibly under\:
+Does the system behave sensibly under:
 
 - Zero automation.
 - Extremely high automation.
@@ -2049,7 +2079,7 @@ Does the system behave sensibly under\:
 
 **Conservation and accounting validation**
 
-Ensure that\:
+Ensure that:
 
 - Population accounting balances.
 - Government budgets reconcile.
@@ -2061,7 +2091,7 @@ Ensure that\:
 
 ## 10.4 Sensitivity Analysis
 
-Required methods\:
+Required methods:
 
 - Local sensitivity.
 - Parameter elasticity.
@@ -2070,7 +2100,7 @@ Required methods\:
 - Sobol sensitivity indices.
 - Interaction analysis.
 
-Important parameters\:
+Important parameters:
 
 - AI capability growth.
 - Automation substitution elasticity.
@@ -2094,7 +2124,7 @@ Important parameters\:
 
 Each scenario must support multiple stochastic runs.
 
-For each outcome, calculate\:
+For each outcome, calculate:
 
 - Mean.
 - Median.
@@ -2107,12 +2137,12 @@ For each outcome, calculate\:
 
 The number of runs must be configurable.
 
-Recommended development targets\:
+Recommended development targets:
 
 - MVP: 100–1,000 runs.
 - Full model: 1,000–10,000+ runs, depending on complexity and computing resources.
 
-The system must distinguish\:
+The system must distinguish:
 
 - Parameter uncertainty.
 - Stochastic process uncertainty.
@@ -2123,7 +2153,7 @@ A narrow Monte Carlo interval does not imply high confidence if structural assum
 
 ---
 
-# 11\. Suggested Data Sources and Missing-Data Handling
+# 11. Suggested Data Sources and Missing-Data Handling
 
 ## 11.1 Population and Demographics
 
@@ -2162,7 +2192,7 @@ A narrow Monte Carlo interval does not imply high confidence if structural assum
 
 ## 11.5 Government and Institutions
 
-Potential sources\:
+Potential sources:
 
 - World Bank Worldwide Governance Indicators.
 - International IDEA.
@@ -2178,7 +2208,7 @@ Institutional indices should be treated as imperfect measurements, not objective
 
 The simulator must never silently fabricate historical data.
 
-Every variable must include\:
+Every variable must include:
 
 - Source.
 - Observation year.
@@ -2188,7 +2218,7 @@ Every variable must include\:
 - Imputation status.
 - Confidence level.
 
-Missing-data strategies\:
+Missing-data strategies:
 
 1. Use an alternative authoritative source.
 2. Interpolate only where statistically defensible.
@@ -2201,7 +2231,7 @@ All imputed data must be clearly marked.
 
 ---
 
-# 12\. MVP Scope and Later Extensions
+# 12. MVP Scope and Later Extensions
 
 ## 12.1 MVP Objective
 
@@ -2209,7 +2239,7 @@ Build a functioning, auditable simulator that demonstrates the seven-variable ev
 
 The MVP must not attempt to reproduce every detail of the global economy.
 
-It must prioritize\:
+It must prioritize:
 
 - Correct causal architecture.
 - Transparent mechanisms.
@@ -2245,7 +2275,7 @@ It must prioritize\:
 
 ## 12.3 Mandatory Adjustable Parameters
 
-The MVP must expose\:
+The MVP must expose:
 
 | Parameter | Description |
 |--------|--------|
@@ -2297,7 +2327,7 @@ The MVP must expose\:
 
 The simulation engine must remain independent of the user interface.
 
-The same simulation must be executable through\:
+The same simulation must be executable through:
 
 - Python API.
 - Command-line interface.
@@ -2306,7 +2336,7 @@ The same simulation must be executable through\:
 
 ## 12.5 Later Extensions
 
-Version 2\:
+Version 2:
 
 - 6–10 regions.
 - Ten economic sectors.
@@ -2317,7 +2347,7 @@ Version 2\:
 - Financial markets.
 - Detailed public pension systems.
 
-Version 3\:
+Version 3:
 
 - Endogenous technological innovation.
 - Multiple competing AI providers.
@@ -2328,7 +2358,7 @@ Version 3\:
 - More detailed institutional evolution.
 - Climate feedback.
 
-Version 4\:
+Version 4:
 
 - More granular demographic modeling.
 - Household lifecycle behavior.
@@ -2342,7 +2372,7 @@ These extensions must preserve the original seven-variable architecture.
 
 ---
 
-# 13\. UI, API, and Output Format
+# 13. UI, API, and Output Format
 
 ## 13.1 Main Interface
 
@@ -2363,7 +2393,7 @@ The interface should contain the following sections.
 
 ## 13.2 Scenario Configuration
 
-Users must be able to\:
+Users must be able to:
 
 - Select a predefined scenario.
 - Duplicate an existing scenario.
@@ -2377,7 +2407,7 @@ Every scenario must retain a complete parameter snapshot.
 
 ## 13.3 Simulation API
 
-Proposed interface\:
+Proposed interface:
 
 ```
 POST /api/simulations
@@ -2401,13 +2431,11 @@ GET /api/sensitivity-analysis
 GET /api/exports/{simulation_id}
 ```
 
-
-
 These are proposed API contracts, not implementation requirements for the MVP.
 
 ## 13.4 Output Data Schema
 
-Every observation must contain\:
+Every observation must contain:
 
 ```
 simulation_id
@@ -2425,20 +2453,18 @@ variable_class
 uncertainty
 ```
 
-
-
 The storage layer should support both long-form and analytical wide-form exports.
 
 ## 13.5 Export Formats
 
-Required\:
+Required:
 
 - CSV.
 - JSON.
 - PNG.
 - SVG.
 
-Later\:
+Later:
 
 - Parquet.
 - Excel.
@@ -2447,7 +2473,7 @@ Later\:
 
 ## 13.6 Reproducibility
 
-Each simulation must record\:
+Each simulation must record:
 
 - Model version.
 - Parameter configuration.
@@ -2463,13 +2489,13 @@ A saved simulation must be reproducible using the same model version, data, para
 
 ---
 
-# 14\. Ethics, Limitations, and Disclaimers
+# 14. Ethics, Limitations, and Disclaimers
 
 ## 14.1 Political Neutrality
 
 The simulator must not encode a preferred political or economic system as the inevitable endpoint.
 
-It must support the comparative evaluation of\:
+It must support the comparative evaluation of:
 
 - Private ownership.
 - Public ownership.
@@ -2484,7 +2510,7 @@ Every configuration must face equivalent accounting, resource, and economic cons
 
 ## 14.2 No Predetermined Population Threshold
 
-The model must not claim that a particular population size guarantees\:
+The model must not claim that a particular population size guarantees:
 
 - Universal welfare.
 - Economic abundance.
@@ -2499,7 +2525,7 @@ Population effects must be explained through explicit mechanisms.
 
 GDP, productivity, and capital accumulation are not sufficient measures of success.
 
-The model must account for\:
+The model must account for:
 
 - Material living standards.
 - Economic security.
@@ -2515,7 +2541,7 @@ The model must account for\:
 
 Human workers must not be modeled as passive economic inputs.
 
-Workers and households possess\:
+Workers and households possess:
 
 - Political agency.
 - Collective organization.
@@ -2529,7 +2555,7 @@ Governments, firms, and capital owners must also possess different incentives an
 
 ## 14.5 Limitations
 
-The model will remain sensitive to\:
+The model will remain sensitive to:
 
 - Unknown future technological capabilities.
 - Difficult-to-estimate substitution elasticities.
@@ -2544,11 +2570,11 @@ The model should expose these uncertainties instead of hiding them behind precis
 
 ---
 
-# 15\. Milestones and Acceptance Criteria
+# 15. Milestones and Acceptance Criteria
 
 ## Phase 1 — Theoretical Framework
 
-Deliverables\:
+Deliverables:
 
 - Formal seven-variable model.
 - Causal loop diagrams.
@@ -2557,7 +2583,7 @@ Deliverables\:
 - Equation documentation.
 - Assumption registry.
 
-Acceptance\:
+Acceptance:
 
 - All seven core variables are independently represented.
 - All mandatory feedback loops are documented.
@@ -2566,7 +2592,7 @@ Acceptance\:
 
 ## Phase 2 — MVP Simulation Engine
 
-Deliverables\:
+Deliverables:
 
 - Annual simulation engine.
 - Three-region model.
@@ -2579,7 +2605,7 @@ Deliverables\:
 - Fiscal model.
 - Consumption model.
 
-Acceptance\:
+Acceptance:
 
 - All seven core variables evolve during simulation.
 - At least four feedback loops operate dynamically.
@@ -2590,7 +2616,7 @@ Acceptance\:
 
 ## Phase 3 — Agent-Based Mechanisms
 
-Deliverables\:
+Deliverables:
 
 - Household agents.
 - Worker agents.
@@ -2600,7 +2626,7 @@ Deliverables\:
 - Capital owners.
 - Simplified financial agents.
 
-Acceptance\:
+Acceptance:
 
 - Agents make decisions based on documented rules.
 - Capital relocation is possible.
@@ -2611,7 +2637,7 @@ Acceptance\:
 
 ## Phase 4 — Scenario Engine
 
-Deliverables\:
+Deliverables:
 
 - All 12 mandatory scenarios.
 - Counterfactual experiments.
@@ -2619,7 +2645,7 @@ Deliverables\:
 - Experiment snapshots.
 - Stochastic simulation support.
 
-Acceptance\:
+Acceptance:
 
 - Identical technology paths can be compared across different ownership regimes.
 - Identical institutional regimes can be compared across different population paths.
@@ -2628,7 +2654,7 @@ Acceptance\:
 
 ## Phase 5 — Evaluation and Visualization
 
-Deliverables\:
+Deliverables:
 
 - Seven-variable dashboard.
 - Distribution dashboard.
@@ -2638,7 +2664,7 @@ Deliverables\:
 - Sensitivity analysis.
 - CSV exports.
 
-Acceptance\:
+Acceptance:
 
 - All required indicators are available.
 - Vulnerable groups are independently evaluated.
@@ -2649,7 +2675,7 @@ Acceptance\:
 
 ## Phase 6 — Validation and Research Readiness
 
-Deliverables\:
+Deliverables:
 
 - Historical calibration.
 - Structural tests.
@@ -2658,7 +2684,7 @@ Deliverables\:
 - Model limitation documentation.
 - Reproducibility documentation.
 
-Acceptance\:
+Acceptance:
 
 - Accounting identities pass automated tests.
 - No silent missing-data substitution.
@@ -2668,7 +2694,7 @@ Acceptance\:
 
 ---
 
-# 16\. Risk List: Model Bias, Parameter Manipulation, False Certainty, and Political Misuse
+# 16. Risk List: Model Bias, Parameter Manipulation, False Certainty, and Political Misuse
 
 | Risk | Description | Mitigation |
 |--------|--------|--------|
@@ -2691,7 +2717,7 @@ Acceptance\:
 
 ## 16.1 Mandatory Transparency Requirements
 
-Every simulation result must be traceable to\:
+Every simulation result must be traceable to:
 
 1. Initial conditions.
 2. Parameter values.
@@ -2716,7 +2742,7 @@ Its purpose is not to determine whether humanity will inevitably transition to U
 
 Its purpose is to investigate the mechanisms and conditions under which different outcomes become economically feasible, politically sustainable, environmentally constrained, or institutionally unstable.
 
-The central analytical framework is\:
+The central analytical framework is:
 
 \[
 \boxed{
@@ -2726,7 +2752,7 @@ The central analytical framework is\:
 }
 \]
 
-The final evaluation must answer three questions for every scenario\:
+The final evaluation must answer three questions for every scenario:
 
 1. **Under what conditions does the outcome emerge?**
 2. **Through which economic, demographic, technological, and institutional mechanisms does it emerge?**

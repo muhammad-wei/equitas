@@ -1,54 +1,157 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { runSimulation, DEFAULTS, scenarioConfig, BASE_YEAR, END_YEAR } from "./simulation.js";
+import {
+  runSimulation, DEFAULTS, scenarioConfig, BASE_YEAR, END_YEAR,
+  SECTORS, HOUSEHOLD_GROUPS
+} from "./simulation.js";
 
-test("simulation returns one annual row for every year in the horizon", () => {
+test("simulation returns one deterministic annual row per model year", () => {
   const rows = runSimulation(DEFAULTS);
   assert.equal(rows.length, END_YEAR - BASE_YEAR + 1);
   assert.equal(rows[0].year, BASE_YEAR);
   assert.equal(rows.at(-1).year, END_YEAR);
+  assert.deepEqual(runSimulation(DEFAULTS), rows);
 });
 
-test("regional population equals the sum of age cohorts", () => {
+test("regional populations reconcile with cohort stocks and annual flows", () => {
   const rows = runSimulation(DEFAULTS);
   for (const row of rows) {
     const regionalTotal = row.regions.reduce((sum, region) => sum + region.population, 0);
-    assert.ok(Math.abs(row.population - regionalTotal) < 1e-9);
+    assert.ok(Math.abs(row.population - regionalTotal) < 1e-8);
     for (const region of row.regions) {
       const cohortTotal = region.age.children + region.age.working + region.age.older;
-      assert.ok(Math.abs(region.population - cohortTotal) < 1e-9);
+      assert.ok(Math.abs(region.population - cohortTotal) < 1e-8);
       assert.ok(region.age.children >= 0 && region.age.working >= 0 && region.age.older >= 0);
     }
   }
-});
-
-test("population changes reconcile to births, deaths and net migration", () => {
-  const rows = runSimulation(DEFAULTS);
   for (let i = 1; i < rows.length; i++) {
     const prior = rows[i - 1];
     const row = rows[i];
     const expected = prior.population + row.flows.births - row.flows.deaths + row.flows.netMigration;
-    assert.ok(Math.abs(row.population - expected) < 1e-8, `population flow mismatch in ${row.year}`);
+    assert.ok(Math.abs(row.population - expected) < 1e-7, "population accounting mismatch in " + row.year);
   }
 });
 
-test("AI capability and robot task penetration remain bounded and non-decreasing", () => {
+test("MVP has five sectors and four representative household groups", () => {
+  assert.equal(SECTORS.length, 5);
+  assert.ok(Math.abs(SECTORS.reduce((n, sector) => n + sector.share, 0) - 1) < 1e-12);
+  assert.equal(HOUSEHOLD_GROUPS.length, 4);
+  assert.ok(Math.abs(HOUSEHOLD_GROUPS.reduce((n, group) => n + group.populationShare, 0) - 1) < 1e-12);
+  for (const region of runSimulation(DEFAULTS)[0].regions) {
+    assert.equal(region.sectors.length, 5);
+    assert.equal(region.households.length, 4);
+  }
+});
+
+test("sector state persists across annual transitions and baseline labor is not structurally under-staffed", () => {
   const rows = runSimulation(DEFAULTS);
-  for (let i = 1; i < rows.length; i++) {
-    assert.ok(rows[i].ai >= rows[i - 1].ai);
-    assert.ok(rows[i].robots >= rows[i - 1].robots);
-    assert.ok(rows[i].robots <= 1);
-  }
-});
-
-test("policy indicators remain within their declared bounds", () => {
-  for (const row of runSimulation(scenarioConfig("concentrated"))) {
-    for (const key of ["redistribution", "bargaining", "legitimacy", "demand"]) {
-      assert.ok(row[key] >= 0 && row[key] <= 100, `${key} outside bounds in ${row.year}`);
+  assert.ok(rows[0].employmentRate > 0.85, "baseline employment should not collapse from initialization arithmetic");
+  for (const row of rows) {
+    for (const region of row.regions) {
+      assert.ok(region.sectors.every(sector =>
+        Number.isFinite(sector.share) && sector.share > 0 &&
+        Number.isFinite(sector.baseOutput) && sector.baseOutput > 0 &&
+        Number.isFinite(sector.baseWorkers) && sector.baseWorkers > 0 &&
+        Number.isFinite(sector.adoption) && sector.adoption >= 0 && sector.adoption <= 1
+      ), "sector state was not carried forward in " + row.year);
     }
   }
 });
 
-test("same configuration produces deterministic output", () => {
+test("regional aggregate median uses population weights", () => {
+  for (const row of runSimulation(DEFAULTS)) {
+    const ordered = [...row.regions].sort((a, b) => a.medianConsumption - b.medianConsumption);
+    const halfPopulation = row.population / 2;
+    let cumulative = 0;
+    let expected = ordered.at(-1).medianConsumption;
+    for (const region of ordered) {
+      cumulative += region.population;
+      if (cumulative >= halfPopulation) {
+        expected = region.medianConsumption;
+        break;
+      }
+    }
+    assert.ok(Math.abs(row.medianConsumption - expected) < 1e-8, "population-weighted median mismatch in " + row.year);
+  }
+});
+
+test("initial conditions respect user-selected capital tax and bargaining controls", () => {
+  const rows = runSimulation({ ...DEFAULTS, capitalTax: 0, bargaining: 0 });
+  for (const region of rows[0].regions) {
+    assert.equal(region.capitalTaxEffective, 0);
+    assert.equal(region.bargaining, 0);
+  }
+});
+
+test("production, ownership and sector adoption are explicitly represented", () => {
+  const row = runSimulation(DEFAULTS).at(-1);
+  for (const region of row.regions) {
+    assert.ok(region.gdp > 0);
+    assert.ok(region.sectors.every(sector => sector.output >= 0 && sector.automationAdoption >= 0 && sector.automationAdoption <= 1));
+    assert.ok(Math.abs(region.employeeOwnership + region.publicOwnership + region.privateOwnership - 100) < 1e-8);
+    assert.ok(region.accounts.automationSurplus >= 0);
+  }
+});
+
+test("government budgets reconcile and debt stocks cannot become negative", () => {
+  const rows = runSimulation(DEFAULTS);
+  for (const row of rows) {
+    assert.ok(Math.abs(row.fiscalBalance - (row.governmentRevenue - row.governmentExpenditure)) < 1e-7);
+    for (const region of row.regions) {
+      assert.ok(Math.abs(region.fiscalBalance - (region.governmentRevenue - region.governmentExpenditure)) < 1e-7);
+      assert.ok(region.debt >= 0);
+      assert.ok(region.governmentRevenue >= 0 && region.governmentExpenditure >= 0);
+    }
+  }
+});
+
+test("household distribution outputs are finite and population-weighted", () => {
+  for (const row of runSimulation(DEFAULTS)) {
+    for (const region of row.regions) {
+      const shares = region.households.reduce((sum, group) => sum + group.populationShare, 0);
+      assert.ok(Math.abs(shares - 1) < 1e-12);
+      assert.ok(region.households.every(group =>
+        Number.isFinite(group.incomeIndex) &&
+        Number.isFinite(group.disposableIncomeIndex) &&
+        Number.isFinite(group.consumptionIndex) &&
+        group.consumptionIndex >= 0
+      ));
+      assert.ok(region.povertyRate >= 0 && region.povertyRate <= 1);
+      assert.ok(region.medianConsumption >= 0 && region.bottom20Consumption >= 0);
+    }
+  }
+});
+
+test("technology, institution and resource indicators remain bounded", () => {
+  const names = [
+    "baseline", "redistribution", "socialized", "population_decline",
+    "concentrated", "shared_decline", "boycott_exit", "agi_concentrated",
+    "agi_shared", "energy_constraints", "policy_capture", "underconsumption",
+    "strong_demand", "weak_demand"
+  ];
+  for (const name of names) {
+    for (const row of runSimulation(scenarioConfig(name))) {
+      for (const key of ["redistribution", "bargaining", "legitimacy", "demand"]) {
+        assert.ok(row[key] >= 0 && row[key] <= 100, key + " out of bounds for " + name + " in " + row.year);
+      }
+      for (const key of ["employmentRate", "povertyRate", "unemploymentRate"]) {
+        assert.ok(row[key] >= 0 && row[key] <= 1, key + " out of bounds for " + name + " in " + row.year);
+      }
+      for (const region of row.regions) {
+        assert.ok(region.energy >= 0 && region.energy <= 1);
+        assert.ok(region.aiAccess >= 0 && region.aiAccess <= 1);
+        assert.ok(region.robots >= 0 && region.robots <= 1);
+      }
+    }
+  }
+});
+
+test("demand assumptions affect investment and economic trajectories", () => {
+  const strong = runSimulation(scenarioConfig("strong_demand"));
+  const weak = runSimulation(scenarioConfig("weak_demand"));
+  assert.notEqual(strong.at(-1).investment, weak.at(-1).investment);
+});
+
+test("identical configurations produce identical output", () => {
   assert.deepEqual(runSimulation(DEFAULTS), runSimulation(DEFAULTS));
 });

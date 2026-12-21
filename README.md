@@ -1,62 +1,59 @@
 # Equitas
 
-**An evolutionary simulator for AI, robotics, population, productivity, distribution and human prosperity.**
+Equitas is an exploratory simulator for studying how AI, robotics, population change, productive capacity, consumption, ownership and institutions interact. The central question is conditional: under what combinations of technology, resource availability and governance can high living standards be broadly shared while people remain secure and free?
 
-Equitas explores under what combinations of automation, productive capacity, ownership, population dynamics and institutions everyone could enjoy a high material standard of living without economic exploitation or domination.
+## Current implementation
 
-It is a research simulator, not a forecast engine or a political ideology validator. It must be able to show that a policy fails.
+**Prototype 0.3** is a browser-based, deterministic system-dynamics demonstration model. It advances the earlier Earth monitor with:
 
-## Current prototype — v0.2
+- A recognizable 3D Earth, country outlines, archetype markers and a year-by-year simulation timeline.
+- Three synthetic economic archetypes: advanced/capital-intensive, industrializing/manufacturing-intensive, and labor-abundant/lower-income.
+- Five productive sectors with separate exposure, feasibility, adoption, labor demand, output, capital and energy indicators.
+- Four representative household groups with modeled labor/capital income, taxes, UBI, consumption, median and bottom-quintile consumption, and a poverty proxy.
+- Explicit employee, public and private ownership allocation of automation gains.
+- Regional government revenue, expenditure, fiscal balance and debt stocks.
+- Energy availability constraints and consumption-to-demand-to-investment-to-capital feedback.
+- Fourteen scenario presets and controls for technology, demographics, distribution, fiscal policy, ownership, institutions and resources.
+- Long-form CSV export with parameter snapshots and synthetic-data provenance labels.
+- Automated tests for demographic and fiscal accounting, model bounds, normalized shares and reproducibility.
 
-The active development branch is feat/earth-monitor-mvp.
+## Run locally
 
-- Interactive Three.js Earth with recognizable country outlines from a Natural Earth-derived 1:110m world dataset.
-- Three explicitly synthetic macro-regions: Asia-Pacific, Europe & Africa, and the Americas. Country polygons are grouped for visualization only; the simulation does not claim country-level data.
-- Visual layers for population, AI capability, robotics/task automation, prosperity proxy, wealth-concentration pressure, energy pressure, age dependency and productivity.
-- Annual timeline from 2025 to 2075 with play, pause and step controls.
-- Scenario presets and adjustable AI growth, robotics adoption, redistribution, worker bargaining, birth-rate adjustment, migration and task-substitution elasticity.
-- Three-cohort population accounting (children, working-age, older people) with births, deaths, cohort ageing and migration flows.
-- Regional drill-down and an institutional-response monitor.
-- Deterministic simulation core, invariant tests and a CI workflow for tests and production builds.
+Requirements: Node.js 22 or a compatible recent Node.js release.
 
-### Run locally
-
-```bash
+\`\`\`bash
 npm install
 npm run dev
-```
+\`\`\`
 
-Run the invariant tests and production build:
+Run verification:
 
-```bash
+\`\`\`bash
 npm test
 npm run build
-```
+\`\`\`
 
-## Model status and safeguards
+## Documentation
 
-**All starting values and transition coefficients are synthetic and illustrative.** The prototype has not been empirically calibrated, back-tested or validated. Its population figures are placeholders; its prosperity indicator is not money or measured utility; its inequality indicator is not a Gini coefficient. Do not use it to forecast outcomes or make policy claims.
+- [Project specification](docs/SPEC.md)
+- [Current model equations, assumptions and limitations](docs/MODEL.md)
 
-The demographic module now enforces a stock-flow identity: population changes by births minus deaths plus net migration. Software tests check cohort totals and this flow identity. Passing these tests verifies code consistency, not the model's real-world validity.
+## Interpretation safeguards
 
-See [docs/MODEL.md](docs/MODEL.md) for variables, equations, scenario assumptions, validation safeguards and limitations.
+All current initial conditions and coefficients are synthetic. GDP, income, consumption, capital, energy and welfare outputs are internally defined indices, not measured real-world values. The three archetypes are illustrative categories, not national aggregates. Country coloring on the globe is a static visualization grouping and must not be interpreted as country-level model results.
 
-## Research direction
+The current engine is not yet a full agent-based model, empirically calibrated, back-tested or validated. It does not yet support robust Monte Carlo uncertainty, sensitivity analysis or Pareto-frontier exploration. Passing software invariants confirms accounting and code behavior only; it does not validate the economic assumptions.
 
-The intended full model couples annual stock-flow system dynamics with agent-based decisions across households, workers, firms, capital owners, governments, unions and AI/robotics providers.
+Equitas must not assume that automation, population decline, redistribution, public ownership or any other institutional arrangement produces a predetermined outcome. It must expose conditional mechanisms, trade-offs, distributional effects and uncertainty rather than present a universal winner.
 
-Seven connected state groups remain central:
+## Roadmap
 
-- **A — AI:** capability, access, compute and data concentration.
-- **R — Robotics/automation:** task penetration, substitution/complementarity, deployment cost, maintenance labor, energy and compute demand.
-- **D — Distribution:** taxes, transfers, public services, bargaining, profit sharing, employee ownership, social wealth funds and antitrust.
-- **P — Population:** size, age cohorts, fertility, mortality, migration, education and labor-force participation.
-- **Q — Productivity:** output, TFP, capital, effective labor, energy/resource efficiency and innovation.
-- **C — Consumption:** household demand, public/in-kind services, essential needs, discretionary demand and demand feedback.
-- **I — Institutions:** property rights, democratic participation, policy capacity, legitimacy, elite capture and international constraints.
+1. Validate the accounting architecture and calibrate initialization against versioned demographic/economic sources.
+2. Add household, firm, worker, government and labor-organization agent decisions.
+3. Add scenario combinations, controlled counterfactuals, parameter sweeps and stochastic experiments.
+4. Add a multi-objective dashboard, vulnerability-group analysis and Pareto-frontier exploration.
+5. Add historical back-testing and held-out validation before any real-world policy interpretation.
 
-The next research milestones are country/region calibration, sector-level production and task data, household income/wealth cohorts, public budgets, resource constraints, uncertainty analysis and historical back-testing.
+## Data and provenance
 
-## License
-
-Not yet specified.
+Calibration sources must be documented with source, release/version, units, geographic coverage, transformations, missing-data policy and license before inclusion.

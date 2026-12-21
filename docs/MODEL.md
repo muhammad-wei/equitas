@@ -1,140 +1,195 @@
 # Equitas model notes
 
-**Model version:** 0.2.0  
+**Implementation:** 0.3.0 prototype  
 **Simulation horizon:** 2025–2075  
 **Time step:** one year  
-**Status:** synthetic prototype; not calibrated or predictive
+**Spatial resolution:** three synthetic economic archetypes  
+**Status:** uncalibrated demonstration model; not a forecast or policy model
 
-## 1. Purpose and interpretation
+## 1. What this implementation is
 
-The prototype is an executable demonstration of the model's data flow and feedback structure. It is not empirically calibrated, back-tested, or validated, and must not be used for forecasting or policy evaluation.
+Equitas explores the conditional relationships between AI capability, physical automation, population, productive capacity, consumption, distribution and institutions. Version 0.3 moves beyond the v0.2 indicator-only model by introducing five sector accounts, four representative household groups, ownership allocation, government revenue and expenditure, public debt, and a demand-to-investment feedback.
 
-The globe and dashboards visualize model state. They do not independently generate evidence about the real world.
+The current engine is a deterministic, reduced-form system-dynamics prototype written in JavaScript for the browser application. It is not yet a full agent-based model. Household groups and sectors are representative accounting cohorts, not individually simulated agents or firm populations.
 
-## 2. Spatial and demographic resolution
+Every starting value and coefficient is synthetic and illustrative. Values labelled as GDP, income, consumption, capital, energy or welfare are internally consistent model indices only; they are not real currency, official national accounts, observed data or empirically estimated parameters.
 
-The model currently uses three synthetic macro-regions:
+## 2. Spatial and demographic structure
 
-- Asia-Pacific
-- Europe & Africa
-- Americas
+The MVP uses three economic archetypes:
 
-Each region has three demographic cohorts: children (0–14), working age (15–64), and older people (65+). These broad regions conceal substantial internal differences. In particular, Europe and Africa should be separated before empirical calibration or policy comparison.
+1. Advanced, capital-intensive economies.
+2. Industrializing, manufacturing-intensive economies.
+3. Labor-abundant, lower-income economies.
 
-The regional starting populations sum to 8.22 billion. These values are synthetic placeholders, not official demographic estimates.
+Their initial populations sum to 8.22 billion synthetic persons. These archetypes are stylized and are not aggregates of defined national statistical accounts. The map assigns selected country polygons to archetypes using a static ISO numeric-code lookup. Unassigned polygons remain neutral. This coloring is a contextual visualization convention, not country-level evidence or a claim that every country in a group has the same economic characteristics.
 
-## 3. State variables
+Each archetype contains three age stocks: children, working-age population, and older population. Annual transitions move people between cohorts, with births, deaths and net migration.
 
-| State | Meaning | Unit / range |
-|---|---|---|
-| Population | Sum of age cohorts | billions |
-| Age cohorts | Children, working-age, older | billions per cohort |
-| Birth rate | Crude births per 1,000 people | births / 1,000 / year |
-| Net migration | Net migration rate | people / 1,000 / year |
-| AI capability | Frontier capability proxy | relative index; baseline 1.0 |
-| AI access | Diffusion/access proxy, distinct from capability | 0–1 |
-| Robotics | Penetration of exposed tasks | 0–1 |
-| Task automation | Combined AI and robotics task-automation proxy | 0–1 |
-| Productivity | Productive-capacity proxy | relative index |
-| Labor supply | Working-age population × assumed participation | billions |
-| Labor demand | Labor requirement after task substitution | billions-equivalent |
-| Employment ratio | Labor demand relative to labor supply | 0–1 |
-| Labor share | Share of output accruing to labor | 0–1 |
-| Capital concentration | Concentration pressure in productive ownership | 0–1 |
-| Inequality | Synthetic distributional pressure index | 0–1 |
-| Prosperity | Composite consumption/prosperity proxy | 0–100 |
-| Energy pressure | Synthetic energy/resource pressure | 0–1 |
-| Redistribution | Institutional redistribution capacity | 0–100 |
-| Bargaining | Worker bargaining strength | 0–100 |
-| Legitimacy | Institutional legitimacy proxy | 0–100 |
-| Demand | Aggregate-demand adequacy proxy | 0–100 |
+The aggregate stock-flow identity is:
 
-These indicators are not interchangeable with measured statistics. In particular, the inequality index is not a Gini coefficient, prosperity is not a monetary consumption measure, and robotics penetration is not a robot count.
+\[
+P_{t+1}=P_t+B_t-D_t+M_t
+\]
 
-## 4. Demographic accounting
+Age-specific fertility, survival schedules, sex structure, education, labor-force participation by age, and calibrated migration profiles remain future work.
 
-For each region and year, the model tracks cohort stocks and the flows between them.
+## 3. Five-sector production model
 
-Let C, W, and O denote children, working-age people, and older people. Let B be births, D_C, D_W, and D_O cohort deaths, and M net migration. The simplified cohort transitions are:
+The five sector archetypes and illustrative output weights are:
 
-- Children: C(t+1) = C(t) + B(t) − D_C(t) − C(t)/15 + 0.18M(t)
-- Working age: W(t+1) = W(t) + C(t)/15 − D_W(t) − W(t)/50 + 0.72M(t)
-- Older: O(t+1) = O(t) + W(t)/50 − D_O(t) + 0.10M(t)
+| Sector | Initial output weight |
+|---|---:|
+| Primary production and resources | 10% |
+| Manufacturing and construction | 24% |
+| Energy and infrastructure | 13% |
+| Market and digital services | 32% |
+| Healthcare, education and public services | 21% |
 
-The cohort transition terms cancel when summed, so total population must satisfy:
+Weights sum to 100%. Each sector has separate labor intensity, capital intensity, AI task exposure, robot task exposure, human-complementarity, energy intensity, depreciation, capital stock, labor demand, automation feasibility, deployment and utilization indicators.
 
-**P(t+1) = P(t) + B(t) − D(t) + M(t)**
+The reduced-form sector output function is:
 
-The implementation includes automated tests for this accounting identity and for cohort-stock consistency.
+\[
+Y_s=Y_{s,0}\,Q^{0.62}\,K_s^{0.20}\,L_s^{0.32}\,A_s
+\]
 
-The birth-rate and migration controls are adjustments to synthetic regional starting rates. They are not direct fertility-rate or migration forecasts. A calibrated model needs age-specific fertility, survival, sex structure, and explicit migration by age.
+where Y(s,0) is synthetic base output, Q is the regional productivity index, K(s) is sector capital relative to initial stock, L(s) is the available-labor ratio, and A(s) is a task-automation/complementarity output factor. This is a transparent illustrative production rule, not a calibrated production function or an estimated CES elasticity.
 
-## 5. Technology and labor mechanisms
+### Automation pipeline
 
-AI capability grows at the user-selected rate, with regional multipliers. AI access is modeled separately and responds gradually to capability, redistribution capacity, and ownership concentration.
+The implementation distinguishes four stages:
 
-Robotics penetration approaches saturation. A task-automation proxy combines AI access and robotics. Labor demand responds to task automation and a user-controlled substitution parameter. Productivity receives a base trend and AI/robotics contributions.
+1. Technical feasibility: capability and sector exposure indicate what could technically be automated.
+2. Economic viability: a reduced-form calculation accounts for wages, capital intensity and energy constraint.
+3. Deployment: sector adoption moves gradually toward its target.
+4. Utilization: realized output relative to a synthetic productive benchmark.
 
-This is a deliberately reduced-form mechanism. It does not yet distinguish task substitution from task complementarity by occupation or sector, nor does it model robot capital costs, maintenance workers, compute supply, or firm adoption decisions.
+Labor demand includes task substitution, human complementarity and a small maintenance/supervision term. Initial worker allocation is normalized so sector staffing sums to modeled labor supply; this avoids creating artificial baseline unemployment solely from inconsistent sector weights.
 
-## 6. Distribution and institutional feedback
+## 4. Household groups and distribution
 
-The model keeps labor share, capital concentration, inequality pressure, redistribution capacity, bargaining strength, legitimacy, and demand as separate state variables.
+Four representative household groups are used:
 
-Political pressure is a stylized function of inequality, automation, prosperity, and legitimacy. Redistribution and bargaining move gradually toward scenario-dependent targets, with a capture drag. Ownership concentration and labor share respond to automation and institutional strength.
+| Group | Population weight | Illustrative role |
+|---|---:|---|
+| Low-wealth and vulnerable | 34% | High labor dependence, low capital income, high propensity to consume |
+| Workers and lower-middle | 34% | Main wage-income group |
+| Middle-income households | 24% | Mixed wage and capital income |
+| Capital-owning households | 8% | Disproportionate share of private capital income |
 
-These coefficients are illustrative assumptions, not estimates of causal effects. The model does not yet represent lobbying agents, collective action, capital flight, electoral institutions, or government budget constraints.
+These are accounting groups, not mutually exclusive demographic categories or microdata. Their shares are fixed in this prototype.
 
-## 7. Scenarios and controls
+Household gross income is assembled from labor, employee-ownership and private-capital income. Disposable income subtracts allocated tax and adds modeled UBI per person. Consumption is disposable income multiplied by a group-specific marginal propensity to consume, adjusted by the user control.
 
-Scenario presets:
+The engine reports mean and median consumption indices, bottom-quintile consumption, a poverty proxy based on a fixed synthetic threshold, service access and group-level outcomes. It also reports a top-group income-concentration proxy. These are not a Gini coefficient, measured poverty rate or real consumption distribution.
 
-- **Institutional inertia:** moderate initial redistribution and bargaining.
-- **Shared automation gains:** stronger initial redistribution and bargaining, lower capture drag.
-- **Concentrated ownership:** weaker initial redistribution and bargaining, higher capture drag and faster automation.
-- **Universal public services:** higher initial redistribution capacity.
+Public-service benefits are reported as service-access proxies and are not added to cash household consumption, avoiding direct cash/in-kind double counting in the household consumption index.
 
-User controls include AI capability growth, robotics adoption, redistribution, worker bargaining, birth-rate adjustment, net migration adjustment, and task-substitution elasticity.
+## 5. Ownership of automation gains
 
-Scenario presets are experimental parameterizations, not descriptions of actual countries or predictions.
+The automation surplus is allocated explicitly among employee ownership, public ownership/social fund, and private ownership. The three ownership shares sum to 100% by construction. Employee and public ownership settings determine the allocation; the remaining share accrues to private ownership. Public-fund return is recorded as public revenue. Employee ownership is distributed to representative household groups using synthetic employee-ownership weights.
 
-## 8. Visualization
+This is an accounting prototype, not a modeled stock market, cooperative, public-fund portfolio or firm-agent system. Ownership does not yet emerge from individual acquisition, inheritance, firm entry/exit or financial-market behavior.
 
-The 3D monitor uses country outlines from the Natural Earth-derived world-atlas 1:110m dataset. The current model still operates on three broad macro-regions. Country shapes are grouped into those regions only for visualization; this does not create country-level simulation data.
+## 6. Government budget and debt
 
-Available layers include population, AI capability, robotics/task automation, prosperity proxy, wealth-concentration pressure, energy pressure, age dependency, and productivity. A future release should include explicit missing-data states, uncertainty intervals, provenance and country-level resolution only where supported by data.
+The revenue account contains illustrative labor, capital, inheritance, resource and other taxes plus modeled public-fund income.
 
-## 9. Validation status and safeguards
+The expenditure account contains UBI budget, pension spending proxy, public services, infrastructure and debt service.
 
-Automated tests check:
+For each region:
 
-1. Annual horizon length.
-2. Population equals the sum of regional populations.
-3. Each regional population equals the sum of its age cohorts.
-4. Population changes reconcile to births, deaths and net migration.
-5. AI and robotics indicators remain monotonic and bounded.
-6. Policy indicators remain within declared bounds.
-7. Identical configurations produce identical results.
+\[
+FiscalBalance_t=Revenue_t-Expenditure_t
+\]
 
-Passing these software invariants does not validate the economic assumptions or coefficients.
+\[
+Debt_{t+1}=\max(0,Debt_t-FiscalBalance_t)
+\]
 
-## 10. Required research work before substantive conclusions
+The implementation tests the budget identity and nonnegative debt stock. The present model does not yet include interest-rate feedback, maturity structure, contingent liabilities, monetary financing, tax evasion, endogenous tax bases, or a full national-accounts bridge. UBI and public-service controls are budget shares, not proposed policy settings.
 
-1. Replace synthetic starting conditions with versioned, sourced demographic and economic data.
-2. Split broad regions into 6–10 defensible regions and document cross-border trade, migration, capital and technology diffusion.
-3. Add age-specific fertility, mortality, education and labor-force participation.
-4. Add sectoral production accounts, capital stocks, energy/material constraints and task-level occupational exposure.
-5. Add household income/wealth cohorts and distinguish wages, profits, rents, taxes, transfers, public services and savings.
-6. Add government budget identities, fiscal capacity, debt dynamics and social wealth funds.
-7. Model firm adoption, ownership, market concentration, worker organization, lobbying and capital relocation as agent decisions.
-8. Run sensitivity and uncertainty analysis; publish parameter provenance and calibration ranges.
-9. Back-test against historical periods and reserve held-out periods for validation.
-10. Report multi-objective outcomes and Pareto trade-offs rather than one opaque equality or prosperity score.
+## 7. Consumption, demand and investment feedback
 
-## 11. Data sources to evaluate
+Household consumption and government service expenditure feed a capacity-utilization proxy. Capacity utilization changes the investment rate, subject to bounds. Investment is allocated across sectors according to output shares, and sector capital stocks evolve with depreciation:
 
-Candidate sources include UN World Population Prospects, World Bank World Development Indicators, ILOSTAT, Penn World Table, OECD, WIID, LIS, WID.world, OECD SOCX, IEA, EIA, FAO, USGS, ITU, Stanford AI Index, International Federation of Robotics, OECD.AI, V-Dem, and national statistical agencies. Availability, licensing, coverage, definitions and revision history must be checked before use.
+\[
+K_{s,t+1}=(1-\delta_s)K_{s,t}+I_t w_{s,t}
+\]
 
-## 12. Limitations
+where w(s,t) is the sector's share of current modeled output.
 
-The prototype omits country-level variation, household microdata, sector accounts, explicit production and fiscal identities, trade, capital flows, resource stocks, uncertainty, and calibrated agent behavior. Its visual precision must not be mistaken for empirical precision. It cannot yet answer the project's central normative question; it can only demonstrate an initial set of mechanisms that future validated models must test.
+Demand therefore affects investment, capital accumulation and subsequent productive capacity. The strength of this feedback is adjustable. Trade balances, inventories, credit constraints, interest rates, financial crises and endogenous price formation are not yet modeled.
+
+## 8. Energy constraints and productivity
+
+Each sector has an illustrative energy intensity. The model compares total modeled energy demand with scenario-controlled available-energy supply and scales realized sector output by the resulting availability factor. AI capability growth is also damped under tighter energy assumptions.
+
+This is a simple energy-availability constraint, not a physical energy-system model. Generation technologies, storage, grid bottlenecks, mineral stocks, water, land, carbon budgets, compute hardware supply and rebound effects remain future work.
+
+## 9. Institutional response and scenario presets
+
+Institutional response is gradual rather than instantaneous. Redistribution and bargaining move toward targets influenced by inequality, automation, legitimacy, lobbying and capital mobility. Capital taxation converges toward a scenario-dependent target over the configured institutional lag. The delay is an illustrative representation of inertia, not a probability-calibrated political process.
+
+Fourteen scenario presets are provided:
+
+- Institutional inertia.
+- Strong redistribution.
+- Socialization of automation gains.
+- Population decline.
+- Population decline with high automation and concentrated ownership.
+- Population decline with high automation and shared gains.
+- Boycott and capital exit.
+- Concentrated AGI ownership.
+- Shared AGI governance.
+- Energy and resource constraints.
+- Political capture and policy lag.
+- Productivity surplus and underconsumption.
+- Strong demand feedback.
+- Weak demand feedback.
+
+The labels denote parameter assumptions, not forecasts or claims about actual governments or economic systems. The presets can be combined with individual control changes, which override selected preset values.
+
+## 10. UI, reproducibility and export
+
+The web UI currently provides an interactive 3D Earth with country outlines and archetype markers, synthetic archetype overlays, timeline playback, year stepping, population/technology/welfare/labor/resource indicators, regional sector adoption/output breakdown, representative household distribution breakdown, a wide set of scenario controls, fourteen scenario presets, and long-form CSV export.
+
+CSV records include simulation/scenario identifiers, year, region, sector, household group, variable, unit, synthetic-data source/classification tags, uncertainty status and a parameter snapshot. Data source is labelled synthetic-model; uncertainty is labelled not-quantified. A saved CSV is reproducible only when the same code version and complete parameter snapshot are retained.
+
+## 11. Automated invariants
+
+The test suite checks:
+
+1. One deterministic annual observation for every model year.
+2. Regional population and cohort accounting.
+3. Population stock-flow reconciliation.
+4. Five sectors and four household groups with normalized weights.
+5. Nonnegative production and bounded sector adoption.
+6. Ownership shares sum to 100%.
+7. Regional and global fiscal balances reconcile.
+8. Debt stocks remain nonnegative.
+9. Household values are finite and population weights sum to one.
+10. Technology, policy and resource indicators stay within declared bounds.
+11. Strong and weak demand settings produce different investment outcomes.
+12. Repeated runs with the same parameters are identical.
+
+Passing these tests checks software and accounting properties. It does not validate coefficients, causal relationships, model structure or future outcomes.
+
+## 12. Important omissions and next stages
+
+Still not implemented:
+
+- Individual household, worker, firm, government, union, capital-owner and financial agents.
+- Ten-sector extension and explicit international trade, capital flows and migration networks.
+- Task/occupation-level data and heterogeneous worker retraining/reemployment.
+- A complete national-accounts flow-of-funds system.
+- Separate tax schedules, tax evasion, fiscal rules, pension formulas and social-insurance cohorts.
+- Real price formation, housing, credit and household balance sheets.
+- Physical energy, mineral, carbon, water and compute stock-flow models.
+- Shocks with duration/recovery and stochastic innovation.
+- Factorial experiments, Monte Carlo, Latin-hypercube sampling, sensitivity analysis and uncertainty intervals.
+- Pareto-frontier comparison and user-defined welfare weights.
+- Historical calibration, back-testing, held-out validation, and a provenance-controlled real data pipeline.
+
+Do not use this prototype to rank real countries, recommend a particular tax or ownership regime, or forecast future prosperity. Its purpose is to make assumptions visible and allow conditional experiments that later versions can calibrate and test.

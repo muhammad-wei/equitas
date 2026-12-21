@@ -4,3 +4,49 @@
 @media(max-width:1150px){.workspace{grid-template-columns:235px minmax(350px,1fr)}.insight-panel{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr))}.region-card{grid-row:span 1}.metric-name{white-space:normal;min-height:20px}}
 @media(max-width:760px){.topbar{padding:0 15px}.top-meta{font-size:8px;gap:6px}.workspace{padding:16px 12px;grid-template-columns:1fr;gap:13px}.control-panel{order:2}.world-column{order:1}.insight-panel{order:3;grid-template-columns:1fr}.globe-frame{height:350px}.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.world-heading{align-items:start;gap:10px}.world-heading h2{font-size:17px}.layer-control{display:grid;gap:4px}.layer-control select{width:135px}.footer{padding:12px;gap:10px;font-size:7px}.control-panel{padding:18px}.region-card,.policy-card,.note-card{padding:16px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+
+
+/* v0.3: expanded model controls and distribution/sector visibility */
+.advanced-controls{margin-top:20px;border:1px solid #26394c;border-radius:6px;background:#0b1521;padding:10px}
+.advanced-controls summary{cursor:pointer;color:#b7c7d6;font-size:10px;font-weight:600;list-style:none}
+.advanced-controls summary::-webkit-details-marker{display:none}
+.advanced-controls summary:after{content:"＋";float:right;color:var(--mint)}
+.advanced-controls[open] summary:after{content:"−"}
+.advanced-control-grid{display:grid;grid-template-columns:1fr;gap:0}
+.control-group.compact{margin-top:15px}
+.control-group.compact input[type=range]{margin:8px 0 0}
+.sector-card,.household-card{padding:16px 17px}
+.sector-card h2,.household-card h2{font:700 15px Manrope,sans-serif;margin:7px 0 12px}
+.sector-list,.household-list{display:grid;gap:10px}
+.sector-row{display:grid;grid-template-columns:1fr auto;gap:5px 8px;align-items:center}
+.sector-name,.household-row{font-size:9px;color:#aab8c7}
+.sector-detail{font:9px 'DM Mono',monospace;color:var(--mint);text-align:right}
+.sector-bar{grid-column:1/-1;height:4px;background:#1a2939;border-radius:4px;overflow:hidden}
+.sector-bar i{display:block;height:100%;background:linear-gradient(90deg,#397b76,#86d8ba);border-radius:4px}
+.household-row{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid #1c2b3d}
+.household-row strong{font:500 9px 'DM Mono',monospace;color:#d9e5ee;text-align:right}
+.metric-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.metric-name{white-space:normal;min-height:20px;line-height:1.4}
+@media(max-width:1400px){.metric-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:1150px){.insight-panel{grid-template-columns:repeat(2,minmax(0,1fr))}.note-card{grid-column:1/-1}}
+@media(max-width:760px){.insight-panel{grid-template-columns:1fr}.note-card{grid-column:auto}.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.button-export{background:#172b3b;color:#9dc9e8;border:1px solid #34546c;padding:7px 10px}.button-export:hover{background:#20394d}
+@media(max-width:760px){.timeline-actions{flex-wrap:wrap;justify-content:flex-end}.button-export{font-size:9px}}
+
+.evolution-panel{padding:17px 18px;margin-top:12px}
+.evolution-heading{display:flex;justify-content:space-between;align-items:start;gap:12px}
+.evolution-heading h3{font:700 16px Manrope,sans-serif;margin:6px 0 3px}
+.evolution-heading p{font-size:10px;color:var(--muted);margin:0}
+.chart-year{font:500 12px 'DM Mono',monospace;color:var(--mint);border:1px solid #294d4a;border-radius:5px;padding:5px 8px}
+.evolution-legend{display:flex;flex-wrap:wrap;gap:8px 15px;margin:14px 0 4px}
+.legend-item{font:9px 'DM Mono',monospace;color:#9dafc1;white-space:nowrap}
+.legend-item:before{content:"";display:inline-block;width:15px;height:2px;vertical-align:middle;margin-right:6px;background:currentColor}
+.series-a{color:#78d5b8}.series-r{color:#75b9eb}.series-d{color:#e6b76d}.series-p{color:#b69be8}.series-q{color:#e58fa1}.series-c{color:#82c6d2}.series-i{color:#d3d98b}
+#evolution-chart{display:block;width:100%;height:auto;overflow:visible}
+.chart-grid{stroke:#243548;stroke-width:1;stroke-dasharray:3 5}
+.chart-series{fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round;opacity:.86}
+.chart-point{fill:currentColor;stroke:#091421;stroke-width:2}
+.chart-cursor{stroke:#d8e7f2;stroke-width:1;stroke-dasharray:4 4;opacity:.55}
+.chart-axis{display:flex;justify-content:space-between;font:8px 'DM Mono',monospace;color:#718399}
+.chart-note{font-size:9px;line-height:1.5;color:#718399;margin:11px 0 0}
