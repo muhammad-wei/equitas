@@ -91,6 +91,12 @@
               <h3>World Bank data snapshot</h3>
               <p>Load a locally downloaded WDI snapshot. Population, age structure, births, deaths and GDP per capita must meet the minimum population-coverage threshold. Missing optional indicators remain clearly marked.</p>
               <label class="file-picker" for="calibration-file">Choose WDI JSON snapshot<input id="calibration-file" type="file" accept="application/json,.json" /></label>
+              <div class="wpp-import">
+                <div class="eyebrow">OPTIONAL · HIGHER-RESOLUTION AGE STRUCTURE</div>
+                <p>WDI remains the source for population totals and economic indicators. Add the UN WPP 2024 five-year age-by-sex data to refine the child, working-age and older cohorts. The default 2023 file uses historical estimates, not the 2024+ projection. Its importer also applies the UN’s January 2026 Togo correction.</p>
+                <label class="file-picker" for="wpp-calibration-file">Choose UN WPP age-sex JSON<input id="wpp-calibration-file" type="file" accept="application/json,.json" /></label>
+                <p id="wpp-calibration-status" class="calibration-status" aria-live="polite">No UN WPP age-sex snapshot loaded. WDI age-share indicators will be used.</p>
+              </div>
               <div class="calibration-actions">
                 <button id="apply-calibration" class="button button-play" disabled>Apply calibrated baseline</button>
                 <button id="clear-calibration" class="button button-secondary">Use synthetic baseline</button>
