@@ -72,6 +72,16 @@ AI capability, AI access, robot feasibility/adoption, five-sector weights, house
 - Country classification vintage, WDI retrieval timestamp and SHA-256 checksum are retained. The browser recomputes the checksum before accepting a snapshot and rejects modified content.
 - Each CSV export records the source tag, calibration year and parameter/calibration snapshot.
 
+## Historical demographic backtest
+
+When a multi-year WDI snapshot is loaded, the calibration panel also runs a retrospective demographic-only check over the snapshot's available historical years (ending no later than 2024). It initializes total population and the three broad age cohorts from the first year, then advances the population year by year using that archetype's population-weighted crude birth and death rates from the preceding year. It reports final projection error, mean absolute error and root-mean-square error for each of the three income archetypes.
+
+The backtest deliberately adds **no migration flow**. The difference between observed and projected population is shown as a residual that combines net migration, statistical revisions and any remaining aggregation/model error; it must not be interpreted as a pure migration estimate. The residual is not fitted back into the projection and does not change model parameters. Each year requires at least 80% country coverage for population and at least 80% population-weighted coverage for both crude birth and crude death rates. Initial age shares must meet the same population-weighted coverage threshold and reconcile within 2.5 percentage points. Missing annual rates or coverage shortfalls block the diagnostic instead of triggering interpolation.
+
+The current WDI income-group classification is held fixed across the historical interval because the importer records the classification returned at fetch time; historical World Bank classifications are not reconstructed. Results therefore compare broad, current-classification archetypes, not historically invariant country groups. The age transition is a simplified three-cohort accounting approximation (0–14, 15–64, 65+) using 15-year and 50-year cohort durations and fixed relative mortality weights, rescaled each year to the observed crude death rate. It does not independently estimate age-specific mortality or fertility.
+
+This check is limited to demographic accounting. A close match does not validate the AI, robotics, sectoral production, ownership, fiscal, institutional or welfare mechanisms in the 2025–2075 simulation. It is not a forecast and should not be used to claim that the full economic model has passed historical validation.
+
 ## Optional UN WPP 2024 age-sex structure
 
 Install dependencies and generate the default 2023 historical estimate snapshot:
