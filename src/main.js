@@ -4,7 +4,7 @@ import { feature } from "topojson-client";
 import worldAtlas from "world-atlas/countries-110m.json";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { DEFAULTS, runSimulation, scenarioConfig, getLayerValue, BASE_YEAR, END_YEAR } from "./simulation.js";
-import { validateWdiSnapshot, verifyWdiSnapshotChecksum, buildCalibratedRegionSeeds, buildIncomeGroupMap } from "./calibration.js";
+import { validateWdiSnapshot, verifyWdiSnapshotChecksum, buildCalibratedRegionSeeds, buildIncomeGroupMap, validateWppAgeSexSnapshot, verifyWppAgeSexSnapshotChecksum } from "./calibration.js";
 import { evaluateScenarioPresets, runParameterUncertainty } from "./experiments.js";
 import isoNumericToAlpha3 from "./iso-numeric-to-alpha3.json";
 import "./styles.css";
@@ -13,7 +13,7 @@ const $ = id => document.getElementById(id);
 const state = {
   config: { ...DEFAULTS }, rows: [], referenceRows: [], referenceScenario: "baseline",
   year: BASE_YEAR, selected: "industrializing", layer: "population", playing: false,
-  timer: null, calibrationBundle: null, pendingCalibrationBundle: null,
+  timer: null, calibrationBundle: null, pendingCalibrationBundle: null, pendingWppSnapshot: null,
   incomeGroupByNumericId: null, paretoResults: null, uncertaintyResults: null
 };
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -533,7 +533,7 @@ $("calibration-file").addEventListener("change",async event=>{
     const checksum=await verifyWdiSnapshotChecksum(dataset);
     if(!checksum.valid)throw new Error("Snapshot SHA-256 verification failed. Download the file again from the importer or restore the unchanged original snapshot.");
     const calibrationYear=Number(dataset.metadata.defaultCalibrationYear ?? Math.min(dataset.metadata.yearRange?.to ?? 2024,2024));
-    const bundle=buildCalibratedRegionSeeds(dataset,{year:calibrationYear,minCoverage:.80});
+    const bundle=buildCalibratedRegionSeeds(dataset,{year:calibrationYear,minCoverage:.80,wppSnapshot:state.pendingWppSnapshot});
     state.pendingCalibrationBundle={dataset,bundle};
     $("apply-calibration").disabled=false;
     const population=bundle.regionSeeds.reduce((total,seed)=>total+seed.population,0);
@@ -547,20 +547,58 @@ $("calibration-file").addEventListener("change",async event=>{
     updateCalibrationStatus("Import rejected: "+error.message,"error");
   }
 });
+$("wpp-calibration-file").addEventListener("change",async event=>{
+  const file=event.target.files?.[0];
+  state.pendingWppSnapshot=null;
+  if(!file){
+    $("wpp-calibration-status").textContent="No UN WPP age-sex snapshot selected. WDI age shares will be used.";
+    return;
+  }
+  try{
+    if(file.size>80*1024*1024)throw new Error("The WPP JSON snapshot exceeds the 80 MB browser import limit.");
+    const dataset=JSON.parse(await file.text());
+    const validation=validateWppAgeSexSnapshot(dataset);
+    const checksum=await verifyWppAgeSexSnapshotChecksum(dataset);
+    if(!checksum.valid)throw new Error("WPP snapshot SHA-256 verification failed. Re-run the WPP importer and use the unchanged output file.");
+    if(state.pendingCalibrationBundle){
+      const wdiDataset=state.pendingCalibrationBundle.dataset;
+      const calibrationYear=Number(wdiDataset.metadata.defaultCalibrationYear ?? Math.min(wdiDataset.metadata.yearRange?.to ?? 2024,2024));
+      const bundle=buildCalibratedRegionSeeds(wdiDataset,{year:calibrationYear,minCoverage:.80,wppSnapshot:dataset});
+      state.pendingCalibrationBundle={dataset:wdiDataset,bundle};
+    }
+    state.pendingWppSnapshot=dataset;
+    $("wpp-calibration-status").textContent=
+      "SHA-256 verified. UN WPP 2024 Medium age-sex schedule: "+validation.countries+
+      " country/area records, "+validation.observations.toLocaleString()+" age groups, year "+
+      validation.year+" (1 July). The January 2026 Togo correction "+
+      (dataset.metadata.interimUpdate?.applied?"is included.":"is not marked as applied.")+
+      (state.pendingCalibrationBundle?" Coverage passed for all three WDI income archetypes.":" Load a WDI snapshot to evaluate archetype coverage.");
+  }catch(error){
+    state.pendingWppSnapshot=null;
+    $("wpp-calibration-status").textContent="WPP import rejected: "+error.message;
+    $("wpp-calibration-status").dataset.state="error";
+  }
+});
 $("apply-calibration").addEventListener("click",()=>{
   if(!state.pendingCalibrationBundle)return;
   state.calibrationBundle=state.pendingCalibrationBundle.bundle;
   applyIncomeMapToGlobe(buildIncomeGroupMap(state.pendingCalibrationBundle.dataset));
   state.pendingCalibrationBundle=null;
+  state.pendingWppSnapshot=null;
+  $("wpp-calibration-file").value="";
   state.paretoResults=null;
   state.uncertaintyResults=null;
   state.rows=runSimulation(state.config,calibratedSeedOptions());
   state.referenceRows=runSimulation(scenarioConfig(state.referenceScenario),calibratedSeedOptions());
   const fallbacks=state.calibrationBundle.regionSeeds.flatMap(seed=>seed.calibration.explicitSyntheticFallbacks.map(item=>seed.name+": "+item));
+  const wpp=state.calibrationBundle.metadata.wpp;
+  const ageSource=wpp
+    ? " Age cohorts use UN WPP 2024 Medium ("+wpp.year+", "+wpp.observationStatus+")."
+    : " Age cohorts use World Bank WDI age-share indicators.";
   updateCalibrationStatus(
     "Applied World Bank WDI "+state.calibrationBundle.metadata.year+
     " initialization for model start "+state.calibrationBundle.metadata.simulationStartYear+
-    " (initialization lag "+state.calibrationBundle.metadata.initializationLagYears+" year(s)). Population, age structure, births, deaths and relative GDP per capita are source-calibrated; AI and institutional mechanisms remain model assumptions."+
+    " (initialization lag "+state.calibrationBundle.metadata.initializationLagYears+" year(s)). Population totals, births, deaths and relative GDP per capita use WDI."+ageSource+" AI and institutional mechanisms remain model assumptions."+
     (fallbacks.length?" Explicit fallbacks: "+fallbacks.join("; "):" No optional fallback was required."),
     "success"
   );
@@ -569,7 +607,11 @@ $("apply-calibration").addEventListener("click",()=>{
 $("clear-calibration").addEventListener("click",()=>{
   state.calibrationBundle=null;
   state.pendingCalibrationBundle=null;
+  state.pendingWppSnapshot=null;
   $("calibration-file").value="";
+  $("wpp-calibration-file").value="";
+  $("wpp-calibration-status").textContent="No UN WPP age-sex snapshot loaded. WDI age-share indicators will be used.";
+  $("wpp-calibration-status").dataset.state="";
   $("apply-calibration").disabled=true;
   clearIncomeMapFromGlobe();
   state.paretoResults=null;
