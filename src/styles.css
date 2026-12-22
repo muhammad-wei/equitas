@@ -135,3 +135,25 @@
 .demographic-backtest-table thead th{color:#71889d;font-size:7px;font-weight:500}
 .demographic-backtest-table tbody th{color:#d0dce5;text-align:left;font-family:Manrope,sans-serif;font-weight:600}
 .demographic-backtest-note{font:8px/1.5 'DM Mono',monospace;color:#748ba0;margin:8px 0 2px}
+
+
+/* v0.5 detailed demographic profile */
+.age-pyramid{margin-top:16px;padding-top:13px;border-top:1px solid #203448}
+.age-pyramid-heading{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.age-pyramid-heading h3{margin:0;color:#d0dce5;font:600 11px Manrope,sans-serif}
+.age-pyramid-heading>span{font:7px 'DM Mono',monospace;color:#8aa0b3;text-align:right}
+.age-pyramid-legend{display:flex;justify-content:flex-end;gap:12px;margin:9px 0 7px;font:8px 'DM Mono',monospace;color:#9eb0c0}
+.age-pyramid-legend span:before{content:"";display:inline-block;width:8px;height:5px;margin-right:5px;border-radius:2px;vertical-align:middle}
+.age-legend-male:before{background:#5b9fc2}
+.age-legend-female:before{background:#d38aa7}
+.age-pyramid-status{margin:7px 0 10px;color:#7f93a7;font-size:8px;line-height:1.55}
+.age-pyramid-chart{display:grid;gap:3px}
+.age-pyramid-row{display:grid;grid-template-columns:31px minmax(0,1fr) minmax(0,1fr);gap:4px;align-items:center;min-height:5px}
+.age-pyramid-label{color:#7d91a5;font:7px 'DM Mono',monospace;text-align:right}
+.age-pyramid-track{height:5px;display:flex;background:#172636;border-radius:2px;overflow:hidden}
+.age-pyramid-male{justify-content:flex-end}
+.age-pyramid-female{justify-content:flex-start}
+.age-pyramid-track i{display:block;height:100%;min-width:0;border-radius:2px}
+.age-pyramid-male i{background:#5b9fc2}
+.age-pyramid-female i{background:#d38aa7}
+@media(max-width:760px){.age-pyramid-row{grid-template-columns:34px minmax(0,1fr) minmax(0,1fr)}}
