@@ -38,7 +38,7 @@ test("age/sex mortality scale reconciles to the observed crude death rate at ini
   const rate = 9.4;
   const scale = calculateAgeBandMortalityScale(bands, rate);
   const baselineDeaths = bands.reduce((total, band) => {
-    const base = {
+    const baseline = {
       0: 0.0018, 5: 0.00025, 10: 0.00015, 15: 0.00025, 20: 0.00030,
       25: 0.00035, 30: 0.00045, 35: 0.00060, 40: 0.00085, 45: 0.00120,
       50: 0.00180, 55: 0.00270, 60: 0.00420, 65: 0.00650, 70: 0.01050,
