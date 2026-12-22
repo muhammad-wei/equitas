@@ -192,6 +192,11 @@ test("UN WPP age-sex snapshot checksum and complete age schedules are validated"
 
 test("UN WPP age-sex schedule refines the three cohorts while WDI supplies population and macro inputs", async () => {
   const wdi = fixture();
+  wdi.observations = wdi.observations.filter(row => ![
+    WDI_INDICATORS.childrenShare,
+    WDI_INDICATORS.workingAgeShare,
+    WDI_INDICATORS.olderShare
+  ].includes(row.indicator));
   const wpp = wppFixture();
   wpp.metadata.snapshotSha256 = await checksumForWpp(wpp);
   const result = buildCalibratedRegionSeeds(wdi, { year: 2024, minCoverage: 0.95, wppSnapshot: wpp });
@@ -203,6 +208,7 @@ test("UN WPP age-sex schedule refines the three cohorts while WDI supplies popul
     assert.ok(Math.abs(seed.age.working / seed.population - 0.60) < 1e-10);
     assert.ok(Math.abs(seed.age.older / seed.population - 0.20) < 1e-10);
     assert.equal(seed.calibration.ageStructureSource, "UN WPP 2024 test fixture");
+    assert.equal(seed.calibration.wdiAgeShares, null, "WPP is authoritative when WDI age-share series are absent");
     assert.equal(seed.calibration.ageStructureYear, 2023);
     assert.equal(seed.calibration.wppCoveredCountries, seed.calibration.wppTotalCountries);
     assert.ok(Math.abs(seed.calibration.sexComposition.maleShare - 0.49) < 1e-10);
