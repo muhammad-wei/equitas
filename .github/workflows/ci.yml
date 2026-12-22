@@ -23,10 +23,12 @@ jobs:
         run: npm install
       - name: Verify clean installation from the resolved lockfile
         run: npm ci
-      - name: Check WDI importer syntax and CLI
+      - name: Check WDI and UN WPP importer syntax and CLI
         run: |
           node --check scripts/fetch-world-bank-data.mjs
           npm run data:fetch:wdi -- --help
+          node --check scripts/fetch-un-wpp-age-sex.mjs
+          npm run data:fetch:wpp -- --help
       - name: Test simulation, calibration and experiment invariants
         run: npm test
       - name: Build production bundle
