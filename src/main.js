@@ -584,9 +584,14 @@ function rebuildPendingCalibrationBundle(wppSnapshot=null){
 $("calibration-file").addEventListener("change",async event=>{
   const file=event.target.files?.[0];
   state.pendingCalibrationBundle=null;
+  renderWppAgeComparison(null);
   $("apply-calibration").disabled=true;
   if(!file){
-    updateCalibrationStatus("No file selected.");
+    if(state.pendingWppSnapshot){
+      $("wpp-calibration-status").textContent="UN WPP snapshot loaded; choose a WDI snapshot to evaluate archetype coverage.";
+      $("wpp-calibration-status").dataset.state="";
+    }
+    updateCalibrationStatus("No WDI file selected.");
     return;
   }
   try{
@@ -615,6 +620,10 @@ $("calibration-file").addEventListener("change",async event=>{
       $("wpp-calibration-status").dataset.state="success";
     }
   }catch(error){
+    if(state.pendingWppSnapshot){
+      $("wpp-calibration-status").textContent="UN WPP snapshot retained; load a valid WDI snapshot to re-evaluate coverage.";
+      $("wpp-calibration-status").dataset.state="";
+    }
     updateCalibrationStatus("Import rejected: "+error.message,"error");
   }
 });
