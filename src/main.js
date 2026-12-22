@@ -134,14 +134,21 @@ function current(){return state.rows[state.year-BASE_YEAR];}
 function updateGlobe(){
   const row=current();
   const regionById=Object.fromEntries(row.regions.map(r=>[r.id,r]));
-  globe.polygonCapColor(country=>{
+  const countryColor=country=>{
     const regionId=country.properties.equitasRegion;
     const region=regionById[regionId];
-    if(!region)return "#243341";
+    if(!region)return "#668b77";
     const value=getLayerValue(region,state.layer);
-    const color=new THREE.Color().setHSL(.54-value*.42,.42,.22+value*.25);
+    const color=new THREE.Color().setHSL(.54-value*.42,.56,.31+value*.16);
     return "#"+color.getHexString();
+  };
+  drawEarthTexture(earthTextureContext,countries,{
+    width:EARTH_TEXTURE_WIDTH,
+    height:EARTH_TEXTURE_HEIGHT,
+    colorForCountry:countryColor
   });
+  earthTexture.needsUpdate=true;
+  globe.polygonCapColor(countryColor);
   for(const region of row.regions){
     const marker=markers.get(region.id).marker;
     const value=getLayerValue(region,state.layer);
