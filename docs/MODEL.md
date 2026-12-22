@@ -161,7 +161,7 @@ The labels denote parameter assumptions, not forecasts or claims about actual go
 
 ## 10. UI, reproducibility and export
 
-The web UI currently provides an interactive 3D Earth with country outlines and archetype markers, neutral country polygons before calibration and a source-classified income-group overlay after calibration, timeline playback, year stepping, population/technology/welfare/labor/resource indicators, regional sector adoption/output breakdown, representative household distribution breakdown, a wide set of scenario controls, fourteen scenario presets, a counterfactual comparison panel across seven outcome dimensions, and long-form CSV export.
+The web UI currently provides an interactive 3D Earth with country outlines and archetype markers, neutral country polygons before calibration and a source-classified income-group overlay after calibration, a selected-region age/sex population pyramid when detailed WPP cohorts are loaded, timeline playback, year stepping, population/technology/welfare/labor/resource indicators, regional sector adoption/output breakdown, representative household distribution breakdown, a wide set of scenario controls, fourteen scenario presets, a counterfactual comparison panel across seven outcome dimensions, and long-form CSV export.
 
 CSV records include simulation/scenario identifiers, year, region, sector, household group, variable, unit, synthetic-data source/classification tags, uncertainty status and a parameter snapshot. Data source is labelled synthetic-model; uncertainty is labelled not-quantified. A saved CSV is reproducible only when the same code version and complete parameter snapshot are retained.
 
@@ -251,7 +251,7 @@ These runs represent parameter uncertainty only. They do not include stochastic 
 
 Software tests now cover the WDI snapshot schema, duplicate/missing-data handling, coverage rejection, income-group mapping, calibrated cohort stocks, Pareto dominance directions, reproducible Latin-hypercube draws and one-factor sensitivity outputs.
 
-This validation remains structural and software-level. No official WDI snapshot is bundled by default, and the model has not yet been historically back-tested. The next research stage is to archive a reviewed source snapshot, compare model initialization against independent totals, add UN WPP age/sex schedules, and calibrate/back-test the dynamic equations against held-out historical periods.
+This validation remains structural and software-level. No official WDI snapshot is bundled by default, and the model has not yet been historically back-tested. The next research stage is to archive reviewed source vintages, compare initialization against independent totals, add age-specific fertility and life-table mortality sensitivity, and calibrate/back-test dynamic equations against held-out historical periods.
 
 
 ## 16. Version 0.5 detailed demographic cohort flow
