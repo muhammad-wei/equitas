@@ -186,7 +186,7 @@ test("UN WPP age-sex snapshot checksum and complete age schedules are validated"
   data.metadata.snapshotSha256 = await checksumForWpp(data);
   assert.equal(validateWppAgeSexSnapshot(data).valid, true);
   assert.equal((await verifyWppAgeSexSnapshotChecksum(data)).valid, true);
-  data.observations[0].total += 2;
+  data.observations[0].total += 2_000;
   assert.equal((await verifyWppAgeSexSnapshotChecksum(data)).valid, false);
   assert.throws(() => validateWppAgeSexSnapshot(data), /do not reconcile/);
 });
