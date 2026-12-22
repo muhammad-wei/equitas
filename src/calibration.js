@@ -334,14 +334,17 @@ export function buildCalibratedRegionSeeds(dataset, options = {}) {
     if (groups[country.incomeLevel?.id]) groups[country.incomeLevel.id].push(country);
   }
 
-  const required = [
-    WDI_INDICATORS.population,
+  const ageShareIndicators = [
     WDI_INDICATORS.childrenShare,
     WDI_INDICATORS.workingAgeShare,
-    WDI_INDICATORS.olderShare,
+    WDI_INDICATORS.olderShare
+  ];
+  const required = [
+    WDI_INDICATORS.population,
     WDI_INDICATORS.birthsPerThousand,
     WDI_INDICATORS.deathsPerThousand,
-    WDI_INDICATORS.gdpPerCapita
+    WDI_INDICATORS.gdpPerCapita,
+    ...(wppSnapshot ? [] : ageShareIndicators)
   ];
   const aggregates = {};
   const diagnostics = {};
@@ -386,24 +389,36 @@ export function buildCalibratedRegionSeeds(dataset, options = {}) {
       }
     }
 
-    const childrenShare = weighted[WDI_INDICATORS.childrenShare] / 100;
-    const workingShare = weighted[WDI_INDICATORS.workingAgeShare] / 100;
-    const olderShare = weighted[WDI_INDICATORS.olderShare] / 100;
-    const shareTotal = childrenShare + workingShare + olderShare;
-    if (Math.abs(shareTotal - 1) > 0.025) {
-      throw new Error(region.name + ": age-group shares sum to " + (shareTotal * 100).toFixed(2) + "%, outside the 2.5 percentage-point tolerance.");
+    const wdiAgeValues = ageShareIndicators.map(indicator => {
+      const result = weightedIndicator(countries, index, year, indicator, countryPopulation, totalPopulation);
+      weighted[indicator] = result.value;
+      coverage[indicator] = result.populationCoverage;
+      return result.value;
+    });
+    let normalizedAge = null;
+    if (wdiAgeValues.every(value => Number.isFinite(value)) &&
+        ageShareIndicators.every(indicator => coverage[indicator] >= minCoverage)) {
+      const [childrenShare, workingShare, olderShare] = wdiAgeValues.map(value => value / 100);
+      const shareTotal = childrenShare + workingShare + olderShare;
+      if (Math.abs(shareTotal - 1) <= 0.025) {
+        normalizedAge = {
+          children: childrenShare / shareTotal,
+          working: workingShare / shareTotal,
+          older: olderShare / shareTotal
+        };
+      } else if (!wppSnapshot) {
+        throw new Error(region.name + ": age-group shares sum to " + (shareTotal * 100).toFixed(2) + "%, outside the 2.5 percentage-point tolerance.");
+      }
     }
-    const normalizedAge = {
-      children: childrenShare / shareTotal,
-      working: workingShare / shareTotal,
-      older: olderShare / shareTotal
-    };
     const wppAgeStructure = wppSnapshot
       ? aggregateWppAgeStructure(wppSnapshot, countries, countryPopulation, totalPopulation, minCoverage, region.name)
       : null;
+    if (!wppAgeStructure && !normalizedAge) {
+      throw new Error(region.name + ": WDI age-share indicators are unavailable or below the required coverage threshold.");
+    }
     const ageShares = wppAgeStructure?.ageShares ?? normalizedAge;
     const ageStructureCoverage = wppAgeStructure?.populationCoverage ??
-      Math.min(coverage[WDI_INDICATORS.childrenShare], coverage[WDI_INDICATORS.workingAgeShare], coverage[WDI_INDICATORS.olderShare]);
+      Math.min(...ageShareIndicators.map(indicator => coverage[indicator] || 0));
     const populationBillions = totalPopulation / 1e9;
     const optionalIndicators = [
       WDI_INDICATORS.migration,
