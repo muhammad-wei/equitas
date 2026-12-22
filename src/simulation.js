@@ -572,6 +572,7 @@ export function runSimulation(inputConfig = DEFAULTS, options = {}) {
         const updated = {
           ...region,
           age: demographics.age,
+          ageBands: demographics.ageBands ?? region.ageBands,
           population: demographics.population,
           ai: region.ai * (1 + config.aiGrowth / 100 * [1.0, 0.88, 1.12][index] * clamp(config.energyConstraint / 100, 0.45, 1.05)),
           unionDensity,
