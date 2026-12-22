@@ -34,6 +34,14 @@ P_{t+1}=P_t+B_t-D_t+M_t
 
 With WDI alone, the three cohorts use WDI's age-share indicators. An optional UN WPP 2024 Medium age-sex file refines those shares using five-year age groups (0–4 through 95–99, plus 100+) and male/female population counts. Ages 0–14 map to children, 15–64 to working-age and 65+ to older. WPP country schedules are aggregated over the same current income-group memberships as WDI, with a population-weighted minimum coverage threshold of 80% per archetype. WDI remains authoritative for total regional population; WPP cohort shares are multiplied by the WDI total. When WPP is not supplied the model uses WDI age-share indicators. Male/female counts remain provenance diagnostics only; separate sex-specific demographic dynamics are not implemented.
 
+### Retrospective demographic diagnostic
+
+When a multi-year WDI snapshot is loaded, the interface runs a separate historical demographic backtest over available years ending no later than 2024. The diagnostic initializes population and age shares in the first year, then advances the three cohorts using population-weighted crude birth and death rates from the preceding year. It does not add migration. The difference between observed and projected population is retained as a residual combining migration, statistical revisions and remaining aggregation/model error; no residual is fed back into the projection.
+
+The age buckets use simplified 15-year and 50-year transition durations and fixed relative mortality weights. Mortality weights are rescaled in each year to match the observed crude death rate. The backtest requires at least 80% country population coverage and at least 80% population-weighted coverage for the annual birth/death rates and initial age shares. It uses the WDI snapshot's current income classification throughout the history, not historically reconstructed income groups.
+
+This is a demographic accounting diagnostic only. It does not validate the forward-looking economic model, AI/robotics adoption, production functions, distribution, institutions, fiscal equations or welfare outcomes. It should not be described as a historical validation of Equitas as a whole.
+
 ## 3. Five-sector production model
 
 The five sector archetypes and illustrative output weights are:
