@@ -112,9 +112,12 @@ export async function importWppAgeSexCsv(inputSource, year, { minCountries = 150
     if (!header) {
       header = parseCsvLine(line);
       headerMap = new Map(header.map((name, index) => [name.trim(), index]));
-      for (const name of ["ISO3_code", "Variant", "Time", "AgeGrpStart", "PopMale", "PopFemale", "Location"]) {
+      for (const name of ["ISO3_code", "Time", "AgeGrpStart", "PopMale", "PopFemale", "Location"]) {
         if (!headerMap.has(name)) throw new Error("WPP CSV is missing required column: " + name);
       }
+      // The exact UN Medium-variant file is already variant-specific. Some
+      // published copies include a Variant column; the official bulk CSV may not.
+      // When present, it must agree with the requested Medium series.
       continue;
     }
     if (!line) continue;
@@ -122,7 +125,7 @@ export async function importWppAgeSexCsv(inputSource, year, { minCountries = 150
     if (row.length !== header.length) {
       throw new Error("Malformed WPP CSV row " + sourceRows + ": expected " + header.length + " columns, got " + row.length + ".");
     }
-    if (row[headerMap.get("Variant")]?.trim() !== "Medium") continue;
+    if (headerMap.has("Variant") && row[headerMap.get("Variant")]?.trim() !== "Medium") continue;
     if (numericField(row, headerMap, "Time") !== year) continue;
     if (headerMap.has("LocTypeName") && row[headerMap.get("LocTypeName")]?.trim() !== "Country/Area") continue;
 
