@@ -194,6 +194,43 @@ function updateRegion(){
   $("region-employment").textContent=pct(region.employmentRatio);
   document.querySelectorAll(".region-option").forEach(button=>button.classList.toggle("active",button.dataset.region===state.selected));
 }
+function updateAgePyramid(region){
+  const host=$("age-pyramid-chart");
+  const status=$("age-pyramid-status");
+  const year=$("age-pyramid-year");
+  host.replaceChildren();
+  if(!region || !Array.isArray(region.ageBands) || region.ageBands.length!==21){
+    year.textContent="WPP DATA REQUIRED";
+    status.textContent="Detailed male/female cohorts are unavailable. Load a UN WPP 2024 age-sex snapshot in the calibration panel, then apply it with WDI.";
+    return;
+  }
+  const ageYear=region.calibration ? region.calibration.ageStructureYear : null;
+  const isHistorical=Number(ageYear)<=2023;
+  year.textContent=(ageYear ? ageYear : "WPP")+" · "+(isHistorical?"HISTORICAL ESTIMATE":"PROJECTION");
+  status.textContent="21 five-year cohorts · model year "+current().year+
+    " · scaled to the WDI population total. Bars share one scale within this archetype.";
+  const maximum=Math.max(1e-12,...region.ageBands.flatMap(band=>[band.male,band.female]));
+  for(const band of [...region.ageBands].reverse()){
+    const row=document.createElement("div");
+    row.className="age-pyramid-row";
+    const label=document.createElement("span");
+    label.className="age-pyramid-label";
+    label.textContent=band.ageGroupStart===100?"100+":band.ageGroupStart+"–"+(band.ageGroupStart+4);
+    const maleTrack=document.createElement("div");
+    maleTrack.className="age-pyramid-track age-pyramid-male";
+    const male=document.createElement("i");
+    male.style.width=(band.male/maximum*100).toFixed(2)+"%";
+    maleTrack.append(male);
+    const femaleTrack=document.createElement("div");
+    femaleTrack.className="age-pyramid-track age-pyramid-female";
+    const female=document.createElement("i");
+    female.style.width=(band.female/maximum*100).toFixed(2)+"%";
+    femaleTrack.append(female);
+    row.title=label.textContent+" · male "+formatB(band.male)+" · female "+formatB(band.female);
+    row.append(label,maleTrack,femaleTrack);
+    host.append(row);
+  }
+}
 function updateComposition(region){
   const sectorHost=$("sector-summary");
   sectorHost.replaceChildren();
@@ -333,13 +370,14 @@ function render(){
   $("energy-total").textContent=pct(row.energyPressure);
   $("energy-change").textContent="Demand pressure on available supply";
   updateRegion();
+  updateAgePyramid(row.regions.find(r=>r.id===state.selected));
   updatePolicy(row);
   updateComposition(row.regions.find(r=>r.id===state.selected));
   updateEvolutionChart();
   updateComparison(row);
   updateGlobe();
 }
-function selectRegion(id){state.selected=id;updateRegion();updateComposition(current().regions.find(r=>r.id===id));}
+function selectRegion(id){state.selected=id;updateRegion();updateAgePyramid(current().regions.find(r=>r.id===id));updateComposition(current().regions.find(r=>r.id===id));}
 
 function setConfigFromControls(){
   const numericKeys=Object.keys(DEFAULTS).filter(key=>key!=="scenario");
