@@ -103,6 +103,13 @@
                 <button id="clear-calibration" class="button button-secondary">Use synthetic baseline</button>
               </div>
               <p id="calibration-status" class="calibration-status" aria-live="polite">Synthetic initialization active. No official data has been loaded.</p>
+              <section class="demographic-backtest" aria-labelledby="demographic-backtest-title">
+                <div class="eyebrow">RETROSPECTIVE CHECK · DEMOGRAPHICS</div>
+                <h4 id="demographic-backtest-title">Historical population backtest</h4>
+                <p>Checks whether observed births and deaths can account for historical population change before migration is considered.</p>
+                <p id="demographic-backtest-status" class="calibration-status" aria-live="polite">Load a multi-year World Bank WDI snapshot (at least six annual observations) to run this diagnostic.</p>
+                <div id="demographic-backtest-results" class="demographic-backtest-results" aria-live="polite"></div>
+              </section>
             </div>
           </details>
           <button id="reset" class="button button-secondary">↺ Reset all assumptions</button>
