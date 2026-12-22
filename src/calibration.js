@@ -396,10 +396,16 @@ export function buildCalibratedRegionSeeds(dataset, options = {}) {
       return result.value;
     });
     let normalizedAge = null;
+    let wdiAgeSharesDiagnostic = null;
     if (wdiAgeValues.every(value => Number.isFinite(value)) &&
         ageShareIndicators.every(indicator => coverage[indicator] >= minCoverage)) {
       const [childrenShare, workingShare, olderShare] = wdiAgeValues.map(value => value / 100);
       const shareTotal = childrenShare + workingShare + olderShare;
+      wdiAgeSharesDiagnostic = {
+        children: childrenShare,
+        working: workingShare,
+        older: olderShare
+      };
       if (Math.abs(shareTotal - 1) <= 0.025) {
         normalizedAge = {
           children: childrenShare / shareTotal,
@@ -465,7 +471,7 @@ export function buildCalibratedRegionSeeds(dataset, options = {}) {
       countryCoverage,
       populationBillions,
       ageShares,
-      wdiAgeShares: normalizedAge,
+      wdiAgeShares: wdiAgeSharesDiagnostic,
       ageStructureSource: wppSnapshot ? wppSnapshot.metadata.source : "World Bank WDI age-share indicators",
       ageStructureYear: wppSnapshot ? Number(wppSnapshot.metadata.year) : year,
       ageStructureCoverage,
