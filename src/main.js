@@ -388,7 +388,9 @@ function exportCSV(){
     calibration:state.calibrationBundle?.metadata || null
   });
   const dataSource=state.calibrationBundle
-    ? "World Bank WDI + Equitas synthetic mechanisms"
+    ? (state.calibrationBundle.metadata.wpp
+      ? "World Bank WDI + UN WPP age structure + Equitas synthetic mechanisms"
+      : "World Bank WDI + Equitas synthetic mechanisms")
     : "synthetic-model";
   const uncertaintyLabel=state.calibrationBundle
     ? "parameter-uncertainty-not-quantified"
@@ -550,6 +552,13 @@ $("calibration-file").addEventListener("change",async event=>{
       "B. Core indicator coverage ≥80% in all three groups. Review optional fallbacks, then apply.",
       "success"
     );
+    if(state.pendingWppSnapshot){
+      $("wpp-calibration-status").textContent=
+        "UN WPP age-sex schedule validated for "+state.pendingWppSnapshot.metadata.year+
+        "; population-weighted coverage passed in all three WDI archetypes. The January 2026 Togo correction "+
+        (state.pendingWppSnapshot.metadata.interimUpdate?.applied?"is included.":"is not marked as applied.");
+      $("wpp-calibration-status").dataset.state="success";
+    }
   }catch(error){
     updateCalibrationStatus("Import rejected: "+error.message,"error");
   }
