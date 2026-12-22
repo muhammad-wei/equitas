@@ -7,3 +7,5 @@ dist/
 !.env.example
 /data/raw/*.json
 /data/raw/*.csv.gz
+/data/raw/*.zip
+/data/raw/*.csv
