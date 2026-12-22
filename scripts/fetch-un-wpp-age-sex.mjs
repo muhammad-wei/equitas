@@ -186,6 +186,35 @@ export async function importWppAgeSexCsv(inputSource, year, { minCountries = 150
   };
 }
 
+export function applyTogoInterimUpdate(base, update) {
+  const updateCodes = new Set(update.countries.map(country => country.iso3));
+  if (updateCodes.size !== 1 || !updateCodes.has("TGO")) {
+    throw new Error("Expected the UN interim age-sex update to contain only Togo; found " + [...updateCodes].join(", ") + ".");
+  }
+  if (!base.countries.some(country => country.iso3 === "TGO")) {
+    throw new Error("Base WPP snapshot has no TGO country record to replace.");
+  }
+  const replacementRows = update.observations.filter(row => row.iso3 === "TGO");
+  const replacementAgeGroups = new Set(replacementRows.map(row => Number(row.ageGroupStart)));
+  if (replacementRows.length !== AGE_GROUP_STARTS.length ||
+      AGE_GROUP_STARTS.some(age => !replacementAgeGroups.has(age))) {
+    throw new Error("The WPP interim update does not contain one complete Togo age schedule for the requested year.");
+  }
+  const observations = base.observations
+    .filter(row => row.iso3 !== "TGO")
+    .concat(replacementRows)
+    .sort((a, b) => a.iso3.localeCompare(b.iso3) || a.ageGroupStart - b.ageGroupStart);
+  const countries = base.countries
+    .filter(country => country.iso3 !== "TGO")
+    .concat(update.countries)
+    .sort((a, b) => a.iso3.localeCompare(b.iso3));
+  return {
+    countries,
+    observations,
+    rowsReplaced: replacementRows.length
+  };
+}
+
 export function extractZipEntry(zipBytes, filename) {
   let endOffset = -1;
   const minOffset = Math.max(0, zipBytes.length - 22 - 65_535);
@@ -275,17 +304,14 @@ async function main() {
     const zipBytes = await readFile(updateZip);
     const updateCsv = extractZipEntry(zipBytes, WPP_UPDATE_FILE);
     const update = await importWppAgeSexCsv(updateCsv, args.year, { minCountries: 1 });
-    const updatedCodes = new Set(update.countries.map(country => country.iso3));
-    if (updatedCodes.size !== 1 || !updatedCodes.has("TGO")) {
-      throw new Error("Expected the UN interim age-sex update to contain only Togo; found " + [...updatedCodes].join(", ") + ".");
-    }
-    imported.observations = imported.observations.filter(row => row.iso3 !== "TGO").concat(update.observations);
-    imported.countries = imported.countries.filter(country => country.iso3 !== "TGO").concat(update.countries);
+    const merged = applyTogoInterimUpdate(imported, update);
+    imported.countries = merged.countries;
+    imported.observations = merged.observations;
     interimUpdate = {
       applied: true,
       date: "2026-01-19",
       locations: ["TGO"],
-      rowsReplaced: update.observations.length,
+      rowsReplaced: merged.rowsReplaced,
       sourceRowsScanned: update.diagnostics.sourceRows,
       sourceUrl: WPP_UPDATE_ZIP_URL,
       description: "Replaces Togo's WPP 2024 medium age-sex rows; other countries and aggregate rows are unchanged."
