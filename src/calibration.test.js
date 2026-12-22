@@ -204,6 +204,8 @@ test("UN WPP age-sex schedule refines the three cohorts while WDI supplies popul
   assert.equal(result.metadata.wpp.datasetId, "wpp-fixture-2023");
   assert.equal(result.metadata.wpp.interimUpdate.applied, true);
   assert.equal(result.metadata.ageStructureYear, 2023);
+  assert.equal(result.metadata.ageStructureLagFromWdiYears, 1);
+  assert.equal(result.metadata.ageStructureLagToSimulationStartYears, 2);
   for (const seed of result.regionSeeds) {
     assert.ok(Math.abs(seed.age.children / seed.population - 0.20) < 1e-10);
     assert.ok(Math.abs(seed.age.working / seed.population - 0.60) < 1e-10);
