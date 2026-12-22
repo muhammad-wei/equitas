@@ -1,6 +1,6 @@
 # Data acquisition and calibration
 
-Equitas v0.4 can initialize its three demographic/economic archetypes from a local World Bank World Development Indicators (WDI) snapshot. The raw observations are not bundled with the application.
+Equitas v0.4 can initialize its three demographic/economic archetypes from a World Bank World Development Indicators (WDI) snapshot and optionally refine their age structure using the UN World Population Prospects (WPP) 2024 five-year age-by-sex data. Raw observations are not bundled with the application.
 
 ## Download a versioned WDI snapshot
 
@@ -72,14 +72,39 @@ AI capability, AI access, robot feasibility/adoption, five-sector weights, house
 - Country classification vintage, WDI retrieval timestamp and SHA-256 checksum are retained. The browser recomputes the checksum before accepting a snapshot and rejects modified content.
 - Each CSV export records the source tag, calibration year and parameter/calibration snapshot.
 
-## Further demographic calibration
+## Optional UN WPP 2024 age-sex structure
 
-The World Bank WDI age-share series is sufficient for this three-cohort MVP. For single-year ages, sex-specific fertility/mortality schedules and probabilistic demographic projections, use the official UN World Population Prospects dataset as a later higher-resolution source:
+Install dependencies and generate the default 2023 historical estimate snapshot:
 
-- https://population.un.org/wpp/
-- https://www.un.org/development/desa/pd/content/world-population-prospects-2024
+```bash
+npm run data:fetch:wpp
+```
 
-The WPP 2024 revision provides country/area estimates and projections to 2100 and single-age/5-year age data. It is not yet imported by the v0.4 application.
+Optional year and output path:
+
+```bash
+npm run data:fetch:wpp -- --year=2023 --output=data/raw/un-wpp-age-sex-2023.json
+```
+
+The importer downloads the official WPP 2024 Medium-variant age-by-sex CSV (five-year age groups, 0–4 through 95–99, plus 100+) and stores population in persons after converting the source's thousands-of-persons units. It downloads the official interim-update ZIP and, by default, replaces Togo's age-sex rows with the UN correction published on 19 January 2026. The update is limited to Togo; other locations are unchanged. Use `--no-update` only when deliberately reproducing the original, uncorrected 2024 release. Raw CSV and ZIP files are ignored by Git.
+
+The default 2023 year is the latest historical estimate year in the WPP 2024 release. From 2024 onward the WPP file contains projections. For a WDI calibration year of 2024, the application accepts WPP 2023 (up to five years earlier) and rejects a future WPP age structure to prevent look-ahead.
+
+To apply both sources in the browser, load the WDI JSON first or second, then load the WPP JSON in the separate optional age-sex field, review the coverage status and apply the calibrated baseline. WDI continues to supply total population, births, crude deaths, GDP per capita, labor participation and energy indicators. WPP supplies the age composition only:
+
+- Child cohort: ages 0–14.
+- Working-age cohort: ages 15–64.
+- Older cohort: ages 65 and above.
+
+WPP observations are aggregated over the WDI country membership in each current income group and normalized into shares; those shares are multiplied by WDI's regional population total. At least 80% of WDI population in every archetype must have a complete WPP age schedule. The fallback is WDI's three age-share indicators when no WPP file is supplied. If a WPP file is supplied but fails coverage or validation, calibration is blocked rather than silently falling back.
+
+Male/female totals are retained as diagnostics, not used as separate population cohorts in the current model. This does not yet introduce age-specific fertility, sex-specific mortality, single-year ages, education cohorts or a fully cohort-component projection engine.
+
+Official source and licence:
+
+- UN World Population Prospects 2024: https://population.un.org/wpp/
+- UN WPP 2024 downloads and corrections: https://population.un.org/wpp/assets/downloads.json
+- Data are made available under CC BY 3.0 IGO. Cite the UN Population Division and preserve the source/revision, update and transformation metadata when reusing the dataset.
 
 ## Research safeguard
 
