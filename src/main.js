@@ -520,7 +520,7 @@ function updateCalibrationStatus(message,kind="info"){
   node.textContent=message;
   node.dataset.state=kind;
 }
-function renderWppAgeComparison(bundle){
+function renderWppAgeComparison(bundle,mode="staged"){
   const node=$("wpp-age-comparison");
   if(!node)return;
   node.replaceChildren();
@@ -528,7 +528,7 @@ function renderWppAgeComparison(bundle){
 
   const heading=document.createElement("div");
   heading.className="wpp-comparison-heading";
-  heading.textContent="APPLIED COHORT SHARES · WPP VS WDI";
+  heading.textContent=(mode==="applied"?"APPLIED":"STAGED")+" COHORT SHARES · WPP VS WDI";
   node.append(heading);
 
   const table=document.createElement("table");
@@ -664,7 +664,7 @@ $("apply-calibration").addEventListener("click",()=>{
   if(!state.pendingCalibrationBundle)return;
   state.calibrationBundle=state.pendingCalibrationBundle.bundle;
   const wpp=state.calibrationBundle.metadata.wpp;
-  renderWppAgeComparison(state.calibrationBundle);
+  renderWppAgeComparison(state.calibrationBundle,"applied");
   applyIncomeMapToGlobe(buildIncomeGroupMap(state.pendingCalibrationBundle.dataset));
   state.pendingCalibrationBundle=null;
   state.pendingWppSnapshot=null;
