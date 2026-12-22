@@ -3,19 +3,24 @@ import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
 import { access, mkdir, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
-import { createGunzip } from "node:zlib";
+import { createGunzip, inflateRawSync } from "node:zlib";
+import { Readable } from "node:stream";
 import { createInterface } from "node:readline";
 import { pathToFileURL } from "node:url";
 
 export const WPP_SOURCE_URL = "https://population.un.org/wpp/assets/Excel%20Files/1_Indicator%20(Standard)/CSV_FILES/WPP2024_PopulationByAge5GroupSex_Medium.csv.gz";
+export const WPP_UPDATE_ZIP_URL = "https://population.un.org/wpp/assets/Excel%20Files/1_Indicator%20(Standard)/WPP2024_CSV_files_update.zip";
+export const WPP_UPDATE_FILE = "WPP2024_PopulationByAge5GroupSex_Medium_Update.csv";
 export const DEFAULT_YEAR = 2023;
 export const AGE_GROUP_STARTS = Object.freeze([...Array.from({ length: 20 }, (_, i) => i * 5), 100]);
 
 function parseArgs(argv) {
-  const args = { year: DEFAULT_YEAR, input: "data/raw/WPP2024_PopulationByAge5GroupSex_Medium.csv.gz", output: null, download: true, help: false };
+  const args = { year: DEFAULT_YEAR, input: "data/raw/WPP2024_PopulationByAge5GroupSex_Medium.csv.gz", updateZip: "data/raw/WPP2024_CSV_files_update.zip", output: null, download: true, applyUpdate: true, help: false };
   for (const arg of argv) {
     if (arg === "--help" || arg === "-h") args.help = true;
     else if (arg === "--no-download") args.download = false;
+    else if (arg === "--no-update") args.applyUpdate = false;
+    else if (arg.startsWith("--update-zip=")) args.updateZip = arg.slice(13);
     else if (arg.startsWith("--year=")) args.year = Number(arg.slice(7));
     else if (arg.startsWith("--input=")) args.input = arg.slice(8);
     else if (arg.startsWith("--output=")) args.output = arg.slice(9);
@@ -63,7 +68,7 @@ async function downloadSource(path) {
   const response = await fetch(WPP_SOURCE_URL, { headers: { "User-Agent": "Equitas demographic data importer" }, signal: AbortSignal.timeout(180000) });
   if (!response.ok) throw new Error("UN WPP download failed with HTTP " + response.status);
   const bytes = new Uint8Array(await response.arrayBuffer());
-  if (bytes.length < 1_000_000) throw new Error("UN WPP download is unexpectedly small; refusing to cache it.");
+  if (bytes.length < minBytes) throw new Error("UN WPP download is unexpectedly small; refusing to cache it.");
   await writeFile(path, bytes);
   return bytes.length;
 }
@@ -127,14 +132,37 @@ export async function importWppAgeSexCsv(inputPath, year) {
   }
   const incomplete = [...byCountry].filter(([, ages]) => AGE_GROUP_STARTS.some(age => !ages.has(age))).map(([iso3]) => iso3);
   if (incomplete.length) throw new Error("Incomplete five-year age schedules for " + incomplete.length + " countries (first: " + incomplete.slice(0, 8).join(", ") + ").");
-  if (countries.size < 150 || observations.length < 150 * AGE_GROUP_STARTS.length) {
-    throw new Error("Only " + countries.size + " WPP country/area schedules were found for " + year + "; expected a global dataset.");
+  if (countries.size < minCountries || observations.length < minCountries * AGE_GROUP_STARTS.length) {
+    throw new Error("Only " + countries.size + " WPP country/area schedules were found for " + year + "; minimum required is " + minCountries + ".");
   }
   observations.sort((a, b) => a.iso3.localeCompare(b.iso3) || a.ageGroupStart - b.ageGroupStart);
   return { countries: [...countries.values()].sort((a, b) => a.iso3.localeCompare(b.iso3)), observations, diagnostics: { sourceRows, selectedRows: observations.length, countryCount: countries.size } };
 }
 
-async function main() {
+ 
+function extractZipEntry(zipBytes, filename) {
+  const name = Buffer.from(filename, "utf8");
+  const nameOffset = zipBytes.indexOf(name);
+  if (nameOffset < 46) throw new Error("The WPP update archive does not contain " + filename + ".");
+  const centralOffset = nameOffset - 46;
+  if (zipBytes.readUInt32LE(centralOffset) !== 0x02014b50) {
+    throw new Error("Unable to read central-directory entry for " + filename + ".");
+  }
+  const method = zipBytes.readUInt16LE(centralOffset + 10);
+  const compressedSize = zipBytes.readUInt32LE(centralOffset + 20);
+  const localOffset = zipBytes.readUInt32LE(centralOffset + 42);
+  if (zipBytes.readUInt32LE(localOffset) !== 0x04034b50) {
+    throw new Error("Invalid local ZIP header for " + filename + ".");
+  }
+  const localNameLength = zipBytes.readUInt16LE(localOffset + 26);
+  const localExtraLength = zipBytes.readUInt16LE(localOffset + 28);
+  const dataStart = localOffset + 30 + localNameLength + localExtraLength;
+  const compressed = zipBytes.subarray(dataStart, dataStart + compressedSize);
+  if (method === 0) return Buffer.from(compressed);
+  if (method === 8) return inflateRawSync(compressed);
+  throw new Error("Unsupported ZIP compression method " + method + " for " + filename + ".");
+}
+\nasync function main() {
   const args = parseArgs(process.argv.slice(2));
   if (args.help) {
     process.stdout.write("Equitas UN WPP age-sex importer\nUsage: npm run data:fetch:wpp -- [--year=2023] [--input=data/raw/WPP2024_PopulationByAge5GroupSex_Medium.csv.gz] [--output=data/raw/wpp-2023.json]\nDownloads the official UN WPP 2024 Medium five-year age-by-sex CSV when missing. 2023 is the latest historical estimate year in this WPP 2024 series; 2024 onward are projections.\n");
@@ -145,7 +173,7 @@ async function main() {
   catch {
     if (!args.download) throw new Error("WPP source file not found: " + input + " (omit --no-download to download it).");
     process.stdout.write("Downloading official UN WPP 2024 medium age-sex data...\n");
-    const bytes = await downloadSource(input);
+    const bytes = await downloadSource(WPP_SOURCE_URL, input);
     process.stdout.write("Cached " + bytes.toLocaleString() + " compressed bytes at " + input + "\n");
   }
   process.stdout.write("Reading WPP five-year age groups for " + args.year + "...\n");
@@ -164,7 +192,7 @@ async function main() {
       countryCount: imported.countries.length, observationCount: imported.observations.length,
       rawSourceRowsScanned: imported.diagnostics.sourceRows,
       importedRows: imported.diagnostics.selectedRows,
-      transformation: "PopMale and PopFemale in thousands converted to persons; total is the sum of the two sex-specific values."
+      transformation: "PopMale and PopFemale in thousands converted to persons; total is the sum of the two sex-specific values.",\n      interimUpdate
     },
     countries: imported.countries, observations: imported.observations
   };
