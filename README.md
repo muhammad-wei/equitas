@@ -35,8 +35,21 @@ Run verification:
 ```bash
 npm test
 npm run build
+npm run deploy:dry-run
 npm run data:fetch:wdi -- --from=2000 --to=2024
 ```
+
+## Cloudflare deployment
+
+Equitas is deployed as an asset-only **Cloudflare Worker** (not a Pages project). Wrangler serves the Vite production output from `dist/`; unknown navigation paths fall back to `index.html` for single-page-app routing.
+
+The repository includes `wrangler.jsonc` and pins Wrangler in `devDependencies`. In Cloudflare Workers Builds, use:
+
+- Root directory: `/`
+- Build command: `npm ci && npm run build`
+- Deploy command: `npx wrangler deploy`
+
+The build command must run before the deploy command. A bare `npx wrangler deploy` cannot serve this Vite application because `dist/` does not exist until Vite builds it. The CI dry-run validates Wrangler configuration and generated static assets without publishing a deployment.
 
 ## Documentation
 
