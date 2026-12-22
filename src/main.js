@@ -649,7 +649,7 @@ $("wpp-calibration-file").addEventListener("change",async event=>{
     $("wpp-calibration-status").textContent=
       "SHA-256 verified. UN WPP 2024 Medium age-sex schedule: "+validation.countries+
       " country/area records, "+validation.observations.toLocaleString()+" age groups, year "+
-      validation.year+" (1 July). The January 2026 Togo correction "+
+      validation.year+" (1 July; "+(2025-validation.year)+"-year lag to model start). The January 2026 Togo correction "+
       (dataset.metadata.interimUpdate?.applied?"is included.":"is not marked as applied.")+
       (state.pendingCalibrationBundle?" Coverage passed for all three WDI income archetypes.":" Load a WDI snapshot to evaluate archetype coverage.");
   }catch(error){
