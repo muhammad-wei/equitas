@@ -520,12 +520,66 @@ function updateCalibrationStatus(message,kind="info"){
   node.textContent=message;
   node.dataset.state=kind;
 }
+function renderWppAgeComparison(bundle){
+  const node=$("wpp-age-comparison");
+  if(!node)return;
+  node.replaceChildren();
+  if(!bundle?.metadata?.wpp)return;
+
+  const heading=document.createElement("div");
+  heading.className="wpp-comparison-heading";
+  heading.textContent="APPLIED COHORT SHARES · WPP VS WDI";
+  node.append(heading);
+
+  const table=document.createElement("table");
+  table.className="wpp-comparison-table";
+  const head=document.createElement("thead");
+  const headerRow=document.createElement("tr");
+  for(const label of ["Archetype","0–14","15–64","65+","WPP coverage"]){
+    const cell=document.createElement("th");
+    cell.textContent=label;
+    headerRow.append(cell);
+  }
+  head.append(headerRow);
+  table.append(head);
+
+  const body=document.createElement("tbody");
+  for(const seed of bundle.regionSeeds){
+    const row=document.createElement("tr");
+    const name=document.createElement("th");
+    name.scope="row";
+    name.textContent=seed.name;
+    row.append(name);
+    for(const cohort of ["children","working","older"]){
+      const cell=document.createElement("td");
+      const wppShare=seed.population>0?100*seed.age[cohort]/seed.population:0;
+      const wdiShare=seed.calibration.wdiAgeShares?.[cohort];
+      const delta=Number.isFinite(wdiShare)?100*(wppShare/100-wdiShare):null;
+      cell.textContent=Number.isFinite(delta)
+        ? wppShare.toFixed(1)+"% · WDI "+(100*wdiShare).toFixed(1)+"% · Δ "+(delta>=0?"+":"")+delta.toFixed(1)+" pp"
+        : wppShare.toFixed(1)+"% · WDI —";
+      row.append(cell);
+    }
+    const coverage=document.createElement("td");
+    coverage.textContent=(100*seed.calibration.ageStructureCoverage).toFixed(1)+"% ("+
+      seed.calibration.wppCoveredCountries+"/"+seed.calibration.wppTotalCountries+")";
+    row.append(coverage);
+    body.append(row);
+  }
+  table.append(body);
+  node.append(table);
+  const note=document.createElement("p");
+  note.className="wpp-comparison-note";
+  note.textContent="WPP shares are applied to WDI population totals. WDI percentages are shown as a comparison only; Δ is WPP minus WDI in percentage points.";
+  node.append(note);
+}
 function rebuildPendingCalibrationBundle(wppSnapshot=null){
   if(!state.pendingCalibrationBundle)return;
   const dataset=state.pendingCalibrationBundle.dataset;
   const calibrationYear=Number(dataset.metadata.defaultCalibrationYear ?? Math.min(dataset.metadata.yearRange?.to ?? 2024,2024));
   const bundle=buildCalibratedRegionSeeds(dataset,{year:calibrationYear,minCoverage:.80,wppSnapshot});
   state.pendingCalibrationBundle={dataset,bundle};
+  renderWppAgeComparison(bundle);
 }
 $("calibration-file").addEventListener("change",async event=>{
   const file=event.target.files?.[0];
@@ -544,6 +598,7 @@ $("calibration-file").addEventListener("change",async event=>{
     const calibrationYear=Number(dataset.metadata.defaultCalibrationYear ?? Math.min(dataset.metadata.yearRange?.to ?? 2024,2024));
     const bundle=buildCalibratedRegionSeeds(dataset,{year:calibrationYear,minCoverage:.80,wppSnapshot:state.pendingWppSnapshot});
     state.pendingCalibrationBundle={dataset,bundle};
+    renderWppAgeComparison(bundle);
     $("apply-calibration").disabled=false;
     const population=bundle.regionSeeds.reduce((total,seed)=>total+seed.population,0);
     updateCalibrationStatus(
@@ -568,6 +623,7 @@ $("wpp-calibration-file").addEventListener("change",async event=>{
   state.pendingWppSnapshot=null;
   if(!file){
     rebuildPendingCalibrationBundle(null);
+    renderWppAgeComparison(state.pendingCalibrationBundle?.bundle ?? null);
     $("wpp-calibration-status").textContent="No UN WPP age-sex snapshot selected. WDI age-share indicators will be used.";
     $("wpp-calibration-status").dataset.state="";
     return;
@@ -580,6 +636,7 @@ $("wpp-calibration-file").addEventListener("change",async event=>{
     if(!checksum.valid)throw new Error("WPP snapshot SHA-256 verification failed. Re-run the WPP importer and use the unchanged output file.");
     if(state.pendingCalibrationBundle)rebuildPendingCalibrationBundle(dataset);
     state.pendingWppSnapshot=dataset;
+    renderWppAgeComparison(state.pendingCalibrationBundle?.bundle ?? null);
     $("wpp-calibration-status").textContent=
       "SHA-256 verified. UN WPP 2024 Medium age-sex schedule: "+validation.countries+
       " country/area records, "+validation.observations.toLocaleString()+" age groups, year "+
@@ -589,6 +646,7 @@ $("wpp-calibration-file").addEventListener("change",async event=>{
   }catch(error){
     state.pendingWppSnapshot=null;
     try{rebuildPendingCalibrationBundle(null);}catch{}
+    renderWppAgeComparison(state.pendingCalibrationBundle?.bundle ?? null);
     $("wpp-calibration-status").textContent="WPP import rejected: "+error.message;
     $("wpp-calibration-status").dataset.state="error";
   }
@@ -597,6 +655,7 @@ $("apply-calibration").addEventListener("click",()=>{
   if(!state.pendingCalibrationBundle)return;
   state.calibrationBundle=state.pendingCalibrationBundle.bundle;
   const wpp=state.calibrationBundle.metadata.wpp;
+  renderWppAgeComparison(state.calibrationBundle);
   applyIncomeMapToGlobe(buildIncomeGroupMap(state.pendingCalibrationBundle.dataset));
   state.pendingCalibrationBundle=null;
   state.pendingWppSnapshot=null;
@@ -624,6 +683,7 @@ $("apply-calibration").addEventListener("click",()=>{
 });
 $("clear-calibration").addEventListener("click",()=>{
   state.calibrationBundle=null;
+  renderWppAgeComparison(null);
   state.pendingCalibrationBundle=null;
   state.pendingWppSnapshot=null;
   $("calibration-file").value="";
