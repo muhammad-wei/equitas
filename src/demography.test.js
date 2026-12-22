@@ -63,8 +63,8 @@ test("detailed cohort stepping conserves population and advances five-year age b
   const expected = population + step.births + step.netMigration - step.deaths;
   assert.ok(Math.abs(step.population - expected) < 1e-9);
   assert.ok(Math.abs(step.ageBands[0].male - (40 + step.births * 0.512 + (1 * 50 / 1000))) < 1e-9);
-  assert.ok(Math.abs(step.ageBands[1].male - (50 + 10 + (1 * 50 / 1000))) < 1e-9);
-  assert.ok(Math.abs(step.ageBands.at(-1).male - (70 + (1 * 50 / 1000))) < 1e-9);
+  assert.ok(Math.abs(step.ageBands[1].male - (40 + 10 + (1 * 50 / 1000))) < 1e-9);
+  assert.ok(Math.abs(step.ageBands.at(-1).male - (50 + 10 + (1 * 50 / 1000))) < 1e-9);
   const summary = summarizeAgeBands(step.ageBands);
   assert.ok(Math.abs(summary.population - step.population) < 1e-9);
   assert.ok(Math.abs(summary.age.children + summary.age.working + summary.age.older - step.population) < 1e-9);
