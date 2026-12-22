@@ -582,6 +582,8 @@ export function buildCalibratedRegionSeeds(dataset, options = {}) {
       weightedMeanEnergyUsePerCapita: weightedMeanEnergy,
       ageStructureSource: wppSnapshot ? wppSnapshot.metadata.source : "World Bank WDI age-share indicators",
       ageStructureYear: wppSnapshot ? Number(wppSnapshot.metadata.year) : year,
+      ageStructureLagFromWdiYears: wppSnapshot ? year - Number(wppSnapshot.metadata.year) : 0,
+      ageStructureLagToSimulationStartYears: BASE_YEAR - (wppSnapshot ? Number(wppSnapshot.metadata.year) : year),
       wpp: wppSnapshot ? {
         datasetId: wppSnapshot.metadata.datasetId,
         revision: wppSnapshot.metadata.revision,
