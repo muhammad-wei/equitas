@@ -1,3 +1,5 @@
+import { stepDetailedDemography } from "./demography.js";
+
 // Equitas v0.3 — sectoral production, household distribution and fiscal feedback.
 // All starting values and coefficients remain synthetic demonstration assumptions.
 // They are not calibrated observations, causal estimates or forecasts.
@@ -125,6 +127,9 @@ function bottomShareAverage(groups, valueKey, weightKey, targetShare = 0.2) {
 }
 
 function stepDemography(region, fertilityAdjustment, migrationAdjustment) {
+  if (Array.isArray(region.ageBands)) {
+    return stepDetailedDemography(region, fertilityAdjustment, migrationAdjustment);
+  }
   const age = region.age;
   const birthsPerThousand = Math.max(4, region.birthRate + fertilityAdjustment);
   const births = region.population * birthsPerThousand / 1000;
@@ -177,6 +182,7 @@ function createInitialRegions(config, regionSeeds = REGION_SEEDS) {
     return {
       ...seed,
       age: { ...seed.age },
+      ageBands: seed.ageBands?.map(band => ({ ...band })) ?? null,
       sectors,
       debt: seed.population * 100 * 0.58,
       capitalTaxEffective: config.capitalTax,
@@ -437,6 +443,7 @@ function calculateRegion(region, config, annualFlows) {
   return {
     ...region,
     age: { ...region.age },
+    ageBands: region.ageBands?.map(band => ({ ...band })) ?? null,
     population,
     ai: region.ai,
     aiAccess,
