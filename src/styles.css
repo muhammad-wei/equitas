@@ -157,3 +157,5 @@
 .age-pyramid-male i{background:#5b9fc2}
 .age-pyramid-female i{background:#d38aa7}
 @media(max-width:760px){.age-pyramid-row{grid-template-columns:34px minmax(0,1fr) minmax(0,1fr)}}
+
+#globe canvas{display:block;width:100%;height:100%}
