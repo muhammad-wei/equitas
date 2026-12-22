@@ -49,10 +49,10 @@ Equitas is deployed as an asset-only **Cloudflare Worker** (not a Pages project)
 The repository includes `wrangler.jsonc` and pins Wrangler in `devDependencies`. In Cloudflare Workers Builds, use:
 
 - Root directory: `/`
-- Build command: `npm ci && npm run build`
+- Build command: `npm run build`
 - Deploy command: `npx wrangler deploy`
 
-The build command must run before the deploy command. A bare `npx wrangler deploy` cannot serve this Vite application because `dist/` does not exist until Vite builds it. The CI dry-run validates Wrangler configuration and generated static assets without publishing a deployment.
+Workers Builds installs dependencies from the lockfile before running the build command, so the build command should not repeat `npm ci`. The build step must finish before deployment. A bare `npx wrangler deploy` against a fresh checkout cannot serve this Vite application because `dist/` does not exist until Vite builds it. Preview builds use the matching `npm run build` command followed by `npx wrangler preview`; `wrangler.jsonc` includes the required `previews` configuration. The CI dry-run validates Wrangler configuration and generated static assets without publishing a production deployment.
 
 ## Documentation
 
