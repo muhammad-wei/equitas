@@ -17,6 +17,7 @@ Equitas is an exploratory simulator for studying how AI, robotics, population ch
 - A counterfactual comparison panel for comparing active runs with a chosen reference preset across seven welfare, labor, institutional and resource measures, without inventing a composite score.
 - Long-form CSV export with calibration/source and parameter provenance labels.
 - Optional World Bank WDI snapshot import with explicit coverage checks, income-group mapping and no silent imputation.
+- Optional UN WPP 2024 five-year age-by-sex snapshot import, including the official January 2026 Togo correction; WDI remains the source for total population and macro indicators.
 - Seven-objective Pareto-frontier explorer across all 14 scenario presets.
 - Reproducible Latin-hypercube parameter uncertainty draws with P10/P50/P90 outcome envelopes.
 - Automated tests for demographic and fiscal accounting, model bounds, normalized shares and reproducibility.
@@ -37,6 +38,7 @@ npm test
 npm run build
 npm run deploy:dry-run
 npm run data:fetch:wdi -- --from=2000 --to=2024
+npm run data:fetch:wpp -- --year=2023
 ```
 
 ## Cloudflare deployment
@@ -74,4 +76,4 @@ Equitas must not assume that automation, population decline, redistribution, pub
 
 ## Data and provenance
 
-See [data acquisition and calibration](data/README.md) for the WDI importer, indicator dictionary, grouping rules, coverage thresholds and limitations. Raw snapshots are not committed by default; archive exact data versions for reproducible research.
+See [data acquisition and calibration](data/README.md) for the WDI and UN WPP importers, source vintages, grouping rules, coverage thresholds and limitations. Raw snapshots are not committed by default; archive exact data versions for reproducible research.
