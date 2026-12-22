@@ -518,6 +518,13 @@ function updateCalibrationStatus(message,kind="info"){
   node.textContent=message;
   node.dataset.state=kind;
 }
+function rebuildPendingCalibrationBundle(wppSnapshot=null){
+  if(!state.pendingCalibrationBundle)return;
+  const dataset=state.pendingCalibrationBundle.dataset;
+  const calibrationYear=Number(dataset.metadata.defaultCalibrationYear ?? Math.min(dataset.metadata.yearRange?.to ?? 2024,2024));
+  const bundle=buildCalibratedRegionSeeds(dataset,{year:calibrationYear,minCoverage:.80,wppSnapshot});
+  state.pendingCalibrationBundle={dataset,bundle};
+}
 $("calibration-file").addEventListener("change",async event=>{
   const file=event.target.files?.[0];
   state.pendingCalibrationBundle=null;
@@ -551,7 +558,9 @@ $("wpp-calibration-file").addEventListener("change",async event=>{
   const file=event.target.files?.[0];
   state.pendingWppSnapshot=null;
   if(!file){
-    $("wpp-calibration-status").textContent="No UN WPP age-sex snapshot selected. WDI age shares will be used.";
+    rebuildPendingCalibrationBundle(null);
+    $("wpp-calibration-status").textContent="No UN WPP age-sex snapshot selected. WDI age-share indicators will be used.";
+    $("wpp-calibration-status").dataset.state="";
     return;
   }
   try{
@@ -560,12 +569,7 @@ $("wpp-calibration-file").addEventListener("change",async event=>{
     const validation=validateWppAgeSexSnapshot(dataset);
     const checksum=await verifyWppAgeSexSnapshotChecksum(dataset);
     if(!checksum.valid)throw new Error("WPP snapshot SHA-256 verification failed. Re-run the WPP importer and use the unchanged output file.");
-    if(state.pendingCalibrationBundle){
-      const wdiDataset=state.pendingCalibrationBundle.dataset;
-      const calibrationYear=Number(wdiDataset.metadata.defaultCalibrationYear ?? Math.min(wdiDataset.metadata.yearRange?.to ?? 2024,2024));
-      const bundle=buildCalibratedRegionSeeds(wdiDataset,{year:calibrationYear,minCoverage:.80,wppSnapshot:dataset});
-      state.pendingCalibrationBundle={dataset:wdiDataset,bundle};
-    }
+    if(state.pendingCalibrationBundle)rebuildPendingCalibrationBundle(dataset);
     state.pendingWppSnapshot=dataset;
     $("wpp-calibration-status").textContent=
       "SHA-256 verified. UN WPP 2024 Medium age-sex schedule: "+validation.countries+
@@ -575,6 +579,7 @@ $("wpp-calibration-file").addEventListener("change",async event=>{
       (state.pendingCalibrationBundle?" Coverage passed for all three WDI income archetypes.":" Load a WDI snapshot to evaluate archetype coverage.");
   }catch(error){
     state.pendingWppSnapshot=null;
+    try{rebuildPendingCalibrationBundle(null);}catch{}
     $("wpp-calibration-status").textContent="WPP import rejected: "+error.message;
     $("wpp-calibration-status").dataset.state="error";
   }
@@ -586,6 +591,10 @@ $("apply-calibration").addEventListener("click",()=>{
   state.pendingCalibrationBundle=null;
   state.pendingWppSnapshot=null;
   $("wpp-calibration-file").value="";
+  $("wpp-calibration-status").textContent=wpp
+    ? "Applied UN WPP age-sex distribution for "+wpp.year+"; interim Togo correction "+(wpp.interimUpdate?.applied?"included.":"not marked as applied.")
+    : "WPP not applied; WDI age-share indicators used.";
+  $("wpp-calibration-status").dataset.state="success";
   state.paretoResults=null;
   state.uncertaintyResults=null;
   state.rows=runSimulation(state.config,calibratedSeedOptions());
