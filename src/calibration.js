@@ -105,7 +105,145 @@ export function buildIncomeGroupMap(dataset) {
   return map;
 }
 
-function indicatorValue(index, iso3, year, indicator) {
+
+export const WPP_AGE_GROUP_STARTS = Object.freeze([...Array.from({ length: 20 }, (_, i) => i * 5), 100]);
+
+export function validateWppAgeSexSnapshot(dataset) {
+  const errors = [];
+  if (!dataset || typeof dataset !== "object") errors.push("WPP snapshot must be a JSON object.");
+  if (dataset?.schemaVersion !== "equitas-wpp-age-sex-v1") {
+    errors.push("Unsupported or missing schemaVersion. Expected equitas-wpp-age-sex-v1.");
+  }
+  if (!dataset?.metadata?.source || !dataset?.metadata?.fetchedAt) {
+    errors.push("WPP snapshot is missing source or retrieval timestamp metadata.");
+  }
+  if (!Number.isInteger(Number(dataset?.metadata?.year)) ||
+      Number(dataset?.metadata?.year) < 1950 || Number(dataset?.metadata?.year) > 2100) {
+    errors.push("WPP snapshot has an invalid population year.");
+  }
+  if (dataset?.metadata?.revision !== 2024 || dataset?.metadata?.variant !== "Medium") {
+    errors.push("This importer currently accepts only UN WPP 2024 Medium-variant age-sex snapshots.");
+  }
+  if (!Array.isArray(dataset?.countries) || dataset.countries.length === 0) {
+    errors.push("WPP snapshot has no country catalog.");
+  }
+  if (!Array.isArray(dataset?.observations) || dataset.observations.length === 0) {
+    errors.push("WPP snapshot has no age-sex observations.");
+  }
+  if (!/^[a-f0-9]{64}$/i.test(dataset?.metadata?.snapshotSha256 || "")) {
+    errors.push("WPP snapshot is missing a valid SHA-256 checksum.");
+  }
+  if (errors.length) throw new Error(errors.join(" "));
+
+  const countries = new Set();
+  for (const country of dataset.countries) {
+    if (!/^[A-Z]{3}$/.test(country.iso3 || "")) errors.push("Invalid ISO3 country code in WPP catalog.");
+    if (countries.has(country.iso3)) errors.push("Duplicate WPP country code: " + country.iso3);
+    countries.add(country.iso3);
+  }
+  const seen = new Set();
+  const ageGroupsByCountry = new Map();
+  for (const row of dataset.observations) {
+    if (!countries.has(row.iso3)) errors.push("WPP observation references unknown country: " + row.iso3);
+    if (Number(row.year) !== Number(dataset.metadata.year)) errors.push("WPP observation year does not match snapshot metadata.");
+    if (!WPP_AGE_GROUP_STARTS.includes(Number(row.ageGroupStart))) errors.push("Invalid WPP five-year age-group start: " + row.ageGroupStart);
+    const male = Number(row.male), female = Number(row.female), total = Number(row.total);
+    if (![male, female, total].every(Number.isFinite) || male < 0 || female < 0 || total < 0) {
+      errors.push("WPP observation contains invalid sex-specific population values.");
+    } else if (Math.abs(male + female - total) > Math.max(1, total * 0.0001)) {
+      errors.push("WPP male and female populations do not reconcile with total population for " + row.iso3 + ".");
+    }
+    const key = row.iso3 + "|" + row.year + "|" + row.ageGroupStart;
+    if (seen.has(key)) errors.push("Duplicate WPP country/year/age-group observation: " + key);
+    seen.add(key);
+    if (!ageGroupsByCountry.has(row.iso3)) ageGroupsByCountry.set(row.iso3, new Set());
+    ageGroupsByCountry.get(row.iso3).add(Number(row.ageGroupStart));
+  }
+  for (const [iso3, ageGroups] of ageGroupsByCountry) {
+    if (WPP_AGE_GROUP_STARTS.some(age => !ageGroups.has(age))) {
+      errors.push("WPP age schedule is incomplete for " + iso3 + ".");
+    }
+  }
+  if (errors.length) throw new Error(errors.slice(0, 20).join(" "));
+  return {
+    valid: true,
+    year: Number(dataset.metadata.year),
+    countries: dataset.countries.length,
+    observations: dataset.observations.length
+  };
+}
+
+export async function verifyWppAgeSexSnapshotChecksum(dataset) {
+  const expected = dataset?.metadata?.snapshotSha256;
+  if (!/^[a-f0-9]{64}$/i.test(expected || "")) {
+    return { valid: false, expected: expected || null, actual: null };
+  }
+  if (!globalThis.crypto?.subtle || typeof TextEncoder === "undefined") {
+    throw new Error("Web Crypto SHA-256 support is required to verify this WPP snapshot.");
+  }
+  const payload = JSON.parse(JSON.stringify(dataset));
+  delete payload.metadata.snapshotSha256;
+  const bytes = new TextEncoder().encode(JSON.stringify(payload));
+  const digest = await globalThis.crypto.subtle.digest("SHA-256", bytes);
+  const actual = Array.from(new Uint8Array(digest))
+    .map(value => value.toString(16).padStart(2, "0"))
+    .join("");
+  return { valid: actual.toLowerCase() === expected.toLowerCase(), expected, actual };
+}
+
+function aggregateWppAgeStructure(snapshot, countries, populationByCode, totalPopulation, minCoverage, regionName) {
+  const byCountry = new Map();
+  for (const row of snapshot.observations) {
+    if (!byCountry.has(row.iso3)) {
+      byCountry.set(row.iso3, { children: 0, working: 0, older: 0, male: 0, female: 0 });
+    }
+    const target = byCountry.get(row.iso3);
+    const start = Number(row.ageGroupStart);
+    target.male += Number(row.male);
+    target.female += Number(row.female);
+    if (start < 15) target.children += Number(row.total);
+    else if (start < 65) target.working += Number(row.total);
+    else target.older += Number(row.total);
+  }
+
+  const totals = { children: 0, working: 0, older: 0, male: 0, female: 0 };
+  let coveredWdiPopulation = 0;
+  let coveredCountries = 0;
+  for (const country of countries) {
+    const wdiPopulation = populationByCode.get(country.iso3) || 0;
+    const age = byCountry.get(country.iso3);
+    if (!(wdiPopulation > 0) || !age) continue;
+    coveredWdiPopulation += wdiPopulation;
+    coveredCountries++;
+    for (const key of Object.keys(totals)) totals[key] += age[key];
+  }
+  const populationCoverage = totalPopulation > 0 ? coveredWdiPopulation / totalPopulation : 0;
+  if (populationCoverage < minCoverage) {
+    throw new Error(
+      regionName + ": UN WPP age-sex data cover " + (populationCoverage * 100).toFixed(1) +
+      "% of WDI population; minimum is " + (minCoverage * 100).toFixed(0) + "%."
+    );
+  }
+  const ageTotal = totals.children + totals.working + totals.older;
+  if (!(ageTotal > 0)) throw new Error(regionName + ": UN WPP age-sex population is empty.");
+  const sexTotal = totals.male + totals.female;
+  return {
+    ageShares: {
+      children: totals.children / ageTotal,
+      working: totals.working / ageTotal,
+      older: totals.older / ageTotal
+    },
+    populationCoverage,
+    coveredCountries,
+    totalCountries: countries.length,
+    wppPopulation: ageTotal,
+    sexComposition: {
+      maleShare: sexTotal > 0 ? totals.male / sexTotal : null,
+      femaleShare: sexTotal > 0 ? totals.female / sexTotal : null
+    }
+  };
+}
+\nfunction indicatorValue(index, iso3, year, indicator) {
   const value = index.get(iso3 + "|" + year + "|" + indicator);
   return Number.isFinite(value) ? value : null;
 }
@@ -166,6 +304,14 @@ export function buildCalibratedRegionSeeds(dataset, options = {}) {
   validateWdiSnapshot(dataset);
   const year = Number(options.year ?? dataset.metadata.defaultCalibrationYear ?? Math.min(dataset.metadata.yearRange?.to ?? BASE_YEAR, BASE_YEAR));
   const minCoverage = Number(options.minCoverage ?? 0.80);
+  const wppSnapshot = options.wppSnapshot ?? null;
+  if (wppSnapshot) {
+    validateWppAgeSexSnapshot(wppSnapshot);
+    const wppYear = Number(wppSnapshot.metadata.year);
+    if (wppYear > year || year - wppYear > 5) {
+      throw new Error("UN WPP age structure must be from the WDI calibration year or up to five years earlier; future age projections are not accepted for initialization.");
+    }
+  }
   if (!Number.isInteger(year) || year < 1950 || year > BASE_YEAR) {
     throw new Error("Calibration year must be an integer from 1950 through the simulation start year (" + BASE_YEAR + ").");
   }
@@ -251,6 +397,12 @@ export function buildCalibratedRegionSeeds(dataset, options = {}) {
       working: workingShare / shareTotal,
       older: olderShare / shareTotal
     };
+    const wppAgeStructure = wppSnapshot
+      ? aggregateWppAgeStructure(wppSnapshot, countries, countryPopulation, totalPopulation, minCoverage, region.name)
+      : null;
+    const ageShares = wppAgeStructure?.ageShares ?? normalizedAge;
+    const ageStructureCoverage = wppAgeStructure?.populationCoverage ??
+      Math.min(coverage[WDI_INDICATORS.childrenShare], coverage[WDI_INDICATORS.workingAgeShare], coverage[WDI_INDICATORS.olderShare]);
     const populationBillions = totalPopulation / 1e9;
     const optionalIndicators = [
       WDI_INDICATORS.migration,
@@ -296,7 +448,15 @@ export function buildCalibratedRegionSeeds(dataset, options = {}) {
       countriesWithPopulation,
       countryCoverage,
       populationBillions,
-      ageShares: normalizedAge,
+      ageShares,
+      wdiAgeShares: normalizedAge,
+      ageStructureSource: wppSnapshot ? wppSnapshot.metadata.source : "World Bank WDI age-share indicators",
+      ageStructureYear: wppSnapshot ? Number(wppSnapshot.metadata.year) : year,
+      ageStructureCoverage,
+      wppCoveredCountries: wppAgeStructure?.coveredCountries ?? null,
+      wppTotalCountries: wppAgeStructure?.totalCountries ?? null,
+      wppPopulation: wppAgeStructure?.wppPopulation ?? null,
+      sexComposition: wppAgeStructure?.sexComposition ?? null,
       birthRatePerThousand: weighted[WDI_INDICATORS.birthsPerThousand],
       crudeDeathRatePerThousand: weighted[WDI_INDICATORS.deathsPerThousand],
       netMigrationSourceValue,
@@ -364,6 +524,17 @@ export function buildCalibratedRegionSeeds(dataset, options = {}) {
         missingOptionalIndicators: data.missingOptionalIndicators,
         migrationInputStatus: data.migrationInputStatus,
         netMigrationSourceValue: data.netMigrationSourceValue,
+        ageStructureSource: data.ageStructureSource,
+        ageStructureYear: data.ageStructureYear,
+        ageStructureCoverage: data.ageStructureCoverage,
+        wdiAgeShares: data.wdiAgeShares,
+        wppCoveredCountries: data.wppCoveredCountries,
+        wppTotalCountries: data.wppTotalCountries,
+        wppPopulation: data.wppPopulation,
+        sexComposition: data.sexComposition,
+        wppDatasetId: wppSnapshot?.metadata?.datasetId ?? null,
+        wppSnapshotSha256: wppSnapshot?.metadata?.snapshotSha256 ?? null,
+        wppInterimUpdate: wppSnapshot?.metadata?.interimUpdate ?? null,
         explicitSyntheticFallbacks: [
           ...(migrationFallback ? [data.migrationInputStatus] : []),
           ...(participationFallback ? ["labor force participation: retained synthetic default because source coverage was below threshold"] : []),
@@ -387,6 +558,18 @@ export function buildCalibratedRegionSeeds(dataset, options = {}) {
       countryClassificationVintage: dataset.metadata.countryClassificationVintage || null,
       weightedMeanGdpPerCapita2015Usd: weightedMeanGdpPerCapita,
       weightedMeanEnergyUsePerCapita: weightedMeanEnergy,
+      ageStructureSource: wppSnapshot ? wppSnapshot.metadata.source : "World Bank WDI age-share indicators",
+      ageStructureYear: wppSnapshot ? Number(wppSnapshot.metadata.year) : year,
+      wpp: wppSnapshot ? {
+        datasetId: wppSnapshot.metadata.datasetId,
+        revision: wppSnapshot.metadata.revision,
+        variant: wppSnapshot.metadata.variant,
+        year: Number(wppSnapshot.metadata.year),
+        observationStatus: wppSnapshot.metadata.observationStatus,
+        referenceDate: wppSnapshot.metadata.referenceDate,
+        snapshotSha256: wppSnapshot.metadata.snapshotSha256,
+        interimUpdate: wppSnapshot.metadata.interimUpdate ?? { applied: false }
+      } : null,
       calibratedAt: new Date().toISOString()
     },
     diagnostics
