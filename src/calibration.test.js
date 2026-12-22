@@ -105,7 +105,8 @@ async function checksumForWpp(dataset) {
   const digest = await webcrypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify(copy)));
   return Array.from(new Uint8Array(digest)).map(value => value.toString(16).padStart(2, "0")).join("");
 }
-\nasync function checksumFor(dataset) {
+
+async function checksumFor(dataset) {
   const copy = JSON.parse(JSON.stringify(dataset));
   delete copy.metadata.snapshotSha256;
   const digest = await webcrypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify(copy)));
