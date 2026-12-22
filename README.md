@@ -4,10 +4,10 @@ Equitas is an exploratory simulator for studying how AI, robotics, population ch
 
 ## Current implementation
 
-**Prototype 0.3** is a browser-based, deterministic system-dynamics demonstration model. It advances the earlier Earth monitor with:
+**Prototype 0.4** is a browser-based, deterministic system-dynamics demonstration model. It advances the earlier Earth monitor with:
 
-- A recognizable 3D Earth, country outlines, archetype markers and a year-by-year simulation timeline.
-- Three synthetic economic archetypes: advanced/capital-intensive, industrializing/manufacturing-intensive, and labor-abundant/lower-income.
+- A recognizable 3D Earth, country outlines, archetype markers and a year-by-year simulation timeline. Country polygons stay neutral until a source snapshot provides the country income-group classification.
+- Three economic archetypes: high-income (HIC), upper-middle-income (UMC), and low-/lower-middle-income (LIC/LMC) groups when a WDI snapshot is loaded; otherwise illustrative synthetic starting categories.
 - Five productive sectors with separate exposure, feasibility, adoption, labor demand, output, capital and energy indicators.
 - Four representative household groups with modeled labor/capital income, taxes, UBI, consumption, median and bottom-quintile consumption, and a poverty proxy.
 - Explicit employee, public and private ownership allocation of automation gains.
@@ -15,24 +15,28 @@ Equitas is an exploratory simulator for studying how AI, robotics, population ch
 - Energy availability constraints and consumption-to-demand-to-investment-to-capital feedback.
 - Fourteen scenario presets and controls for technology, demographics, distribution, fiscal policy, ownership, institutions and resources.
 - A counterfactual comparison panel for comparing active runs with a chosen reference preset across seven welfare, labor, institutional and resource measures, without inventing a composite score.
-- Long-form CSV export with parameter snapshots and synthetic-data provenance labels.
+- Long-form CSV export with calibration/source and parameter provenance labels.
+- Optional World Bank WDI snapshot import with explicit coverage checks, income-group mapping and no silent imputation.
+- Seven-objective Pareto-frontier explorer across all 14 scenario presets.
+- Reproducible Latin-hypercube parameter uncertainty draws with P10/P50/P90 outcome envelopes.
 - Automated tests for demographic and fiscal accounting, model bounds, normalized shares and reproducibility.
 
 ## Run locally
 
 Requirements: Node.js 22 or a compatible recent Node.js release.
 
-\`\`\`bash
+```bash
 npm install
 npm run dev
-\`\`\`
+```
 
 Run verification:
 
-\`\`\`bash
+```bash
 npm test
 npm run build
-\`\`\`
+npm run data:fetch:wdi -- --from=2000 --to=2024
+```
 
 ## Documentation
 
@@ -41,20 +45,20 @@ npm run build
 
 ## Interpretation safeguards
 
-All current initial conditions and coefficients are synthetic. GDP, income, consumption, capital, energy and welfare outputs are internally defined indices, not measured real-world values. The three archetypes are illustrative categories, not national aggregates. Country coloring on the globe is a static visualization grouping and must not be interpreted as country-level model results.
+Without an uploaded WDI snapshot, all initial conditions and coefficients are synthetic. With a snapshot, population, three age cohorts, crude births/deaths and relative GDP per capita are source-initialized; labor participation and energy use are also initialized when coverage permits. WDI net migration is retained only as a five-year reference estimate and is not used as an annual flow. AI, robot adoption, sectoral composition, household distribution, institutions and most coefficients remain synthetic assumptions. GDP, income, consumption, capital, energy and welfare outputs remain internal model indices, not measured real-world outputs. The three groups are World Bank income-classification proxies when calibrated; they are not homogeneous economies or country-level outcomes. Country polygons remain neutral before calibration, and the map adopts the snapshot's current income classification only after application.
 
-The current engine is not yet a full agent-based model, empirically calibrated, back-tested or validated. It does not yet support robust Monte Carlo uncertainty, sensitivity analysis or Pareto-frontier exploration. Passing software invariants confirms accounting and code behavior only; it does not validate the economic assumptions.
+The current engine is not yet a full agent-based model, historically back-tested or validated. Latin-hypercube draws explore parameter ranges and the Pareto frontier identifies non-dominated scenario outcomes across seven indicators; neither validates causal mechanisms. Parameter percentiles are not probabilities of future events. Passing software invariants confirms accounting and code behavior only.
 
 Equitas must not assume that automation, population decline, redistribution, public ownership or any other institutional arrangement produces a predetermined outcome. It must expose conditional mechanisms, trade-offs, distributional effects and uncertainty rather than present a universal winner.
 
 ## Roadmap
 
-1. Validate the accounting architecture and calibrate initialization against versioned demographic/economic sources.
+1. Extend calibration with UN WPP age/sex schedules and more complete national-accounting data.
 2. Add household, firm, worker, government and labor-organization agent decisions.
-3. Add scenario combinations, controlled counterfactuals, parameter sweeps and stochastic experiments.
+3. Add factor interactions, stochastic shocks, Monte Carlo structural uncertainty and controlled counterfactual experiments.
 4. Add a multi-objective dashboard, vulnerability-group analysis and Pareto-frontier exploration.
 5. Add historical back-testing and held-out validation before any real-world policy interpretation.
 
 ## Data and provenance
 
-Calibration sources must be documented with source, release/version, units, geographic coverage, transformations, missing-data policy and license before inclusion.
+See [data acquisition and calibration](data/README.md) for the WDI importer, indicator dictionary, grouping rules, coverage thresholds and limitations. Raw snapshots are not committed by default; archive exact data versions for reproducible research.

@@ -20,30 +20,30 @@ export const HOUSEHOLD_GROUPS = Object.freeze([
   { id: "owners", name: "Capital-owning households", populationShare: 0.08, wageShare: 0.08, employeeShare: 0.05, capitalShare: 0.70, mpc: 0.48 }
 ]);
 
-const REGION_SEEDS = [
+export const REGION_SEEDS = [
   {
-    id: "advanced", name: "Advanced, capital-intensive economies", population: 1.40,
+    id: "advanced", name: "High-income economies", population: 1.40,
     age: { children: 0.23, working: 0.88, older: 0.29 },
     birthRate: 9.8, migrationRate: 0.35, ai: 1.12, aiAccess: 0.53,
     robots: 0.28, productivity: 1.20, prosperity: 70, inequality: 0.55,
     energy: 0.58, capitalConcentration: 0.66, laborShare: 0.57,
-    description: "Synthetic archetype for high-capital, high-productivity economies. It is not a country aggregate or empirical regional estimate."
+    description: "Synthetic high-income archetype. When calibrated, country membership follows the World Bank HIC classification captured in the uploaded snapshot; this is an income-group proxy, not a homogeneous economy."
   },
   {
-    id: "industrializing", name: "Industrializing, manufacturing-intensive economies", population: 3.85,
+    id: "industrializing", name: "Upper-middle-income economies", population: 3.85,
     age: { children: 0.95, working: 2.55, older: 0.35 },
     birthRate: 16.5, migrationRate: 0.05, ai: 1.00, aiAccess: 0.34,
     robots: 0.13, productivity: 0.95, prosperity: 48, inequality: 0.53,
     energy: 0.71, capitalConcentration: 0.59, laborShare: 0.54,
-    description: "Synthetic archetype for economies undergoing industrialization and manufacturing expansion, with mixed capital and labor intensity."
+    description: "Synthetic upper-middle-income archetype. When calibrated, country membership follows the World Bank UMC classification captured in the uploaded snapshot; countries remain heterogeneous."
   },
   {
-    id: "labor_abundant", name: "Labor-abundant, lower-income economies", population: 2.97,
+    id: "labor_abundant", name: "Low- and lower-middle-income economies", population: 2.97,
     age: { children: 1.00, working: 1.70, older: 0.27 },
     birthRate: 21.0, migrationRate: -0.10, ai: 0.78, aiAccess: 0.17,
     robots: 0.05, productivity: 0.58, prosperity: 24, inequality: 0.48,
     energy: 0.62, capitalConcentration: 0.46, laborShare: 0.58,
-    description: "Synthetic archetype for labor-abundant, lower-income economies. The broad category conceals very different demographics and institutions."
+    description: "Synthetic lower-income archetype. When calibrated, country membership combines World Bank LMC and LIC classifications captured in the uploaded snapshot; countries remain heterogeneous."
   }
 ];
 
@@ -86,6 +86,8 @@ const SCENARIOS = {
   weak_demand: { consumptionPropensity: 74, ubi: 4, demandFeedback: 35 }
 };
 
+export const SCENARIO_IDS = Object.freeze(Object.keys(SCENARIOS));
+
 export function scenarioConfig(name) {
   return { ...DEFAULTS, ...(SCENARIOS[name] || {}), scenario: SCENARIOS[name] ? name : "baseline" };
 }
@@ -126,9 +128,10 @@ function stepDemography(region, fertilityAdjustment, migrationAdjustment) {
   const age = region.age;
   const birthsPerThousand = Math.max(4, region.birthRate + fertilityAdjustment);
   const births = region.population * birthsPerThousand / 1000;
-  const childDeaths = age.children * 0.00035;
-  const workingDeaths = age.working * 0.0017;
-  const olderDeaths = age.older * 0.045;
+  const mortalityScale = Number.isFinite(region.mortalityScale) ? region.mortalityScale : 1;
+  const childDeaths = age.children * 0.00035 * mortalityScale;
+  const workingDeaths = age.working * 0.0017 * mortalityScale;
+  const olderDeaths = age.older * 0.045 * mortalityScale;
   const childToWork = age.children / 15;
   const workToOlder = age.working / 50;
   const netMigration = region.population * (region.migrationRate + migrationAdjustment) / 1000;
@@ -146,8 +149,8 @@ function stepDemography(region, fertilityAdjustment, migrationAdjustment) {
   };
 }
 
-function createInitialRegions(config) {
-  return REGION_SEEDS.map(seed => {
+function createInitialRegions(config, regionSeeds = REGION_SEEDS) {
+  return regionSeeds.map(seed => {
     const totalLaborWeight = sum(SECTORS, sector => sector.share * sector.labor);
     const sectors = SECTORS.map(def => {
       const baseOutput = seed.population * 100 * def.share;
@@ -167,7 +170,8 @@ function createInitialRegions(config) {
         adoption: clamp(seed.robots * (0.72 + def.robotExposure * 0.45)),
         technicalFeasibility: clamp(seed.aiAccess * def.aiExposure + seed.robots * def.robotExposure + 0.08, 0.02, 0.9),
         utilization: 0.82,
-        energyUse: baseOutput * def.energy
+        energyUse: baseOutput * def.energy * (seed.energyUseScale ?? 1),
+        energyScale: seed.energyUseScale ?? 1
       };
     });
     return {
@@ -298,7 +302,7 @@ function calculateRegion(region, config, annualFlows) {
   const population = Math.max(0.001, region.population);
   const workingAgeShare = region.age.working / population;
   const dependencyRatio = safeRatio(region.age.children + region.age.older, region.age.working, 0);
-  const laborSupply = region.age.working * 0.62;
+  const laborSupply = region.age.working * (region.participationRate ?? 0.62);
   const capability = clamp((region.ai - 0.8) / 18, 0.02, 1);
   const aiAccessTarget = clamp(
     0.10 + capability * 0.46 + (config.redistribution / 100) * 0.14 -
@@ -377,7 +381,7 @@ function calculateRegion(region, config, annualFlows) {
       Math.pow(capitalRatio, 0.20) *
       Math.pow(laborRatio, 0.32) *
       automationBoost;
-    const energyUse = output * sector.energy * (1 + item.adoption * 0.16);
+    const energyUse = output * sector.energy * (sector.energyScale ?? 1) * (1 + item.adoption * 0.16);
     preliminaryEnergyDemand += energyUse;
     sectorOutput.push({ sector, output, energyUse, adoption: item.adoption, feasibility: item.feasibility });
   }
@@ -517,10 +521,10 @@ function calculateRegion(region, config, annualFlows) {
   };
 }
 
-export function runSimulation(inputConfig = DEFAULTS) {
+export function runSimulation(inputConfig = DEFAULTS, options = {}) {
   const config = { ...DEFAULTS, ...inputConfig };
   const rows = [];
-  let regions = createInitialRegions(config);
+  let regions = createInitialRegions(config, options.regionSeeds ?? REGION_SEEDS);
   let redistribution = config.redistribution / 100;
   let unionDensity = config.bargaining / 100;
   let legitimacy = 0.62;

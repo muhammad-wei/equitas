@@ -1,14 +1,14 @@
 # Equitas model notes
 
-**Implementation:** 0.3.0 prototype  
+**Implementation:** 0.4.0 prototype  
 **Simulation horizon:** 2025–2075  
 **Time step:** one year  
 **Spatial resolution:** three synthetic economic archetypes  
-**Status:** uncalibrated demonstration model; not a forecast or policy model
+**Status:** mixed source-initialized / synthetic demonstration model; not a forecast or policy model
 
 ## 1. What this implementation is
 
-Equitas explores the conditional relationships between AI capability, physical automation, population, productive capacity, consumption, distribution and institutions. Version 0.3 moves beyond the v0.2 indicator-only model by introducing five sector accounts, four representative household groups, ownership allocation, government revenue and expenditure, public debt, and a demand-to-investment feedback.
+Equitas explores the conditional relationships between AI capability, physical automation, population, productive capacity, consumption, distribution and institutions. Version 0.4 advances the v0.3 sectoral model by introducing five sector accounts, four representative household groups, ownership allocation, government revenue and expenditure, public debt, and a demand-to-investment feedback.
 
 The current engine is a deterministic, reduced-form system-dynamics prototype written in JavaScript for the browser application. It is not yet a full agent-based model. Household groups and sectors are representative accounting cohorts, not individually simulated agents or firm populations.
 
@@ -22,7 +22,7 @@ The MVP uses three economic archetypes:
 2. Industrializing, manufacturing-intensive economies.
 3. Labor-abundant, lower-income economies.
 
-Their initial populations sum to 8.22 billion synthetic persons. These archetypes are stylized and are not aggregates of defined national statistical accounts. The map assigns selected country polygons to archetypes using a static ISO numeric-code lookup. Unassigned polygons remain neutral. This coloring is a contextual visualization convention, not country-level evidence or a claim that every country in a group has the same economic characteristics.
+Their uncalibrated fallback populations sum to 8.22 billion synthetic persons; a loaded WDI snapshot replaces these starting stocks. These archetypes are stylized and are not aggregates of defined national statistical accounts. Country polygons remain neutral until a WDI snapshot is loaded; after calibration, ISO numeric polygon identifiers are joined to the snapshot's ISO3 income-group classification. The classification is the snapshot's current income-group vintage, not a historical reconstruction, and does not imply that countries within a group are homogeneous.
 
 Each archetype contains three age stocks: children, working-age population, and older population. Annual transitions move people between cohorts, with births, deaths and net migration.
 
@@ -153,7 +153,7 @@ The labels denote parameter assumptions, not forecasts or claims about actual go
 
 ## 10. UI, reproducibility and export
 
-The web UI currently provides an interactive 3D Earth with country outlines and archetype markers, synthetic archetype overlays, timeline playback, year stepping, population/technology/welfare/labor/resource indicators, regional sector adoption/output breakdown, representative household distribution breakdown, a wide set of scenario controls, fourteen scenario presets, a counterfactual comparison panel across seven outcome dimensions, and long-form CSV export.
+The web UI currently provides an interactive 3D Earth with country outlines and archetype markers, neutral country polygons before calibration and a source-classified income-group overlay after calibration, timeline playback, year stepping, population/technology/welfare/labor/resource indicators, regional sector adoption/output breakdown, representative household distribution breakdown, a wide set of scenario controls, fourteen scenario presets, a counterfactual comparison panel across seven outcome dimensions, and long-form CSV export.
 
 CSV records include simulation/scenario identifiers, year, region, sector, household group, variable, unit, synthetic-data source/classification tags, uncertainty status and a parameter snapshot. Data source is labelled synthetic-model; uncertainty is labelled not-quantified. A saved CSV is reproducible only when the same code version and complete parameter snapshot are retained.
 
@@ -193,3 +193,54 @@ Still not implemented:
 - Historical calibration, back-testing, held-out validation, and a provenance-controlled real data pipeline.
 
 Do not use this prototype to rank real countries, recommend a particular tax or ownership regime, or forecast future prosperity. Its purpose is to make assumptions visible and allow conditional experiments that later versions can calibrate and test.
+
+
+## 13. Version 0.4 source-data calibration
+
+The v0.4 importer (`scripts/fetch-world-bank-data.mjs`) acquires country metadata and 11 World Bank World Development Indicators (WDI) series, source ID 2. Most series are annual; the net-migration series is explicitly treated as a five-year reference estimate. The output schema is `equitas-wdi-snapshot-v1`. Null records and observation statuses are preserved; no imputation or interpolation is performed by the importer.
+
+Country groups use the income-level metadata in the snapshot: HIC → high-income; UMC → upper-middle-income; LMC/LIC → lower-income. This classification is the vintage returned when the snapshot is fetched, not a reconstruction of historical income-level membership.
+
+The browser calibration adapter requires at least 80% coverage of classifiable countries for population and at least 80% population-weighted coverage for children/working/older shares, crude birth rate, crude death rate and GDP per capita. Age shares must reconcile within 2.5 percentage points before normalization. If core coverage is inadequate, calibration fails rather than substituting synthetic values.
+
+The calibrated initial state uses source year 2024 by default for the 2025 simulation start (one-year initialization lag), or 2025 only when the imported date range starts at 2025 and contains no earlier baseline year. The precise source year, simulation start year, initialization lag and snapshot checksum are retained in calibration metadata and CSV parameter snapshots. The calibrated initial state applies:
+- WDI population to the population stock, converted to billions.
+- WDI cohort shares to child, working-age and older population stocks.
+- Crude birth rate directly to the annual births-per-thousand baseline.
+- Crude death rate to a scale factor on the simplified age-specific mortality profile.
+- GDP per capita (constant 2015 US$) to a relative productivity index, normalized by the population-weighted mean across the three groups.
+- Labor-force participation and energy use per capita when their population-weighted coverage reaches the threshold. WDI net migration is retained as a five-year reference estimate and is not fed into the annual migration equation.
+
+CO2 per capita is retained in calibration metadata for later ecological modeling but is not yet fed into a carbon stock. If optional participation or energy series coverage is insufficient, the synthetic fallback is listed explicitly in the calibration metadata and UI status. The WDI net-migration reference is always kept out of the annual migration equation because the indicator is a five-year estimate. The labor-force participation series covers ages 15+; applying it to working-age stock is an approximation.
+
+The current output remains mixed calibrated/synthetic: AI capability and access, robotics, task exposure, five-sector output weights, four household-group weights, ownership allocation, taxes, transfers, policy response and most coefficients remain illustrative. Calibrated population and initial relative productivity do not validate the production or institutional equations.
+
+## 14. Version 0.4 scenario and uncertainty experiments
+
+### Pareto comparison
+
+The experiment layer evaluates all 14 scenario presets at the selected simulation year. The seven objective directions are:
+
+| Objective | Direction |
+|---|---|
+| Median household consumption index | Maximize |
+| Bottom-quintile consumption index | Maximize |
+| Poverty proxy | Minimize |
+| Employment rate | Maximize |
+| Labor share | Maximize |
+| Institutional legitimacy | Maximize |
+| Energy pressure | Minimize |
+
+Scenario A dominates scenario B only when it is at least as good on every objective and strictly better on at least one, within a numerical tolerance. Results are labelled Pareto-efficient or dominated. No aggregate score or universal winning scenario is constructed. The UI's two-dimensional scatter is only a projection of the seven-dimensional dominance result.
+
+### Latin-hypercube parameter uncertainty
+
+The robustness tool samples nine parameters over documented ranges using reproducible Latin-hypercube draws. It reports P10/P50/P90, minimum and maximum outcomes for the seven objectives. The same model, selected scenario and initialization are held fixed while parameters vary.
+
+These runs represent parameter uncertainty only. They do not include stochastic innovation shocks, crisis events, agent heterogeneity, structural uncertainty or a probability model of the future. Percentiles must not be interpreted as forecasts or probabilities of a real-world outcome. A separate one-factor sensitivity function is also available for controlled parameter sweeps.
+
+## 15. Validation status after v0.4
+
+Software tests now cover the WDI snapshot schema, duplicate/missing-data handling, coverage rejection, income-group mapping, calibrated cohort stocks, Pareto dominance directions, reproducible Latin-hypercube draws and one-factor sensitivity outputs.
+
+This validation remains structural and software-level. No official WDI snapshot is bundled by default, and the model has not yet been historically back-tested. The next research stage is to archive a reviewed source snapshot, compare model initialization against independent totals, add UN WPP age/sex schedules, and calibrate/back-test the dynamic equations against held-out historical periods.

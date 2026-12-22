@@ -19,9 +19,22 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install dependencies
+      - name: Install dependencies and refresh lockfile
         run: npm install
-      - name: Test simulation invariants
+      - name: Verify clean installation from the resolved lockfile
+        run: npm ci
+      - name: Check WDI importer syntax and CLI
+        run: |
+          node --check scripts/fetch-world-bank-data.mjs
+          npm run data:fetch:wdi -- --help
+      - name: Test simulation, calibration and experiment invariants
         run: npm test
       - name: Build production bundle
         run: npm run build
+      - name: Upload resolved npm lockfile for repository synchronization
+        uses: actions/upload-artifact@v4
+        with:
+          name: equitas-package-lock
+          path: package-lock.json
+          if-no-files-found: error
+          retention-days: 3

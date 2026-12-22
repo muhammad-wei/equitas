@@ -86,6 +86,17 @@
               <div class="control-group compact"><div class="control-heading"><label for="demand-feedback">Demand feedback strength</label><output id="demand-feedback-value">100%</output></div><input id="demand-feedback" type="range" min="25" max="175" value="100" /></div>
             </div>
             <p class="fine-print">Budget controls are scenario parameters expressed as a share of regional GDP. They are not policy recommendations.</p>
+            <div class="calibration-import">
+              <div class="eyebrow">EMPIRICAL BASELINE INPUT</div>
+              <h3>World Bank data snapshot</h3>
+              <p>Load a locally downloaded WDI snapshot. Population, age structure, births, deaths and GDP per capita must meet the minimum population-coverage threshold. Missing optional indicators remain clearly marked.</p>
+              <label class="file-picker" for="calibration-file">Choose WDI JSON snapshot<input id="calibration-file" type="file" accept="application/json,.json" /></label>
+              <div class="calibration-actions">
+                <button id="apply-calibration" class="button button-play" disabled>Apply calibrated baseline</button>
+                <button id="clear-calibration" class="button button-secondary">Use synthetic baseline</button>
+              </div>
+              <p id="calibration-status" class="calibration-status" aria-live="polite">Synthetic initialization active. No official data has been loaded.</p>
+            </div>
           </details>
           <button id="reset" class="button button-secondary">↺ Reset all assumptions</button>
           <p class="fine-print">All controls change a synthetic demonstration model. They are not empirical forecasts.</p>
@@ -148,17 +159,37 @@
             <div class="comparison-table" id="comparison-summary" aria-live="polite"></div>
             <p class="chart-note">Deltas are shown in original units or percentage points. Favorable direction is metric-specific; no aggregate winner or universal welfare score is calculated.</p>
           </section>
+          <section class="panel pareto-panel">
+            <div class="experiment-heading">
+              <div><div class="eyebrow">SCENARIO FRONTIER · SEVEN OBJECTIVES</div><h3>Pareto frontier explorer</h3><p>All mandatory presets are compared at the selected year. The frontier is computed across seven dimensions, not just the two axes shown.</p></div>
+              <button id="run-pareto" class="button button-play">Evaluate 14 presets</button>
+            </div>
+            <p id="pareto-status" class="experiment-status">Not evaluated yet. Run the preset comparison to identify dominated and non-dominated scenarios.</p>
+            <svg id="pareto-chart" viewBox="0 0 900 310" role="img" aria-label="Scenario outcomes projected by median consumption and poverty"></svg>
+            <div class="pareto-axis-labels"><span>← Lower median consumption</span><span>Higher median consumption →</span></div>
+            <div id="pareto-results" class="pareto-results"></div>
+            <p class="chart-note">The 2D plot is a projection (median consumption vs poverty). Pareto status uses median and bottom-quintile consumption, poverty, employment, labor share, legitimacy and energy pressure. A frontier member is not a universal winner.</p>
+          </section>
+          <section class="panel uncertainty-panel">
+            <div class="experiment-heading">
+              <div><div class="eyebrow">PARAMETER UNCERTAINTY · LATIN HYPERCUBE</div><h3>Robustness envelope</h3><p>Vary nine uncertain model inputs over documented ranges while keeping the selected scenario and initialization fixed.</p></div>
+              <button id="run-uncertainty" class="button button-play">Run 24 draws</button>
+            </div>
+            <p id="uncertainty-status" class="experiment-status">No parameter ensemble has been run.</p>
+            <div id="uncertainty-summary" class="uncertainty-summary"></div>
+            <p class="chart-note">P10 / P50 / P90 are percentiles across sampled parameter combinations, not probabilities that real-world outcomes will occur. The current model has no random annual shocks.</p>
+          </section>
         </section>
 
         <aside class="insight-panel">
           <section class="panel region-card">
             <div class="eyebrow">REGIONAL INTELLIGENCE</div>
-            <h2 id="region-name">Asia-Pacific</h2>
-            <p class="muted" id="region-description">A broad illustrative macro-region. Select an economic archetype marker or use the list below.</p>
+            <h2 id="region-name">Upper-middle-income archetype</h2>
+            <p class="muted" id="region-description">Country polygons remain neutral until a source snapshot is loaded. Select an economic archetype marker or use the list below.</p>
             <div class="region-list" id="region-list">
-              <button class="region-option active" data-region="advanced">Advanced, capital-intensive <span>↗</span></button>
-              <button class="region-option" data-region="industrializing">Industrializing, manufacturing-intensive <span>↗</span></button>
-              <button class="region-option" data-region="labor_abundant">Labor-abundant, lower-income <span>↗</span></button>
+              <button class="region-option active" data-region="advanced">High-income archetype <span>↗</span></button>
+              <button class="region-option" data-region="industrializing">Upper-middle-income economies <span>↗</span></button>
+              <button class="region-option" data-region="labor_abundant">Low / lower-middle-income archetype <span>↗</span></button>
             </div>
             <div class="region-stats">
               <div><span>Population</span><strong id="region-pop">4.8B</strong></div>
@@ -192,10 +223,10 @@
             <div id="household-summary" class="household-list"></div>
             <p class="fine-print">Four stylized groups are not a substitute for household microdata. Values are synthetic indices.</p>
           </section>
-          <section class="panel note-card"><div class="eyebrow">MODEL TRANSPARENCY</div><p>Three synthetic economic archetypes · five sectors · four household groups · annual accounting, 2025–2075. No empirical calibration.</p><a href="https://github.com/muhammad-wei/equitas" target="_blank" rel="noreferrer">Explore source & assumptions ↗</a></section>
+          <section class="panel note-card"><div class="eyebrow">MODEL TRANSPARENCY</div><p>Three synthetic economic archetypes · country choropleth only after WDI classification is loaded · five sectors · four household groups · annual accounting, 2025–2075.</p><a href="https://github.com/muhammad-wei/equitas" target="_blank" rel="noreferrer">Explore source & assumptions ↗</a></section>
         </aside>
       </main>
-      <footer class="footer"><span>EQUITAS RESEARCH PROTOTYPE</span><span>NOT A FORECAST · SYNTHETIC DATA · MODEL 0.3.0</span></footer>
+      <footer class="footer"><span>EQUITAS RESEARCH PROTOTYPE</span><span>NOT A FORECAST · SOURCE-VERSIONED INPUTS · MODEL 0.4.0</span></footer>
     </div>
     <script type="module" src="/src/main.js"></script>
   </body>
