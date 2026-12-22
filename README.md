@@ -4,7 +4,7 @@ Equitas is an exploratory simulator for studying how AI, robotics, population ch
 
 ## Current implementation
 
-**Prototype 0.4** is a browser-based, deterministic system-dynamics demonstration model. It advances the earlier Earth monitor with:
+**Prototype 0.5** is a browser-based, deterministic system-dynamics demonstration model. It advances the earlier Earth monitor with:
 
 - A recognizable 3D Earth, country outlines, archetype markers and a year-by-year simulation timeline. Country polygons stay neutral until a source snapshot provides the country income-group classification.
 - Three economic archetypes: high-income (HIC), upper-middle-income (UMC), and low-/lower-middle-income (LIC/LMC) groups when a WDI snapshot is loaded; otherwise illustrative synthetic starting categories.
@@ -18,6 +18,7 @@ Equitas is an exploratory simulator for studying how AI, robotics, population ch
 - Long-form CSV export with calibration/source and parameter provenance labels.
 - Optional World Bank WDI snapshot import with explicit coverage checks, income-group mapping and no silent imputation.
 - Optional UN WPP 2024 age-by-sex snapshot import, including the official January 2026 Togo correction; when loaded, 21 five-year male/female cohorts drive age transitions and a source-calibrated crude-mortality baseline, while WDI supplies total population and macro indicators.
+- A regional age/sex population pyramid that follows the selected archetype and simulation year, exposing the detailed WPP cohorts used by the model.
 - Retrospective demographic-only backtest against annual WDI population, births and deaths, with migration/statistical-revision residuals reported rather than fitted.
 - Seven-objective Pareto-frontier explorer across all 14 scenario presets.
 - Reproducible Latin-hypercube parameter uncertainty draws with P10/P50/P90 outcome envelopes.
@@ -69,7 +70,7 @@ Equitas must not assume that automation, population decline, redistribution, pub
 
 ## Roadmap
 
-1. Extend calibration with UN WPP age/sex schedules and more complete national-accounting data.
+1. Validate and archive reviewed WDI/WPP source vintages; add age-specific fertility schedules and life-table mortality sensitivity.
 2. Add household, firm, worker, government and labor-organization agent decisions.
 3. Add factor interactions, stochastic shocks, Monte Carlo structural uncertainty and controlled counterfactual experiments.
 4. Add a multi-objective dashboard, vulnerability-group analysis and Pareto-frontier exploration.
