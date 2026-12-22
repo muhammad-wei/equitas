@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { webcrypto } from "node:crypto";
 import {
-  buildCalibratedRegionSeeds, buildIncomeGroupMap, validateWdiSnapshot, verifyWdiSnapshotChecksum, WDI_INDICATORS
+  buildCalibratedRegionSeeds, buildIncomeGroupMap, validateWdiSnapshot, verifyWdiSnapshotChecksum, WDI_INDICATORS,\n  validateWppAgeSexSnapshot, verifyWppAgeSexSnapshotChecksum
 } from "./calibration.js";
 
 const COUNTRY_FIXTURE = [
@@ -58,7 +58,53 @@ function fixture() {
   };
 }
 
-async function checksumFor(dataset) {
+
+const WPP_AGE_STARTS = [...Array.from({ length: 20 }, (_, i) => i * 5), 100];
+
+function wppFixture(countrySubset = COUNTRY_FIXTURE, year = 2023) {
+  const observations = [];
+  for (const country of countrySubset) {
+    for (const ageGroupStart of WPP_AGE_STARTS) {
+      const share = ageGroupStart < 15 ? 0.20 / 3 : ageGroupStart < 65 ? 0.60 / 10 : 0.20 / 8;
+      const total = 1_000_000 * share;
+      const male = total * 0.49;
+      observations.push({
+        iso3: country.iso3,
+        year,
+        ageGroupStart,
+        ageGroupSpan: ageGroupStart === 100 ? 0 : 5,
+        male,
+        female: total - male,
+        total
+      });
+    }
+  }
+  return {
+    schemaVersion: "equitas-wpp-age-sex-v1",
+    metadata: {
+      datasetId: "wpp-fixture-" + year,
+      source: "UN WPP 2024 test fixture",
+      fetchedAt: "2026-12-22T00:00:00.000Z",
+      revision: 2024,
+      variant: "Medium",
+      year,
+      referenceDate: "1 July",
+      observationStatus: year <= 2023 ? "historical estimate" : "medium-variant projection",
+      interimUpdate: { applied: true, date: "2026-01-19", locations: ["TGO"] },
+      snapshotSha256: "b".repeat(64)
+    },
+    countries: countrySubset.map(country => ({ iso3: country.iso3, name: country.name })),
+    observations
+  };
+}
+
+async function checksumForWpp(dataset) {
+  const copy = JSON.parse(JSON.stringify(dataset));
+  delete copy.metadata.snapshotSha256;
+  const digest = await webcrypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify(copy)));
+  return Array.from(new Uint8Array(digest)).map(value => value.toString(16).padStart(2, "0")).join("");
+}
+\nasync function checksumFor(dataset) {
   const copy = JSON.parse(JSON.stringify(dataset));
   delete copy.metadata.snapshotSha256;
   const digest = await webcrypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify(copy)));
@@ -130,4 +176,60 @@ test("duplicate country-year-indicator records are rejected", () => {
   const data = fixture();
   data.observations.push({ ...data.observations[0] });
   assert.throws(() => validateWdiSnapshot(data), /Duplicate country\/year\/indicator/);
+});
+
+test("UN WPP age-sex snapshot checksum and complete age schedules are validated", async () => {
+  const data = wppFixture();
+  data.metadata.snapshotSha256 = await checksumForWpp(data);
+  assert.equal(validateWppAgeSexSnapshot(data).valid, true);
+  assert.equal((await verifyWppAgeSexSnapshotChecksum(data)).valid, true);
+  data.observations[0].total += 2;
+  assert.equal((await verifyWppAgeSexSnapshotChecksum(data)).valid, false);
+  assert.throws(() => validateWppAgeSexSnapshot(data), /do not reconcile/);
+});
+
+test("UN WPP age-sex schedule refines the three cohorts while WDI supplies population and macro inputs", async () => {
+  const wdi = fixture();
+  const wpp = wppFixture();
+  wpp.metadata.snapshotSha256 = await checksumForWpp(wpp);
+  const result = buildCalibratedRegionSeeds(wdi, { year: 2024, minCoverage: 0.95, wppSnapshot: wpp });
+  assert.equal(result.metadata.wpp.datasetId, "wpp-fixture-2023");
+  assert.equal(result.metadata.wpp.interimUpdate.applied, true);
+  assert.equal(result.metadata.ageStructureYear, 2023);
+  for (const seed of result.regionSeeds) {
+    assert.ok(Math.abs(seed.age.children / seed.population - 0.20) < 1e-10);
+    assert.ok(Math.abs(seed.age.working / seed.population - 0.60) < 1e-10);
+    assert.ok(Math.abs(seed.age.older / seed.population - 0.20) < 1e-10);
+    assert.equal(seed.calibration.ageStructureSource, "UN WPP 2024 test fixture");
+    assert.equal(seed.calibration.ageStructureYear, 2023);
+    assert.equal(seed.calibration.wppCoveredCountries, seed.calibration.wppTotalCountries);
+    assert.ok(Math.abs(seed.calibration.sexComposition.maleShare - 0.49) < 1e-10);
+    assert.equal(seed.birthRate > 0, true, "birth rate remains sourced from WDI");
+  }
+});
+
+test("UN WPP age-sex coverage below threshold blocks calibration and future projections are rejected", () => {
+  const wdi = fixture();
+  const onlyHighIncome = COUNTRY_FIXTURE.filter(country => country.incomeLevel.id === "HIC");
+  const partial = wppFixture(onlyHighIncome);
+  assert.throws(
+    () => buildCalibratedRegionSeeds(wdi, { year: 2024, minCoverage: 0.80, wppSnapshot: partial }),
+    /UN WPP age-sex data cover .*minimum is/
+  );
+  const future = wppFixture(COUNTRY_FIXTURE, 2025);
+  assert.throws(
+    () => buildCalibratedRegionSeeds(wdi, { year: 2024, minCoverage: 0.80, wppSnapshot: future }),
+    /future age projections are not accepted/
+  );
+});
+
+test("incomplete UN WPP country age schedules and duplicate groups are rejected", () => {
+  const incomplete = wppFixture();
+  incomplete.observations = incomplete.observations.filter(row =>
+    !(row.iso3 === "USA" && row.ageGroupStart === 100)
+  );
+  assert.throws(() => validateWppAgeSexSnapshot(incomplete), /age schedule is incomplete/);
+  const duplicate = wppFixture();
+  duplicate.observations.push({ ...duplicate.observations[0] });
+  assert.throws(() => validateWppAgeSexSnapshot(duplicate), /Duplicate WPP country\/year\/age-group/);
 });
