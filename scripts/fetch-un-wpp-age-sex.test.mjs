@@ -5,14 +5,18 @@ import { importWppAgeSexCsv, parseCsvLine, extractZipEntry, WPP_UPDATE_FILE } fr
 
 const AGE_STARTS = [...Array.from({ length: 20 }, (_, i) => i * 5), 100];
 
-function csvRows({ duplicate = false, missingLast = false } = {}) {
-  const header = "ISO3_code,LocTypeName,Variant,Time,Location,AgeGrpStart,PopMale,PopFemale,PopTotal";
+function csvRows({ duplicate = false, missingLast = false, minimalHeader = false } = {}) {
+  const header = minimalHeader
+    ? "ISO3_code,Time,Location,AgeGrp,AgeGrpStart,AgeGrpSpan,PopMale,PopFemale,PopTotal"
+    : "ISO3_code,LocTypeName,Variant,Time,Location,AgeGrpStart,PopMale,PopFemale,PopTotal";
   const rows = [];
   for (const age of AGE_STARTS) {
     if (missingLast && age === 100) continue;
     const male = 10 + age;
     const female = 11 + age;
-    rows.push(["TGO","Country/Area","Medium",2023,'"Test, Country"',age,male,female,male+female].join(","));
+    rows.push(minimalHeader
+      ? ["TGO",2023,'"Test, Country"',age===100?"100+":age+"-"+(age+4),age,age===100?0:5,male,female,male+female].join(",")
+      : ["TGO","Country/Area","Medium",2023,'"Test, Country"',age,male,female,male+female].join(","));
   }
   if (duplicate) rows.push(rows[0]);
   return [header,...rows].join("\n") + "\n";
@@ -64,6 +68,15 @@ test("WPP importer reads all five-year age groups and converts thousands to pers
   assert.equal(imported.observations[0].male, 10_000);
   assert.equal(imported.observations[0].female, 11_000);
   assert.equal(imported.observations.at(-1).ageGroupStart, 100);
+});
+
+
+test("WPP importer accepts the actual variant-specific CSV schema without Variant columns", async () => {
+  const imported = await importWppAgeSexCsv(Buffer.from(csvRows({ minimalHeader: true })), 2023, { minCountries: 1 });
+  assert.equal(imported.countries.length, 1);
+  assert.equal(imported.observations.length, 21);
+  assert.equal(imported.observations[0].ageGroupStart, 0);
+  assert.equal(imported.observations[0].total, 21_000);
 });
 
 test("WPP importer rejects incomplete and duplicate age schedules", async () => {
