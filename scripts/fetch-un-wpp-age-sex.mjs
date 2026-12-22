@@ -285,6 +285,8 @@ async function main() {
       applied: true,
       date: "2026-01-19",
       locations: ["TGO"],
+      rowsReplaced: update.observations.length,
+      sourceRowsScanned: update.diagnostics.sourceRows,
       sourceUrl: WPP_UPDATE_ZIP_URL,
       description: "Replaces Togo's WPP 2024 medium age-sex rows; other countries and aggregate rows are unchanged."
     };
@@ -307,7 +309,7 @@ async function main() {
       countryCount: imported.countries.length,
       observationCount: imported.observations.length,
       rawSourceRowsScanned: imported.diagnostics.sourceRows,
-      importedRows: imported.diagnostics.selectedRows,
+      importedRows: imported.observations.length,
       transformation: "PopMale and PopFemale in thousands converted to persons; total is the sum of the two sex-specific values.",
       interimUpdate
     },
