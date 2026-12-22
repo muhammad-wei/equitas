@@ -1,3 +1,6 @@
+import {
+  AGE_BAND_STARTS, buildPopulationAgeBands, calculateAgeBandMortalityScale
+} from "./demography.js";
 import { BASE_YEAR, REGION_SEEDS } from "./simulation.js";
 
 export const WDI_INDICATORS = Object.freeze({
@@ -106,7 +109,7 @@ export function buildIncomeGroupMap(dataset) {
 }
 
 
-export const WPP_AGE_GROUP_STARTS = Object.freeze([...Array.from({ length: 20 }, (_, i) => i * 5), 100]);
+export const WPP_AGE_GROUP_STARTS = AGE_BAND_STARTS;
 
 export function validateWppAgeSexSnapshot(dataset) {
   const errors = [];
@@ -195,18 +198,26 @@ function aggregateWppAgeStructure(snapshot, countries, populationByCode, totalPo
   const byCountry = new Map();
   for (const row of snapshot.observations) {
     if (!byCountry.has(row.iso3)) {
-      byCountry.set(row.iso3, { children: 0, working: 0, older: 0, male: 0, female: 0 });
+      byCountry.set(row.iso3, {
+        children: 0, working: 0, older: 0, male: 0, female: 0,
+        ageBands: new Map(AGE_BAND_STARTS.map(age => [age, { ageGroupStart: age, male: 0, female: 0, total: 0 }]))
+      });
     }
     const target = byCountry.get(row.iso3);
     const start = Number(row.ageGroupStart);
     target.male += Number(row.male);
     target.female += Number(row.female);
+    const band = target.ageBands.get(start);
+    band.male += Number(row.male);
+    band.female += Number(row.female);
+    band.total += Number(row.total);
     if (start < 15) target.children += Number(row.total);
     else if (start < 65) target.working += Number(row.total);
     else target.older += Number(row.total);
   }
 
   const totals = { children: 0, working: 0, older: 0, male: 0, female: 0 };
+  const ageBandTotals = new Map(AGE_BAND_STARTS.map(age => [age, { ageGroupStart: age, male: 0, female: 0, total: 0 }]));
   let coveredWdiPopulation = 0;
   let coveredCountries = 0;
   for (const country of countries) {
@@ -216,6 +227,12 @@ function aggregateWppAgeStructure(snapshot, countries, populationByCode, totalPo
     coveredWdiPopulation += wdiPopulation;
     coveredCountries++;
     for (const key of Object.keys(totals)) totals[key] += age[key];
+    for (const [ageStart, band] of age.ageBands) {
+      const aggregate = ageBandTotals.get(ageStart);
+      aggregate.male += band.male;
+      aggregate.female += band.female;
+      aggregate.total += band.total;
+    }
   }
   const populationCoverage = totalPopulation > 0 ? coveredWdiPopulation / totalPopulation : 0;
   if (populationCoverage < minCoverage) {
@@ -227,7 +244,9 @@ function aggregateWppAgeStructure(snapshot, countries, populationByCode, totalPo
   const ageTotal = totals.children + totals.working + totals.older;
   if (!(ageTotal > 0)) throw new Error(regionName + ": UN WPP age-sex population is empty.");
   const sexTotal = totals.male + totals.female;
+  const ageBands = AGE_BAND_STARTS.map(age => ageBandTotals.get(age));
   return {
+    ageBands,
     ageShares: {
       children: totals.children / ageTotal,
       working: totals.working / ageTotal,
@@ -471,6 +490,7 @@ export function buildCalibratedRegionSeeds(dataset, options = {}) {
       countryCoverage,
       populationBillions,
       ageShares,
+      wppAgeBands: wppAgeStructure?.ageBands ?? null,
       wdiAgeShares: wdiAgeSharesDiagnostic,
       ageStructureSource: wppSnapshot ? wppSnapshot.metadata.source : "World Bank WDI age-share indicators",
       ageStructureYear: wppSnapshot ? Number(wppSnapshot.metadata.year) : year,
@@ -518,6 +538,9 @@ export function buildCalibratedRegionSeeds(dataset, options = {}) {
       working: population * data.ageShares.working,
       older: population * data.ageShares.older
     };
+    const ageBands = data.wppAgeBands
+      ? buildPopulationAgeBands(data.wppAgeBands, population)
+      : null;
     const crudeDeathRate = data.crudeDeathRatePerThousand;
     const rawProductivityRatio = data.gdpPerCapita2015Usd / weightedMeanGdpPerCapita;
     const migrationFallback = true;
@@ -528,7 +551,10 @@ export function buildCalibratedRegionSeeds(dataset, options = {}) {
       population,
       age,
       birthRate: data.birthRatePerThousand,
-      mortalityScale: calculateMortalityScale(age, population, crudeDeathRate),
+      mortalityScale: ageBands
+        ? calculateAgeBandMortalityScale(ageBands, crudeDeathRate)
+        : calculateMortalityScale(age, population, crudeDeathRate),
+      ...(ageBands ? { ageBands } : {}),
       migrationRate: seed.migrationRate,
       participationRate: participationFallback ? (seed.participationRate ?? 0.62) : data.laborForceParticipation,
       productivity: clamp(rawProductivityRatio, 0.25, 2.75),
@@ -548,6 +574,7 @@ export function buildCalibratedRegionSeeds(dataset, options = {}) {
         netMigrationSourceValue: data.netMigrationSourceValue,
         ageStructureSource: data.ageStructureSource,
         ageStructureYear: data.ageStructureYear,
+        demographicEngine: ageBands ? "21-band male/female cohort flow" : "three-cohort synthetic flow",
         ageStructureCoverage: data.ageStructureCoverage,
         wdiAgeShares: data.wdiAgeShares,
         wppCoveredCountries: data.wppCoveredCountries,
