@@ -18,6 +18,7 @@ Equitas is an exploratory simulator for studying how AI, robotics, population ch
 - Long-form CSV export with calibration/source and parameter provenance labels.
 - Optional World Bank WDI snapshot import with explicit coverage checks, income-group mapping and no silent imputation.
 - Optional UN WPP 2024 five-year age-by-sex snapshot import, including the official January 2026 Togo correction; WDI remains the source for total population and macro indicators.
+- Retrospective demographic-only backtest against annual WDI population, births and deaths, with migration/statistical-revision residuals reported rather than fitted.
 - Seven-objective Pareto-frontier explorer across all 14 scenario presets.
 - Reproducible Latin-hypercube parameter uncertainty draws with P10/P50/P90 outcome envelopes.
 - Automated tests for demographic and fiscal accounting, model bounds, normalized shares and reproducibility.
@@ -62,7 +63,7 @@ The build command must run before the deploy command. A bare `npx wrangler deplo
 
 Without an uploaded WDI snapshot, all initial conditions and coefficients are synthetic. With a snapshot, population, three age cohorts, crude births/deaths and relative GDP per capita are source-initialized; labor participation and energy use are also initialized when coverage permits. WDI net migration is retained only as a five-year reference estimate and is not used as an annual flow. AI, robot adoption, sectoral composition, household distribution, institutions and most coefficients remain synthetic assumptions. GDP, income, consumption, capital, energy and welfare outputs remain internal model indices, not measured real-world outputs. The three groups are World Bank income-classification proxies when calibrated; they are not homogeneous economies or country-level outcomes. Country polygons remain neutral before calibration, and the map adopts the snapshot's current income classification only after application.
 
-The current engine is not yet a full agent-based model, historically back-tested or validated. Latin-hypercube draws explore parameter ranges and the Pareto frontier identifies non-dominated scenario outcomes across seven indicators; neither validates causal mechanisms. Parameter percentiles are not probabilities of future events. Passing software invariants confirms accounting and code behavior only.
+The current engine is not yet a full agent-based model or historically validated. The demographic backtest is a narrow retrospective accounting check of population, births and deaths; it does not back-test the AI, robotics, sectoral production, ownership, fiscal, institutional or welfare mechanisms. Latin-hypercube draws explore parameter ranges and the Pareto frontier identifies non-dominated scenario outcomes across seven indicators; neither validates causal mechanisms. Parameter percentiles are not probabilities of future events. Passing software invariants confirms accounting and code behavior only.
 
 Equitas must not assume that automation, population decline, redistribution, public ownership or any other institutional arrangement produces a predetermined outcome. It must expose conditional mechanisms, trade-offs, distributional effects and uncertainty rather than present a universal winner.
 
@@ -72,7 +73,7 @@ Equitas must not assume that automation, population decline, redistribution, pub
 2. Add household, firm, worker, government and labor-organization agent decisions.
 3. Add factor interactions, stochastic shocks, Monte Carlo structural uncertainty and controlled counterfactual experiments.
 4. Add a multi-objective dashboard, vulnerability-group analysis and Pareto-frontier exploration.
-5. Add historical back-testing and held-out validation before any real-world policy interpretation.
+5. Extend demographic backtesting with source-vintage sensitivity and held-out checks; separately develop historical validation for the full economic model before any real-world policy interpretation.
 
 ## Data and provenance
 
