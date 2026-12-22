@@ -251,7 +251,7 @@ export function runHistoricalDemographicBacktest(dataset, options = {}) {
       projectedAge = advanced.age;
       projectedPopulation = advanced.population;
       const residualPopulation = observed.total - projectedPopulation;
-      const projectedErrorPercent = residualPopulation / observed.total * 100;
+      const projectedErrorPercent = -residualPopulation / observed.total * 100;
       absoluteErrors.push(Math.abs(projectedErrorPercent));
       annual.push({
         year,
