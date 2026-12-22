@@ -32,7 +32,7 @@ The aggregate stock-flow identity is:
 P_{t+1}=P_t+B_t-D_t+M_t
 \]
 
-Age-specific fertility, survival schedules, sex structure, education, labor-force participation by age, and calibrated migration profiles remain future work.
+With WDI alone, the three cohorts use WDI's age-share indicators. An optional UN WPP 2024 Medium age-sex file refines those shares using five-year age groups (0–4 through 95–99, plus 100+) and male/female population counts. Ages 0–14 map to children, 15–64 to working-age and 65+ to older. WPP country schedules are aggregated over the same current income-group memberships as WDI, with a population-weighted minimum coverage threshold of 80% per archetype. WDI remains authoritative for total regional population; WPP cohort shares are multiplied by the WDI total. When WPP is not supplied the model uses WDI age-share indicators. Male/female counts remain provenance diagnostics only; separate sex-specific demographic dynamics are not implemented.
 
 ## 3. Five-sector production model
 
