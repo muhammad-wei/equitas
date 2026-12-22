@@ -1,109 +1,80 @@
 # Equitas
 
-**An evolutionary simulator for AI, robotics, population, productivity, distribution and human prosperity.**
+Equitas is an exploratory simulator for studying how AI, robotics, population change, productive capacity, consumption, ownership and institutions interact. The central question is conditional: under what combinations of technology, resource availability and governance can high living standards be broadly shared while people remain secure and free?
 
-Equitas investigates a difficult question: under what combinations of automation, productive capacity, ownership, population dynamics and institutions can every person enjoy a high material standard of living without being subject to economic exploitation or domination?
+## Current implementation
 
-It is a research simulator, not a forecast engine or a political ideology validator. It must be able to show that a policy fails.
+**Prototype 0.4** is a browser-based, deterministic system-dynamics demonstration model. It advances the earlier Earth monitor with:
 
-## Product principles
+- A recognizable 3D Earth, country outlines, archetype markers and a year-by-year simulation timeline. Country polygons stay neutral until a source snapshot provides the country income-group classification.
+- Three economic archetypes: high-income (HIC), upper-middle-income (UMC), and low-/lower-middle-income (LIC/LMC) groups when a WDI snapshot is loaded; otherwise illustrative synthetic starting categories.
+- Five productive sectors with separate exposure, feasibility, adoption, labor demand, output, capital and energy indicators.
+- Four representative household groups with modeled labor/capital income, taxes, UBI, consumption, median and bottom-quintile consumption, and a poverty proxy.
+- Explicit employee, public and private ownership allocation of automation gains.
+- Regional government revenue, expenditure, fiscal balance and debt stocks.
+- Energy availability constraints and consumption-to-demand-to-investment-to-capital feedback.
+- Fourteen scenario presets and controls for technology, demographics, distribution, fiscal policy, ownership, institutions and resources.
+- A counterfactual comparison panel for comparing active runs with a chosen reference preset across seven welfare, labor, institutional and resource measures, without inventing a composite score.
+- Long-form CSV export with calibration/source and parameter provenance labels.
+- Optional World Bank WDI snapshot import with explicit coverage checks, income-group mapping and no silent imputation.
+- Optional UN WPP 2024 five-year age-by-sex snapshot import, including the official January 2026 Togo correction; WDI remains the source for total population and macro indicators.
+- Retrospective demographic-only backtest against annual WDI population, births and deaths, with migration/statistical-revision residuals reported rather than fitted.
+- Seven-objective Pareto-frontier explorer across all 14 scenario presets.
+- Reproducible Latin-hypercube parameter uncertainty draws with P10/P50/P90 outcome envelopes.
+- Automated tests for demographic and fiscal accounting, model bounds, normalized shares and reproducibility.
 
-- **Human outcomes first:** measure material security, capabilities, leisure, agency and distribution—not GDP alone.
-- **Technology is not destiny:** AI and robotics create productive possibilities; ownership and institutions determine who captures the gains.
-- **No magic threshold:** do not assume a particular automation percentage automatically produces equality.
-- **Power as well as income:** track ownership, market concentration, political influence and dependence on essential infrastructure.
-- **Auditable causality:** every displayed result must trace to explicit model rules, parameters, data provenance and scenario assumptions.
-- **Uncertainty honestly represented:** report ranges, sensitivities and structural uncertainty, never deterministic claims about a future year.
+## Run locally
 
-## Experience
+Requirements: Node.js 22 or a compatible recent Node.js release.
 
-The application combines three connected layers:
+```bash
+npm install
+npm run dev
+```
 
-1. **Simulation engine** — annual stock-flow system dynamics coupled to agent-based decisions by households, firms, workers, capital owners, governments, unions and AI/robotics providers.
-2. **3D Earth monitor** — an interactive globe with regional population, age structure, AI capability, robotics deployment, productivity, inequality, resource stress and policy overlays. The globe visualizes simulation state; it does not generate its own fictional data.
-3. **Analysis workspace** — time controls, scenario comparisons, regional drill-down, indicator histories, policy timelines, distributional outcomes, uncertainty bands and export.
+Run verification:
 
-## Initial build
+```bash
+npm test
+npm run build
+npm run deploy:dry-run
+npm run data:fetch:wdi -- --from=2000 --to=2024
+npm run data:fetch:wpp -- --year=2023
+```
 
-The first release is a transparent, deterministic demonstration model with three regions and annual steps. It is deliberately labelled illustrative until historical calibration and validation are completed. It should establish the architecture and user experience before expanding model complexity.
+## Cloudflare deployment
 
-## Core system
+Equitas is deployed as an asset-only **Cloudflare Worker** (not a Pages project). Wrangler serves the Vite production output from `dist/`; unknown navigation paths fall back to `index.html` for single-page-app routing.
 
-Seven coupled state groups:
+The repository includes `wrangler.jsonc` and pins Wrangler in `devDependencies`. In Cloudflare Workers Builds, use:
 
-- **A — AI:** capability, access, compute and data concentration.
-- **R — Robotics/automation:** task penetration, substitution/complementarity, deployment cost, maintenance labor, energy and compute demand.
-- **D — Distribution regime:** taxes, transfers, public services, bargaining, profit sharing, employee ownership, social wealth funds and antitrust.
-- **P — Population:** size, age cohorts, fertility, mortality, migration, education and labor-force participation.
-- **Q — Productivity:** output, TFP, capital, effective labor, energy/resource efficiency and innovation.
-- **C — Consumption:** household demand, public/in-kind services, essential needs, discretionary demand and demand feedback.
-- **I — Institutions:** property rights, democratic participation, policy capacity, legitimacy, elite capture and international constraints.
+- Root directory: `/`
+- Build command: `npm run build`
+- Deploy command: `npx wrangler deploy`
 
-Key feedbacks: A/R → Q → wages/profits/labor share → D/I → household and public consumption → demand/investment → A/R; population and age structure alter labor supply, demand and fiscal capacity; institutions determine ownership and allocation of automation gains.
+Workers Builds installs dependencies from the lockfile before running the build command, so the build command should not repeat `npm ci`. The build step must finish before deployment. A bare `npx wrangler deploy` against a fresh checkout cannot serve this Vite application because `dist/` does not exist until Vite builds it. Preview builds use the matching `npm run build` command followed by `npx wrangler preview`; `wrangler.jsonc` includes the required `previews` configuration. The CI dry-run validates Wrangler configuration and generated static assets without publishing a production deployment.
 
-## 3D Earth monitor
+## Documentation
 
-The globe must support:
-- rotate, zoom, pan, region selection and accessible non-globe region list;
-- selectable layers: population, age dependency, AI capability/access, robotics penetration, productivity, median consumption, poverty/basic-service coverage, labor share, wealth concentration, energy/carbon and institutional legitimacy;
-- year slider, play/pause, step forward/back, simulation speed and scenario comparison;
-- regional tooltips with current value, baseline, change, units, uncertainty and provenance;
-- policy events and technology milestones on a synchronized timeline;
-- visual encoding with legends, explicit missing-data states and color-blind-safe alternatives.
+- [Project specification](docs/SPEC.md)
+- [Current model equations, assumptions and limitations](docs/MODEL.md)
 
-Initial geometry may use a low-complexity sphere and region-level markers/polygons. Do not imply precise subnational resolution where the model only has country/region-level data. Use Three.js via React Three Fiber; provide a 2D/table fallback when WebGL is unavailable. See the official [Three.js documentation](https://threejs.org/docs/) and [React Three Fiber](https://r3f.docs.pmnd.rs/).
+## Interpretation safeguards
 
-## Model integrity
+Without an uploaded WDI snapshot, all initial conditions and coefficients are synthetic. With a snapshot, population, three age cohorts, crude births/deaths and relative GDP per capita are source-initialized; labor participation and energy use are also initialized when coverage permits. WDI net migration is retained only as a five-year reference estimate and is not used as an annual flow. AI, robot adoption, sectoral composition, household distribution, institutions and most coefficients remain synthetic assumptions. GDP, income, consumption, capital, energy and welfare outputs remain internal model indices, not measured real-world outputs. The three groups are World Bank income-classification proxies when calibrated; they are not homogeneous economies or country-level outcomes. Country polygons remain neutral before calibration, and the map adopts the snapshot's current income classification only after application.
 
-- Keep simulation logic independent of React and rendering.
-- Annual accounting must conserve population, output allocation, government budgets and energy/material flows within declared tolerances.
-- Distinguish stocks from flows; avoid double-counting capital, compute and intermediate inputs.
-- Policies may change endogenously only through explicit political/institutional rules. Exogenous scenario settings must be labelled.
-- A higher automation rate is not automatically a higher welfare score.
-- Never infer that a society has eliminated exploitation from income equality alone. Track coercive dependence, bargaining power, ownership and political capture separately.
-- All illustrative parameters and demo data must be visibly marked as synthetic.
+The current engine is not yet a full agent-based model or historically validated. The demographic backtest is a narrow retrospective accounting check of population, births and deaths; it does not back-test the AI, robotics, sectoral production, ownership, fiscal, institutional or welfare mechanisms. Latin-hypercube draws explore parameter ranges and the Pareto frontier identifies non-dominated scenario outcomes across seven indicators; neither validates causal mechanisms. Parameter percentiles are not probabilities of future events. Passing software invariants confirms accounting and code behavior only.
 
-## Initial scenarios
+Equitas must not assume that automation, population decline, redistribution, public ownership or any other institutional arrangement produces a predetermined outcome. It must expose conditional mechanisms, trade-offs, distributional effects and uncertainty rather than present a universal winner.
 
-1. Institutional inertia / baseline.
-2. Progressive taxation and universal high-quality public services.
-3. Shared automation gains: public wealth fund, employee ownership and broad capital participation.
-4. Concentrated ownership with rapid AI/robotics deployment.
-5. Population ageing and decline with low migration.
-6. Population ageing with high automation and shared gains.
-7. Energy and critical-mineral constraints.
-8. Political capture, capital exit and policy delay.
-9. High productivity with under-consumption.
-10. Strong versus weak aggregate-demand feedback.
+## Roadmap
 
-## MVP scope
+1. Extend calibration with UN WPP age/sex schedules and more complete national-accounting data.
+2. Add household, firm, worker, government and labor-organization agent decisions.
+3. Add factor interactions, stochastic shocks, Monte Carlo structural uncertainty and controlled counterfactual experiments.
+4. Add a multi-objective dashboard, vulnerability-group analysis and Pareto-frontier exploration.
+5. Extend demographic backtesting with source-vintage sensitivity and held-out checks; separately develop historical validation for the full economic model before any real-world policy interpretation.
 
-- Browser-based, desktop-first application.
-- Three illustrative macro-regions, five sectors and 20–50 annual steps.
-- Seven core state groups and at least four explicit feedback loops.
-- Adjustable AI growth, robot adoption, task substitution, capital taxation, UBI/public services, union/bargaining strength, fertility, migration and consumption propensity.
-- Scenario comparison, regional drill-down, CSV export, sensitivity runs and multi-objective outcomes.
-- Reproducible runs with fixed random seeds and versioned configurations.
+## Data and provenance
 
-## Human prosperity scorecard
-
-Report a dashboard, not one opaque score:
-- real median and lower-decile consumption;
-- universal access to housing, healthcare, education, energy, food, mobility and digital access;
-- poverty and material insecurity;
-- working time, leisure, job quality and meaningful participation;
-- labor share, wage growth, capital income and wealth concentration;
-- ownership concentration and economic dependency;
-- political influence concentration, institutional legitimacy and policy responsiveness;
-- ecological footprint and resource security;
-- fiscal sustainability and resilience.
-
-Pareto frontiers and explicit trade-offs are required. Equality of opportunity, equality of outcomes and equality of power are distinct dimensions.
-
-## Development status
-
-Early scaffold. No empirical calibration, validation or policy conclusions should be inferred from the initial illustrative model.
-
-## License
-
-Not yet specified.
+See [data acquisition and calibration](data/README.md) for the WDI and UN WPP importers, source vintages, grouping rules, coverage thresholds and limitations. Raw snapshots are not committed by default; archive exact data versions for reproducible research.

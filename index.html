@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#080e17" />
+    <meta name="description" content="Explore how AI, robotics, population and institutions shape shared human prosperity." />
+    <title>Equitas — Human Prosperity Simulator</title>
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Equitas home"><span class="brand-mark">E</span><span>equitas<span class="brand-sub">HUMAN PROSPERITY SIMULATOR</span></span></a>
+        <div class="top-meta"><span class="live-dot"></span><span>ILLUSTRATIVE MODEL</span><span class="divider"></span><span id="model-year">2025</span><span class="version">MODEL 0.4</span></div>
+      </header>
+      <main class="workspace">
+        <aside class="control-panel panel">
+          <div class="eyebrow">SCENARIO DESIGN</div>
+          <h1>Shape the future.</h1>
+          <p class="muted intro">Adjust the forces shaping automation and the distribution of its gains.</p>
+          <label class="field-label" for="scenario">Starting scenario</label>
+          <select id="scenario">
+            <option value="baseline">A · Institutional inertia</option>
+            <option value="redistribution">B · Strong redistribution</option>
+            <option value="socialized">C · Socialized automation gains</option>
+            <option value="population_decline">D · Population decline</option>
+            <option value="concentrated">E · Decline + automation + concentration</option>
+            <option value="shared_decline">F · Decline + automation + shared gains</option>
+            <option value="boycott_exit">G · Boycott and capital exit</option>
+            <option value="agi_concentrated">H1 · Concentrated AGI ownership</option>
+            <option value="agi_shared">H2 · Shared AGI governance</option>
+            <option value="energy_constraints">I · Energy and resource constraints</option>
+            <option value="policy_capture">J · Political capture and policy lag</option>
+            <option value="underconsumption">K · Productivity surplus / underconsumption</option>
+            <option value="strong_demand">L1 · Strong demand feedback</option>
+            <option value="weak_demand">L2 · Weak demand feedback</option>
+          </select>
+          <div class="control-group">
+            <div class="control-heading"><label for="ai-growth">AI capability growth</label><output id="ai-growth-value">8.0%</output></div>
+            <input id="ai-growth" type="range" min="1" max="18" value="8" step=".5" />
+            <div class="range-hint"><span>Gradual</span><span>Accelerated</span></div>
+          </div>
+          <div class="control-group">
+            <div class="control-heading"><label for="robotics">Robotics adoption</label><output id="robotics-value">5.0%</output></div>
+            <input id="robotics" type="range" min="1" max="15" value="5" step=".5" />
+            <div class="range-hint"><span>Constrained</span><span>Rapid</span></div>
+          </div>
+          <div class="control-group">
+            <div class="control-heading"><label for="redistribution">Redistribution strength</label><output id="redistribution-value">45</output></div>
+            <input id="redistribution" type="range" min="0" max="100" value="45" />
+            <div class="range-hint"><span>Low</span><span>High</span></div>
+          </div>
+          <div class="control-group">
+            <div class="control-heading"><label for="bargaining">Worker bargaining power</label><output id="bargaining-value">50</output></div>
+            <input id="bargaining" type="range" min="0" max="100" value="50" />
+            <div class="range-hint"><span>Weak</span><span>Strong</span></div>
+          </div>
+          <div class="control-group">
+            <div class="control-heading"><label for="fertility">Birth-rate adjustment</label><output id="fertility-value">−0.2%</output></div>
+            <input id="fertility" type="range" min="-1.2" max="1" value="-0.2" step=".1" />
+            <div class="range-hint"><span>Declining</span><span>Growing</span></div>
+          </div>
+          <div class="control-group">
+            <div class="control-heading"><label for="migration">Net migration adjustment</label><output id="migration-value">0.0‰</output></div>
+            <input id="migration" type="range" min="-3" max="3" value="0" step=".1" />
+            <div class="range-hint"><span>Net outflow</span><span>Net inflow</span></div>
+          </div>
+          <div class="control-group">
+            <div class="control-heading"><label for="task-substitution">Task substitution elasticity</label><output id="task-substitution-value">0.55</output></div>
+            <input id="task-substitution" type="range" min="0.1" max="1" value="0.55" step=".05" />
+            <div class="range-hint"><span>More complementarity</span><span>More substitution</span></div>
+          </div>
+          <details class="advanced-controls">
+            <summary>Fiscal, ownership & resource assumptions</summary>
+            <div class="advanced-control-grid">
+              <div class="control-group compact"><div class="control-heading"><label for="capital-tax">Capital tax</label><output id="capital-tax-value">26%</output></div><input id="capital-tax" type="range" min="0" max="60" value="26" /></div>
+              <div class="control-group compact"><div class="control-heading"><label for="inheritance-tax">Inheritance tax</label><output id="inheritance-tax-value">12%</output></div><input id="inheritance-tax" type="range" min="0" max="60" value="12" /></div>
+              <div class="control-group compact"><div class="control-heading"><label for="ubi">UBI budget</label><output id="ubi-value">6% GDP</output></div><input id="ubi" type="range" min="0" max="30" value="6" /></div>
+              <div class="control-group compact"><div class="control-heading"><label for="consumption-propensity">Consumption propensity</label><output id="consumption-propensity-value">78%</output></div><input id="consumption-propensity" type="range" min="30" max="100" value="78" /></div>
+              <div class="control-group compact"><div class="control-heading"><label for="public-services">Public services budget</label><output id="public-services-value">18% GDP</output></div><input id="public-services" type="range" min="0" max="40" value="18" /></div>
+              <div class="control-group compact"><div class="control-heading"><label for="employee-ownership">Employee ownership</label><output id="employee-ownership-value">10%</output></div><input id="employee-ownership" type="range" min="0" max="50" value="10" /></div>
+              <div class="control-group compact"><div class="control-heading"><label for="capital-mobility">Capital mobility</label><output id="capital-mobility-value">25%</output></div><input id="capital-mobility" type="range" min="0" max="100" value="25" /></div>
+              <div class="control-group compact"><div class="control-heading"><label for="institutional-lag">Institutional lag</label><output id="institutional-lag-value">8 years</output></div><input id="institutional-lag" type="range" min="2" max="25" value="8" /></div>
+              <div class="control-group compact"><div class="control-heading"><label for="energy-constraint">Available energy</label><output id="energy-constraint-value">95%</output></div><input id="energy-constraint" type="range" min="40" max="120" value="95" /></div>
+              <div class="control-group compact"><div class="control-heading"><label for="lobbying-intensity">Lobbying intensity</label><output id="lobbying-intensity-value">35%</output></div><input id="lobbying-intensity" type="range" min="0" max="100" value="35" /></div>
+              <div class="control-group compact"><div class="control-heading"><label for="demand-feedback">Demand feedback strength</label><output id="demand-feedback-value">100%</output></div><input id="demand-feedback" type="range" min="25" max="175" value="100" /></div>
+            </div>
+            <p class="fine-print">Budget controls are scenario parameters expressed as a share of regional GDP. They are not policy recommendations.</p>
+            <div class="calibration-import">
+              <div class="eyebrow">EMPIRICAL BASELINE INPUT</div>
+              <h3>World Bank data snapshot</h3>
+              <p>Load a locally downloaded WDI snapshot. Population, age structure, births, deaths and GDP per capita must meet the minimum population-coverage threshold. Missing optional indicators remain clearly marked.</p>
+              <label class="file-picker" for="calibration-file">Choose WDI JSON snapshot<input id="calibration-file" type="file" accept="application/json,.json" /></label>
+              <div class="wpp-import">
+                <div class="eyebrow">OPTIONAL · HIGHER-RESOLUTION AGE STRUCTURE</div>
+                <p>WDI remains the source for population totals and economic indicators. Add the UN WPP 2024 five-year age-by-sex data to refine the child, working-age and older cohorts. The default 2023 file uses historical estimates, not the 2024+ projection. Its importer also applies the UN’s January 2026 Togo correction.</p>
+                <label class="file-picker" for="wpp-calibration-file">Choose UN WPP age-sex JSON<input id="wpp-calibration-file" type="file" accept="application/json,.json" /></label>
+                <p id="wpp-calibration-status" class="calibration-status" aria-live="polite">No UN WPP age-sex snapshot loaded. WDI age-share indicators will be used.</p>
+                <div id="wpp-age-comparison" class="wpp-age-comparison" aria-live="polite"></div>
+              </div>
+              <div class="calibration-actions">
+                <button id="apply-calibration" class="button button-play" disabled>Apply calibrated baseline</button>
+                <button id="clear-calibration" class="button button-secondary">Use synthetic baseline</button>
+              </div>
+              <p id="calibration-status" class="calibration-status" aria-live="polite">Synthetic initialization active. No official data has been loaded.</p>
+              <section class="demographic-backtest" aria-labelledby="demographic-backtest-title">
+                <div class="eyebrow">RETROSPECTIVE CHECK · DEMOGRAPHICS</div>
+                <h4 id="demographic-backtest-title">Historical population backtest</h4>
+                <p>Checks whether observed births and deaths can account for historical population change before migration is considered.</p>
+                <p id="demographic-backtest-status" class="calibration-status" aria-live="polite">Load a multi-year World Bank WDI snapshot (at least six annual observations) to run this diagnostic.</p>
+                <div id="demographic-backtest-results" class="demographic-backtest-results" aria-live="polite"></div>
+              </section>
+            </div>
+          </details>
+          <button id="reset" class="button button-secondary">↺ Reset all assumptions</button>
+          <p class="fine-print">All controls change a synthetic demonstration model. They are not empirical forecasts.</p>
+        </aside>
+
+        <section class="world-column">
+          <div class="world-heading">
+            <div><div class="eyebrow">PLANETARY OVERVIEW</div><h2>Earth system monitor</h2></div>
+            <div class="layer-control"><label for="layer">Visualize</label><select id="layer"><option value="population">Population</option><option value="ai">AI capability</option><option value="robotics">Robotics deployment</option><option value="prosperity">Median consumption index</option><option value="inequality">Wealth concentration</option><option value="energy">Energy pressure</option><option value="age">Age dependency</option><option value="productivity">Productivity</option></select></div>
+          </div>
+          <div class="globe-frame panel">
+            <div class="globe-label"><span class="live-dot"></span><span id="globe-layer-name">POPULATION DENSITY INDEX</span></div>
+            <div id="globe" role="img" aria-label="Interactive three-dimensional Earth showing regional simulation indicators"></div>
+            <div class="globe-footer"><span>DRAG TO ROTATE · SCROLL TO ZOOM</span><span class="legend"><i></i> LOWER <i class="legend-high"></i> HIGHER</span></div>
+            <div class="globe-year" id="globe-year">2025</div>
+          </div>
+          <div class="timeline panel">
+            <div class="timeline-top"><span class="eyebrow">SIMULATION TIMELINE</span><div class="timeline-actions"><button id="step-back" class="icon-button" aria-label="Step backward">−</button><button id="play" class="button button-play">▶ Play evolution</button><button id="step-forward" class="icon-button" aria-label="Step forward">+</button><button id="export-csv" class="button button-export">↓ Export CSV</button></div></div>
+            <input id="year" type="range" min="2025" max="2075" value="2025" step="1" />
+            <div class="timeline-years"><span>2025 · BASELINE</span><span>2050</span><span>2075 · HORIZON</span></div>
+          </div>
+          <div class="metric-grid">
+            <article class="metric panel"><span class="metric-name">GLOBAL POPULATION</span><strong id="population-total">8.22B</strong><span class="metric-change" id="population-change">Synthetic baseline</span></article>
+            <article class="metric panel"><span class="metric-name">AI CAPABILITY INDEX</span><strong id="ai-total">1.01×</strong><span class="metric-change" id="ai-change">Relative index</span></article>
+            <article class="metric panel"><span class="metric-name">ROBOTICS TASK ADOPTION</span><strong id="robotics-total">—</strong><span class="metric-change" id="robotics-change">Modeled task share</span></article>
+            <article class="metric panel"><span class="metric-name">MEDIAN CONSUMPTION INDEX</span><strong id="consumption-total">—</strong><span class="metric-change" id="consumption-change">Synthetic index · not currency</span></article>
+            <article class="metric panel"><span class="metric-name">BOTTOM 20% CONSUMPTION</span><strong id="bottom20-total">—</strong><span class="metric-change" id="bottom20-change">Distribution-sensitive</span></article>
+            <article class="metric panel"><span class="metric-name">POVERTY PROXY</span><strong id="poverty-total">—</strong><span class="metric-change" id="poverty-change">Share below model threshold</span></article>
+            <article class="metric panel"><span class="metric-name">EMPLOYMENT RATE</span><strong id="employment-total">—</strong><span class="metric-change" id="employment-change">Working-age supply proxy</span></article>
+            <article class="metric panel"><span class="metric-name">ENERGY PRESSURE</span><strong id="energy-total">—</strong><span class="metric-change" id="energy-change">Demand relative to supply</span></article>
+          </div>
+          <section class="panel evolution-panel">
+            <div class="evolution-heading"><div><div class="eyebrow">SYSTEM DYNAMICS</div><h3>Seven-variable evolution</h3><p>Indexed trajectories · current year highlighted · global synthetic model state</p></div><span class="chart-year" id="chart-year">2025</span></div>
+            <div id="evolution-legend" class="evolution-legend" aria-label="Chart series legend"></div>
+            <svg id="evolution-chart" viewBox="0 0 900 230" role="img" aria-label="Seven-variable system trajectory chart"></svg>
+            <div class="chart-axis"><span>2025 · baseline</span><span>2050</span><span>2075 · horizon</span></div>
+            <p class="chart-note">D is shown as labor-share proxy; I is institutional-legitimacy proxy. The complete distribution and institutional states are multidimensional and are not reduced to these chart lines.</p>
+          </section>
+          <section class="panel comparison-panel">
+            <div class="comparison-heading">
+              <div><div class="eyebrow">COUNTERFACTUALS · MULTI-OBJECTIVE VIEW</div><h3>Outcome trade-offs</h3><p>Compare the active run with a separate reference preset at the same year.</p></div>
+              <label class="reference-picker" for="compare-scenario">Reference preset
+                <select id="compare-scenario"><option value="baseline">Institutional inertia</option>
+<option value="redistribution">Strong redistribution</option>
+<option value="socialized">Socialized automation gains</option>
+<option value="population_decline">Population decline</option>
+<option value="concentrated">Decline + automation + concentration</option>
+<option value="shared_decline">Decline + automation + shared gains</option>
+<option value="boycott_exit">Boycott and capital exit</option>
+<option value="agi_concentrated">Concentrated AGI ownership</option>
+<option value="agi_shared">Shared AGI governance</option>
+<option value="energy_constraints">Energy and resource constraints</option>
+<option value="policy_capture">Political capture and policy lag</option>
+<option value="underconsumption">Productivity surplus / underconsumption</option>
+<option value="strong_demand">Strong demand feedback</option>
+<option value="weak_demand">Weak demand feedback</option></select>
+              </label>
+            </div>
+            <div class="comparison-cases"><span>ACTIVE <strong id="active-case-name">Baseline · current controls</strong></span><span>REFERENCE <strong id="reference-case-name">Institutional inertia</strong></span></div>
+            <div class="comparison-table" id="comparison-summary" aria-live="polite"></div>
+            <p class="chart-note">Deltas are shown in original units or percentage points. Favorable direction is metric-specific; no aggregate winner or universal welfare score is calculated.</p>
+          </section>
+          <section class="panel pareto-panel">
+            <div class="experiment-heading">
+              <div><div class="eyebrow">SCENARIO FRONTIER · SEVEN OBJECTIVES</div><h3>Pareto frontier explorer</h3><p>All mandatory presets are compared at the selected year. The frontier is computed across seven dimensions, not just the two axes shown.</p></div>
+              <button id="run-pareto" class="button button-play">Evaluate 14 presets</button>
+            </div>
+            <p id="pareto-status" class="experiment-status">Not evaluated yet. Run the preset comparison to identify dominated and non-dominated scenarios.</p>
+            <svg id="pareto-chart" viewBox="0 0 900 310" role="img" aria-label="Scenario outcomes projected by median consumption and poverty"></svg>
+            <div class="pareto-axis-labels"><span>← Lower median consumption</span><span>Higher median consumption →</span></div>
+            <div id="pareto-results" class="pareto-results"></div>
+            <p class="chart-note">The 2D plot is a projection (median consumption vs poverty). Pareto status uses median and bottom-quintile consumption, poverty, employment, labor share, legitimacy and energy pressure. A frontier member is not a universal winner.</p>
+          </section>
+          <section class="panel uncertainty-panel">
+            <div class="experiment-heading">
+              <div><div class="eyebrow">PARAMETER UNCERTAINTY · LATIN HYPERCUBE</div><h3>Robustness envelope</h3><p>Vary nine uncertain model inputs over documented ranges while keeping the selected scenario and initialization fixed.</p></div>
+              <button id="run-uncertainty" class="button button-play">Run 24 draws</button>
+            </div>
+            <p id="uncertainty-status" class="experiment-status">No parameter ensemble has been run.</p>
+            <div id="uncertainty-summary" class="uncertainty-summary"></div>
+            <p class="chart-note">P10 / P50 / P90 are percentiles across sampled parameter combinations, not probabilities that real-world outcomes will occur. The current model has no random annual shocks.</p>
+          </section>
+        </section>
+
+        <aside class="insight-panel">
+          <section class="panel region-card">
+            <div class="eyebrow">REGIONAL INTELLIGENCE</div>
+            <h2 id="region-name">Upper-middle-income archetype</h2>
+            <p class="muted" id="region-description">Country polygons remain neutral until a source snapshot is loaded. Select an economic archetype marker or use the list below.</p>
+            <div class="region-list" id="region-list">
+              <button class="region-option active" data-region="advanced">High-income archetype <span>↗</span></button>
+              <button class="region-option" data-region="industrializing">Upper-middle-income economies <span>↗</span></button>
+              <button class="region-option" data-region="labor_abundant">Low / lower-middle-income archetype <span>↗</span></button>
+            </div>
+            <div class="region-stats">
+              <div><span>Population</span><strong id="region-pop">4.8B</strong></div>
+              <div><span>Working-age share</span><strong id="region-working">68%</strong></div>
+              <div><span>Age dependency</span><strong id="region-dependency">47%</strong></div>
+              <div><span>AI access</span><strong id="region-ai-access">34%</strong></div>
+              <div><span>Robotics adoption</span><strong id="region-robots">12%</strong></div>
+              <div><span>Median consumption index</span><strong id="region-prosperity">—</strong></div>
+              <div><span>GDP per capita index</span><strong id="region-gdp">—</strong></div>
+              <div><span>Poverty proxy</span><strong id="region-poverty">—</strong></div>
+              <div><span>Employment rate</span><strong id="region-employment">—</strong></div>
+            </div>
+          </section>
+          <section class="panel policy-card">
+            <div class="eyebrow">INSTITUTIONAL RESPONSE</div>
+            <h2>Policy adaptation</h2>
+            <p class="muted">Policy response is an endogenous model outcome, not a guaranteed consequence of automation.</p>
+            <div class="policy-row"><span>Redistribution capacity</span><strong id="policy-redistribution">45%</strong></div><div class="bar"><i id="bar-redistribution"></i></div>
+            <div class="policy-row"><span>Collective bargaining</span><strong id="policy-bargaining">50%</strong></div><div class="bar"><i id="bar-bargaining"></i></div>
+            <div class="policy-row"><span>Institutional legitimacy</span><strong id="policy-legitimacy">62%</strong></div><div class="bar"><i id="bar-legitimacy"></i></div>
+            <div class="policy-event" id="policy-event"><span class="event-dot"></span><span>Awaiting simulation. Policy events will appear as the model evolves.</span></div>
+          </section>
+          <section class="panel sector-card">
+            <div class="eyebrow">FIVE-SECTOR ECONOMY</div>
+            <h2>Production & automation</h2>
+            <div id="sector-summary" class="sector-list"></div>
+          </section>
+          <section class="panel household-card">
+            <div class="eyebrow">DISTRIBUTION BY GROUP</div>
+            <h2>Representative households</h2>
+            <div id="household-summary" class="household-list"></div>
+            <p class="fine-print">Four stylized groups are not a substitute for household microdata. Values are synthetic indices.</p>
+          </section>
+          <section class="panel note-card"><div class="eyebrow">MODEL TRANSPARENCY</div><p>Three synthetic economic archetypes · country choropleth only after WDI classification is loaded · five sectors · four household groups · annual accounting, 2025–2075.</p><a href="https://github.com/muhammad-wei/equitas" target="_blank" rel="noreferrer">Explore source & assumptions ↗</a></section>
+        </aside>
+      </main>
+      <footer class="footer"><span>EQUITAS RESEARCH PROTOTYPE</span><span>NOT A FORECAST · SOURCE-VERSIONED INPUTS · MODEL 0.4.0</span></footer>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
