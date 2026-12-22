@@ -587,6 +587,7 @@ $("wpp-calibration-file").addEventListener("change",async event=>{
 $("apply-calibration").addEventListener("click",()=>{
   if(!state.pendingCalibrationBundle)return;
   state.calibrationBundle=state.pendingCalibrationBundle.bundle;
+  const wpp=state.calibrationBundle.metadata.wpp;
   applyIncomeMapToGlobe(buildIncomeGroupMap(state.pendingCalibrationBundle.dataset));
   state.pendingCalibrationBundle=null;
   state.pendingWppSnapshot=null;
@@ -600,7 +601,6 @@ $("apply-calibration").addEventListener("click",()=>{
   state.rows=runSimulation(state.config,calibratedSeedOptions());
   state.referenceRows=runSimulation(scenarioConfig(state.referenceScenario),calibratedSeedOptions());
   const fallbacks=state.calibrationBundle.regionSeeds.flatMap(seed=>seed.calibration.explicitSyntheticFallbacks.map(item=>seed.name+": "+item));
-  const wpp=state.calibrationBundle.metadata.wpp;
   const ageSource=wpp
     ? " Age cohorts use UN WPP 2024 Medium ("+wpp.year+", "+wpp.observationStatus+")."
     : " Age cohorts use World Bank WDI age-share indicators.";
