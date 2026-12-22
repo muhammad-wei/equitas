@@ -5,6 +5,7 @@ import worldAtlas from "world-atlas/countries-110m.json";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { DEFAULTS, runSimulation, scenarioConfig, getLayerValue, BASE_YEAR, END_YEAR } from "./simulation.js";
 import { validateWdiSnapshot, verifyWdiSnapshotChecksum, buildCalibratedRegionSeeds, buildIncomeGroupMap, validateWppAgeSexSnapshot, verifyWppAgeSexSnapshotChecksum } from "./calibration.js";
+import { runHistoricalDemographicBacktest } from "./demographic-validation.js";
 import { evaluateScenarioPresets, runParameterUncertainty } from "./experiments.js";
 import isoNumericToAlpha3 from "./iso-numeric-to-alpha3.json";
 import "./styles.css";
@@ -573,6 +574,65 @@ function renderWppAgeComparison(bundle,mode="staged"){
   note.textContent="WPP shares are applied to WDI population totals. WDI percentages are shown as a comparison only; Δ is WPP minus WDI in percentage points.";
   node.append(note);
 }
+function renderHistoricalDemographicBacktest(dataset){
+  const status=$("demographic-backtest-status");
+  const host=$("demographic-backtest-results");
+  if(!status||!host)return;
+  host.replaceChildren();
+  if(!dataset){
+    status.textContent="Load a multi-year World Bank WDI snapshot (at least six annual observations) to run this diagnostic.";
+    status.dataset.state="";
+    return;
+  }
+  try{
+    const result=runHistoricalDemographicBacktest(dataset,{minCoverage:.80});
+    status.textContent=
+      result.fromYear+"–"+result.toYear+" · "+result.regions.length+
+      " income archetypes · overall mean absolute population error "+
+      result.overall.meanAbsoluteErrorPercent.toFixed(2)+"%. "+
+      "Observed population minus projection remains a combined migration/statistical-revision residual.";
+    status.dataset.state="success";
+    const table=document.createElement("table");
+    table.className="demographic-backtest-table";
+    const head=document.createElement("thead");
+    const header=document.createElement("tr");
+    for(const label of ["Archetype","Final projection error","Mean absolute error","RMSE"]){
+      const cell=document.createElement("th");
+      cell.textContent=label;
+      header.append(cell);
+    }
+    head.append(header);
+    table.append(head);
+    const body=document.createElement("tbody");
+    for(const region of result.regions){
+      const row=document.createElement("tr");
+      const name=document.createElement("th");
+      name.scope="row";
+      name.textContent=region.label;
+      row.append(name);
+      const values=[
+        (region.finalProjectedErrorPercent>0?"+":"")+region.finalProjectedErrorPercent.toFixed(2)+"%",
+        region.meanAbsoluteErrorPercent.toFixed(2)+"%",
+        region.rootMeanSquaredErrorPercent.toFixed(2)+"%"
+      ];
+      for(const value of values){
+        const cell=document.createElement("td");
+        cell.textContent=value;
+        row.append(cell);
+      }
+      body.append(row);
+    }
+    table.append(body);
+    host.append(table);
+    const note=document.createElement("p");
+    note.className="demographic-backtest-note";
+    note.textContent="Uses observed births/deaths from the prior year to advance population; no migration is fitted or added. Country groups follow the snapshot's current income classification for the entire backtest. This checks demographic accounting only, not the AI/automation/economic model.";
+    host.append(note);
+  }catch(error){
+    status.textContent="Historical backtest unavailable: "+error.message;
+    status.dataset.state="error";
+  }
+}
 function rebuildPendingCalibrationBundle(wppSnapshot=null){
   if(!state.pendingCalibrationBundle)return;
   const dataset=state.pendingCalibrationBundle.dataset;
@@ -591,6 +651,7 @@ $("calibration-file").addEventListener("change",async event=>{
       $("wpp-calibration-status").textContent="UN WPP snapshot loaded; choose a WDI snapshot to evaluate archetype coverage.";
       $("wpp-calibration-status").dataset.state="";
     }
+    renderHistoricalDemographicBacktest(null);
     updateCalibrationStatus("No WDI file selected.");
     return;
   }
@@ -600,6 +661,7 @@ $("calibration-file").addEventListener("change",async event=>{
     const validation=validateWdiSnapshot(dataset);
     const checksum=await verifyWdiSnapshotChecksum(dataset);
     if(!checksum.valid)throw new Error("Snapshot SHA-256 verification failed. Download the file again from the importer or restore the unchanged original snapshot.");
+    renderHistoricalDemographicBacktest(dataset);
     const calibrationYear=Number(dataset.metadata.defaultCalibrationYear ?? Math.min(dataset.metadata.yearRange?.to ?? 2024,2024));
     const bundle=buildCalibratedRegionSeeds(dataset,{year:calibrationYear,minCoverage:.80,wppSnapshot:state.pendingWppSnapshot});
     state.pendingCalibrationBundle={dataset,bundle};
