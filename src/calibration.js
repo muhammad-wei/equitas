@@ -243,7 +243,8 @@ function aggregateWppAgeStructure(snapshot, countries, populationByCode, totalPo
     }
   };
 }
-\nfunction indicatorValue(index, iso3, year, indicator) {
+
+function indicatorValue(index, iso3, year, indicator) {
   const value = index.get(iso3 + "|" + year + "|" + indicator);
   return Number.isFinite(value) ? value : null;
 }
