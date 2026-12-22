@@ -75,6 +75,14 @@
 .wpp-import{margin-top:14px;padding-top:12px;border-top:1px solid #1e3346}
 .wpp-import .eyebrow{font-size:8px;color:#7793a9}
 .wpp-import>p{font-size:9px;line-height:1.55;color:#8fa3b6}
+.wpp-age-comparison{overflow-x:auto;margin-top:8px}
+.wpp-comparison-heading{margin:8px 0 6px;font:8px 'DM Mono',monospace;letter-spacing:.08em;color:#89a7bc}
+.wpp-comparison-table{width:100%;border-collapse:collapse;min-width:500px}
+.wpp-comparison-table th,.wpp-comparison-table td{padding:7px 6px;border-top:1px solid #203448;text-align:left;white-space:nowrap;font:8px 'DM Mono',monospace;color:#9eb0c0}
+.wpp-comparison-table thead th{color:#71889d;font-size:7px;font-weight:500}
+.wpp-comparison-table tbody th{color:#d0dce5;font-family:Manrope,sans-serif;font-weight:600}
+.wpp-comparison-table td{color:#b4c7d4}
+.wpp-comparison-note{margin:7px 0 2px;font:8px/1.5 'DM Mono',monospace;color:#748ba0}
 .calibration-import h3{font:700 13px Manrope,sans-serif;margin:6px 0}
 .calibration-import>p{font-size:9px;line-height:1.55;color:#8fa3b6}
 .file-picker{display:grid;gap:7px;margin-top:10px;padding:10px;border:1px dashed #38556c;border-radius:5px;color:#a9c3d6;font-size:9px;cursor:pointer}
