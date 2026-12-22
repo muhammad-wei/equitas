@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { deflateRawSync } from "node:zlib";
-import { importWppAgeSexCsv, parseCsvLine, extractZipEntry, WPP_UPDATE_FILE } from "./fetch-un-wpp-age-sex.mjs";
+import { importWppAgeSexCsv, parseCsvLine, extractZipEntry, applyTogoInterimUpdate, WPP_UPDATE_FILE } from "./fetch-un-wpp-age-sex.mjs";
 
 const AGE_STARTS = [...Array.from({ length: 20 }, (_, i) => i * 5), 100];
 
@@ -88,6 +88,33 @@ test("WPP importer rejects incomplete and duplicate age schedules", async () => 
     () => importWppAgeSexCsv(Buffer.from(csvRows({ duplicate: true })), 2023, { minCountries: 1 }),
     /Duplicate WPP country/
   );
+});
+
+
+test("UN interim correction replaces Togo only and preserves other countries", () => {
+  const base = {
+    countries: [{ iso3: "TGO", name: "Togo" }, { iso3: "USA", name: "United States" }],
+    observations: AGE_STARTS.flatMap(ageGroupStart => [
+      { iso3: "TGO", year: 2023, ageGroupStart, male: 10, female: 10, total: 20 },
+      { iso3: "USA", year: 2023, ageGroupStart, male: 100, female: 100, total: 200 }
+    ])
+  };
+  const update = {
+    countries: [{ iso3: "TGO", name: "Togo" }],
+    observations: AGE_STARTS.map(ageGroupStart => ({
+      iso3: "TGO", year: 2023, ageGroupStart, male: 40, female: 50, total: 90
+    }))
+  };
+  const merged = applyTogoInterimUpdate(base, update);
+  assert.equal(merged.rowsReplaced, 21);
+  assert.equal(merged.countries.length, 2);
+  assert.equal(merged.observations.length, 42);
+  assert.equal(merged.observations.find(row => row.iso3 === "TGO" && row.ageGroupStart === 0).total, 90);
+  assert.equal(merged.observations.find(row => row.iso3 === "USA" && row.ageGroupStart === 0).total, 200);
+  assert.throws(() => applyTogoInterimUpdate(base, {
+    countries: [{ iso3: "TGO", name: "Togo" }, { iso3: "GHA", name: "Ghana" }],
+    observations: update.observations
+  }), /only Togo/);
 });
 
 test("ZIP reader extracts the correction CSV by its central-directory path", () => {
