@@ -124,3 +124,14 @@
   .uncertainty-row span,.uncertainty-row strong{font-size:8px}
   .calibration-actions .button{flex:1}
 }
+
+
+.demographic-backtest{margin-top:15px;padding-top:13px;border-top:1px solid #203448}
+.demographic-backtest h4{font:700 12px Manrope,sans-serif;color:#cbd9e5;margin:6px 0}
+.demographic-backtest>p:not(.calibration-status){font-size:9px;line-height:1.55;color:#8fa3b6;margin:6px 0}
+.demographic-backtest-results{overflow-x:auto}
+.demographic-backtest-table{width:100%;border-collapse:collapse;min-width:450px}
+.demographic-backtest-table th,.demographic-backtest-table td{padding:7px 5px;border-top:1px solid #203448;text-align:right;white-space:nowrap;font:8px 'DM Mono',monospace;color:#aabaca}
+.demographic-backtest-table thead th{color:#71889d;font-size:7px;font-weight:500}
+.demographic-backtest-table tbody th{color:#d0dce5;text-align:left;font-family:Manrope,sans-serif;font-weight:600}
+.demographic-backtest-note{font:8px/1.5 'DM Mono',monospace;color:#748ba0;margin:8px 0 2px}
