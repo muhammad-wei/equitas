@@ -25,9 +25,9 @@ function makeSnapshot({ from = 2000, to = 2008, migrationResidual = 0, missingRa
   const observations = [];
   for (const country of COUNTRIES) {
     const group = GROUPS[country.incomeLevel.id];
-    const baseIndex = group.population[COUNTRIES.filter(item =>
+    const baseIndex = COUNTRIES.filter(item =>
       item.incomeLevel.id === country.incomeLevel.id
-    ).indexOf(country)];
+    ).indexOf(country);
     const basePopulation = group.population[baseIndex];
     for (let year = from; year <= to; year++) {
       const elapsed = year - from;
