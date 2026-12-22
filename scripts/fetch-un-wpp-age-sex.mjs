@@ -184,31 +184,54 @@ export async function importWppAgeSexCsv(inputSource, year, { minCountries = 150
 }
 
 export function extractZipEntry(zipBytes, filename) {
-  const name = Buffer.from(filename, "utf8");
-  let nameOffset = zipBytes.indexOf(name);
-  let centralOffset = -1;
-  while (nameOffset >= 46) {
-    const candidate = nameOffset - 46;
-    if (zipBytes.readUInt32LE(candidate) === 0x02014b50) {
-      centralOffset = candidate;
+  let endOffset = -1;
+  const minOffset = Math.max(0, zipBytes.length - 22 - 65_535);
+  for (let offset = zipBytes.length - 22; offset >= minOffset; offset--) {
+    if (zipBytes.readUInt32LE(offset) === 0x06054b50) {
+      endOffset = offset;
       break;
     }
-    nameOffset = zipBytes.indexOf(name, nameOffset + 1);
   }
-  if (centralOffset < 0) throw new Error("The WPP update archive does not contain " + filename + ".");
-  const method = zipBytes.readUInt16LE(centralOffset + 10);
-  const compressedSize = zipBytes.readUInt32LE(centralOffset + 20);
-  const localOffset = zipBytes.readUInt32LE(centralOffset + 42);
-  if (zipBytes.readUInt32LE(localOffset) !== 0x04034b50) {
-    throw new Error("Invalid local ZIP header for " + filename + ".");
+  if (endOffset < 0) throw new Error("The WPP update archive has no ZIP end-of-central-directory record.");
+  const entries = zipBytes.readUInt16LE(endOffset + 10);
+  const centralSize = zipBytes.readUInt32LE(endOffset + 12);
+  let cursor = zipBytes.readUInt32LE(endOffset + 16);
+  const centralEnd = cursor + centralSize;
+
+  for (let entry = 0; entry < entries && cursor < centralEnd; entry++) {
+    if (zipBytes.readUInt32LE(cursor) !== 0x02014b50) {
+      throw new Error("Malformed WPP update ZIP central directory.");
+    }
+    const method = zipBytes.readUInt16LE(cursor + 10);
+    const compressedSize = zipBytes.readUInt32LE(cursor + 20);
+    const uncompressedSize = zipBytes.readUInt32LE(cursor + 24);
+    const nameLength = zipBytes.readUInt16LE(cursor + 28);
+    const extraLength = zipBytes.readUInt16LE(cursor + 30);
+    const commentLength = zipBytes.readUInt16LE(cursor + 32);
+    const localOffset = zipBytes.readUInt32LE(cursor + 42);
+    const entryName = zipBytes.subarray(cursor + 46, cursor + 46 + nameLength).toString("utf8");
+    cursor += 46 + nameLength + extraLength + commentLength;
+
+    if (entryName !== filename && !entryName.endsWith("/" + filename)) continue;
+    if (zipBytes.readUInt32LE(localOffset) !== 0x04034b50) {
+      throw new Error("Invalid local ZIP header for " + entryName + ".");
+    }
+    const localNameLength = zipBytes.readUInt16LE(localOffset + 26);
+    const localExtraLength = zipBytes.readUInt16LE(localOffset + 28);
+    const dataStart = localOffset + 30 + localNameLength + localExtraLength;
+    const compressed = zipBytes.subarray(dataStart, dataStart + compressedSize);
+    const extracted = method === 0
+      ? Buffer.from(compressed)
+      : method === 8
+        ? inflateRawSync(compressed)
+        : null;
+    if (!extracted) throw new Error("Unsupported ZIP compression method " + method + " for " + entryName + ".");
+    if (uncompressedSize && extracted.length !== uncompressedSize) {
+      throw new Error("Extracted WPP update CSV has an unexpected length.");
+    }
+    return extracted;
   }
-  const localNameLength = zipBytes.readUInt16LE(localOffset + 26);
-  const localExtraLength = zipBytes.readUInt16LE(localOffset + 28);
-  const dataStart = localOffset + 30 + localNameLength + localExtraLength;
-  const compressed = zipBytes.subarray(dataStart, dataStart + compressedSize);
-  if (method === 0) return Buffer.from(compressed);
-  if (method === 8) return inflateRawSync(compressed);
-  throw new Error("Unsupported ZIP compression method " + method + " for " + filename + ".");
+  throw new Error("The WPP update archive does not contain " + filename + ".");
 }
 
 async function main() {
