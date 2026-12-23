@@ -353,8 +353,9 @@ function calculateRegion(region, config, annualFlows) {
   const agentAggregates = agentStep.aggregates;
   for (const item of sectorPotential) {
     const sectorFirms = agentStep.state.firms.filter(firm => firm.sectorId === item.sector.id);
-    const firmAdoption = mean(sectorFirms, firm => firm.automation);
+    const firmAdoption = weightedMean(sectorFirms, firm => firm.automation, firm => firm.marketShare);
     item.adoption = clamp(item.adoption * 0.72 + firmAdoption * 0.28);
+    item.firmProductivity = weightedMean(sectorFirms, firm => firm.productivity, firm => firm.marketShare);
   }
   laborSupply *= 0.90 + agentAggregates.laborParticipation * 0.20;
   const automation = mean(sectorPotential, item => item.adoption * item.sector.share);
@@ -411,6 +412,7 @@ function calculateRegion(region, config, annualFlows) {
       Math.pow(Math.max(0.45, region.productivity), 0.62) *
       Math.pow(capitalRatio, 0.20) *
       Math.pow(laborRatio, 0.32) *
+      Math.pow(Math.max(0.5, item.firmProductivity ?? 1), 0.15) *
       automationBoost;
     const energyUse = output * sector.energy * (sector.energyScale ?? 1) * (1 + item.adoption * 0.16);
     preliminaryEnergyDemand += energyUse;
