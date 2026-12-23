@@ -1,4 +1,5 @@
 import { stepDetailedDemography } from "./demography.js";
+import { initializeRegionalAgents, stepRegionalAgents } from "./agents.js";
 
 // Equitas v0.3 — sectoral production, household distribution and fiscal feedback.
 // All starting values and coefficients remain synthetic demonstration assumptions.
@@ -179,7 +180,7 @@ function createInitialRegions(config, regionSeeds = REGION_SEEDS) {
         energyScale: seed.energyUseScale ?? 1
       };
     });
-    return {
+    const region = {
       ...seed,
       age: { ...seed.age },
       ageBands: seed.ageBands?.map(band => ({ ...band })) ?? null,
@@ -189,6 +190,8 @@ function createInitialRegions(config, regionSeeds = REGION_SEEDS) {
       unionDensity: config.bargaining / 100,
       publicServicesCoverage: config.publicServices / 30
     };
+    region.agents = initializeRegionalAgents(region, sectors, HOUSEHOLD_GROUPS);
+    return region;
   });
 }
 
@@ -308,7 +311,8 @@ function calculateRegion(region, config, annualFlows) {
   const population = Math.max(0.001, region.population);
   const workingAgeShare = region.age.working / population;
   const dependencyRatio = safeRatio(region.age.children + region.age.older, region.age.working, 0);
-  const laborSupply = region.age.working * (region.participationRate ?? 0.62);
+  const baseLaborSupply = region.age.working * (region.participationRate ?? 0.62);
+  let laborSupply = baseLaborSupply;
   const capability = clamp((region.ai - 0.8) / 18, 0.02, 1);
   const aiAccessTarget = clamp(
     0.10 + capability * 0.46 + (config.redistribution / 100) * 0.14 -
@@ -337,8 +341,27 @@ function calculateRegion(region, config, annualFlows) {
     sectorPotential.push({ sector, feasibility, adoption });
   }
 
+  const agentStep = stepRegionalAgents(region.agents, {
+    config,
+    sectors: sectorPotential,
+    aiAccess,
+    energyAvailability: region.energyAvailability ?? 1,
+    laborSupply: baseLaborSupply,
+    capacityUtilization: region.capacityUtilization ?? 0.82,
+    legitimacy: region.legitimacy ?? 62
+  });
+  const agentAggregates = agentStep.aggregates;
+  for (const item of sectorPotential) {
+    const sectorFirms = agentStep.state.firms.filter(firm => firm.sectorId === item.sector.id);
+    const firmAdoption = mean(sectorFirms, firm => firm.automation);
+    item.adoption = clamp(item.adoption * 0.72 + firmAdoption * 0.28);
+  }
+  laborSupply *= 0.90 + agentAggregates.laborParticipation * 0.20;
   const automation = mean(sectorPotential, item => item.adoption * item.sector.share);
-  const unionDensity = clamp(region.unionDensity + (config.bargaining / 100 - region.unionDensity) / Math.max(2, config.institutionalLag));
+  const unionDensity = clamp(
+    (region.unionDensity + (config.bargaining / 100 - region.unionDensity) / Math.max(2, config.institutionalLag)) * 0.82 +
+    agentAggregates.bargainingPower * 0.18
+  );
   const employeeOwnership = clamp(config.employeeOwnership / 100, 0, 0.55);
   const publicOwnership = clamp(0.04 + config.redistribution / 100 * 0.14, 0.02, 0.30);
   const privateOwnership = clamp(1 - employeeOwnership - publicOwnership, 0, 1);
@@ -353,7 +376,8 @@ function calculateRegion(region, config, annualFlows) {
   const laborShare = clamp(region.laborShare + (laborShareTarget - region.laborShare) * 0.10, 0.22, 0.82);
   const capitalConcentrationTarget = clamp(
     0.46 + automation * (1 - employeeOwnership - publicOwnership) * 0.35 +
-    config.lobbyingIntensity / 100 * 0.16 -
+    Math.max(config.lobbyingIntensity / 100, agentAggregates.lobbyingPressure) * 0.16 -
+    agentAggregates.capitalExitPressure * 0.025 -
     config.redistribution / 100 * 0.18 -
     unionDensity * 0.07 -
     config.capitalTax / 100 * 0.08 -
@@ -415,7 +439,8 @@ function calculateRegion(region, config, annualFlows) {
   const privateCapitalIncome = automationSurplus * privateOwnership + gdp * Math.max(0, 1 - laborShare) * 0.40;
   const laborIncome = gdp * laborShare;
   const accounts = { gdp, automation, laborIncome, employeeIncome, publicFundIncome, privateCapitalIncome };
-  const householdAccounts = accountHouseholds(region, config, accounts);
+  const agentConfig = { ...config, consumptionPropensity: clamp(config.consumptionPropensity * agentAggregates.householdMpc / 0.78, 20, 110) };
+  const householdAccounts = accountHouseholds(region, agentConfig, accounts);
   const outputPerCapita = safeRatio(gdp, population, 0);
   const productivityGrowth = clamp(
     0.006 +
@@ -442,6 +467,8 @@ function calculateRegion(region, config, annualFlows) {
   const outputIndex = safeRatio(gdp, population * 100, 0);
   return {
     ...region,
+    agents: agentStep.state,
+    agentAggregates,
     age: { ...region.age },
     ageBands: region.ageBands?.map(band => ({ ...band })) ?? null,
     population,
@@ -661,7 +688,8 @@ export function runSimulation(inputConfig = DEFAULTS, options = {}) {
         ...region,
         age: { ...region.age },
         sectors: region.sectors.map(sector => ({ ...sector })),
-        households: region.households.map(group => ({ ...group }))
+        households: region.households.map(group => ({ ...group })),
+        agentSummary: region.agentAggregates ? { ...region.agentAggregates } : null
       }))
     };
     rows.push(row);
