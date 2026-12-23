@@ -102,7 +102,20 @@ export function stepRegionalAgents(previous, context) {
     );
     const relocated = clamp(firm.relocated + Math.max(0, relocationPressure - operatingMargin * 0.25) * 0.025);
     const retainedEarnings = clamp(0.10 + operatingMargin * 0.28 - config.capitalTax / 100 * 0.06, 0.02, 0.42);
-    return { ...firm, automation: adoption, operatingMargin, retainedEarnings, relocated };
+    const researchInvestment = retainedEarnings * (0.08 + aiAccess * 0.06);
+    const productivity = clamp(firm.productivity * (1 + researchInvestment * 0.015), 0.5, 2);
+    const laborDemand = clamp(
+      1 - adoption * config.taskSubstitution * sector.sector.aiExposure * 0.52 +
+      adoption * sector.sector.complementarity * 0.22 + adoption * 0.055,
+      0.18,
+      1.12
+    );
+    const wageOffer = clamp(
+      firm.wageOffer + (sector.sector.labor * (1 - adoption) - 0.35) * 0.008,
+      0.55,
+      1.65
+    );
+    return { ...firm, automation: adoption, operatingMargin, retainedEarnings, researchInvestment, productivity, laborDemand, wageOffer, relocated };
   });
 
   const workers = previous.workers.map(worker => {
@@ -122,8 +135,11 @@ export function stepRegionalAgents(previous, context) {
       household.skills * 0.20;
     const precautionarySaving = clamp(0.18 - groupIncomeSecurity * 0.10 + (1 - household.employment) * 0.12, 0.03, 0.38);
     const mpc = clamp(household.mpc - precautionarySaving * 0.08 + household.wealth * 0.012, 0.2, 0.99);
-    const laborParticipation = clamp(0.72 + household.skills * 0.18 + household.wealth * 0.04);
-    return { ...household, mpc, savingsRate: precautionarySaving, laborParticipation };
+    const training = clamp((household.training ?? 0) * 0.90 + (1 - household.skills) * 0.035);
+    const skills = clamp(household.skills + training * 0.08);
+    const laborParticipation = clamp(0.72 + skills * 0.18 + household.wealth * 0.04);
+    const politicalParticipation = clamp(0.12 + (1 - groupIncomeSecurity) * 0.25);
+    return { ...household, mpc, training, skills, savingsRate: precautionarySaving, laborParticipation, politicalParticipation };
   });
 
   const firmWeight = firm => {
@@ -138,7 +154,7 @@ export function stepRegionalAgents(previous, context) {
     );
     return {
       ...owner,
-      relocatedCapital: clamp(owner.relocatedCapital ?? 0),
+      relocatedCapital: clamp((owner.relocatedCapital ?? 0) + exitIncentive * 0.035 - 0.002),
       politicalInfluence: clamp(owner.politicalInfluence + config.lobbyingIntensity / 100 * 0.004),
       exitIncentive
     };
@@ -190,8 +206,16 @@ export function stepRegionalAgents(previous, context) {
   };
   const householdMpc = weightedMean(households, household => household.mpc, household => household.populationWeight);
   const laborParticipation = weightedMean(households, household => household.laborParticipation, household => household.populationWeight);
+  const householdTraining = weightedMean(households, household => household.training, household => household.populationWeight);
+  const householdPoliticalParticipation = weightedMean(households, household => household.politicalParticipation, household => household.populationWeight);
   const firmAutomation = weightedMean(firms, firm => firm.automation, firmWeight);
   const firmRetention = weightedMean(firms, firm => firm.retainedEarnings, firmWeight);
+  const firmProductivity = weightedMean(firms, firm => firm.productivity, firmWeight);
+  const firmLaborDemand = weightedMean(firms, firm => firm.laborDemand, firmWeight);
+  const firmResearchInvestment = weightedMean(firms, firm => firm.researchInvestment, firmWeight);
+  const workerWageIndex = weightedMean(workers, worker => worker.wage,
+    worker => (sectorById.get(worker.sectorId)?.sector.share ?? 0) *
+      (sectorById.get(worker.sectorId)?.sector.labor ?? 0));
   const capitalExitPressure = weightedMean(capitalOwners, owner => owner.exitIncentive, owner => owner.wealth);
   const lobbyingPressure = weightedMean(capitalOwners, owner => owner.politicalInfluence, owner => owner.wealth);
   return {
@@ -199,12 +223,19 @@ export function stepRegionalAgents(previous, context) {
     aggregates: {
       householdMpc,
       laborParticipation,
+      householdTraining,
+      householdPoliticalParticipation,
       firmAutomation,
       firmRetention,
+      firmProductivity,
+      firmLaborDemand,
+      firmResearchInvestment,
+      workerWageIndex,
       capitalExitPressure,
       lobbyingPressure,
       bargainingPower: laborOrganization.bargainingPower,
       governmentLegitimacy: government.legitimacy,
+      ownerRelocation: weightedMean(capitalOwners, owner => owner.relocatedCapital, owner => owner.wealth),
       creditCapacity: financialInstitution.creditCapacity,
       averageProfit,
       workerSkill: weightedMean(workers, worker => worker.skill,
