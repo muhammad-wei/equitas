@@ -389,12 +389,13 @@ function calculateRegion(region, config, annualFlows) {
 
   const expectedWorkers = sum(sectorPotential, item => {
     const sector = item.sector;
-    const laborDemand = sector.baseWorkers * (
-      1 - item.adoption * config.taskSubstitution * sector.aiExposure * 0.52 +
-      item.adoption * sector.complementarity * 0.22 +
-      item.adoption * 0.055
+    const sectorFirms = agentStep.state.firms.filter(firm => firm.sectorId === sector.id);
+    const firmLaborDemand = weightedMean(
+      sectorFirms,
+      firm => firm.laborDemand,
+      firm => firm.marketShare
     );
-    sector.laborDemand = Math.max(sector.baseWorkers * 0.18, laborDemand);
+    sector.laborDemand = sector.baseWorkers * clamp(firmLaborDemand, 0.18, 1.12);
     return sector.laborDemand;
   });
   const employed = Math.min(laborSupply, expectedWorkers);
