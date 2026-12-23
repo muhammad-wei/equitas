@@ -231,7 +231,9 @@ test("firm credit constraints feed back into financial capacity and automation d
   };
   const healthyResult = stepRegionalAgents(initial, context);
   const constrainedResult = stepRegionalAgents(constrained, context);
-  assert.ok(constrainedResult.aggregates.firmAutomation <= healthyResult.aggregates.firmAutomation);
+  const healthyCapex = healthyResult.state.firms.reduce((total, firm) => total + firm.capex, 0);
+  const constrainedCapex = constrainedResult.state.firms.reduce((total, firm) => total + firm.capex, 0);
+  assert.ok(constrainedCapex < healthyCapex, "tight finance should constrain realized capex");
   assert.ok(
     constrainedResult.firmFinance.averageFinancialCapacity < healthyResult.firmFinance.averageFinancialCapacity
   );

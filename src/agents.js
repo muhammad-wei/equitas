@@ -496,18 +496,27 @@ export function stepRegionalAgents(previous, context) {
 
     const entryShare = sectorFirms.length === 0 ? 1 : 0.08;
     const incumbentCapital = sum(sectorFirms, firm => firm.capitalStock);
+    const incumbentCash = sum(sectorFirms, firm => firm.cash);
+    const incumbentDebt = sum(sectorFirms, firm => firm.debt);
+    const incumbentInterestRate = weightedMean(
+      sectorFirms, firm => firm.interestRate, firm => firm.capitalStock
+    );
     firms = firms.map(firm => {
       if (firm.sectorId !== item.sector.id) return firm;
       const capitalStock = firm.capitalStock * (1 - entryShare);
-      const cash = firm.cash;
-      const debt = firm.debt;
+      const cash = firm.cash * (1 - entryShare);
+      const debt = firm.debt * (1 - entryShare);
+      const assets = capitalStock + cash;
       return {
         ...firm,
         marketShare: firm.marketShare * (1 - entryShare),
         capital: capitalStock,
         capitalStock,
-        equity: capitalStock + cash - debt,
-        leverage: debt / Math.max(0.001, capitalStock + cash)
+        cash,
+        debt,
+        equity: assets - debt,
+        leverage: debt / Math.max(0.001, assets),
+        liquidity: cash / Math.max(0.001, assets)
       };
     });
     const nextId = nextIdBySector[item.sector.id] ?? 3;
@@ -517,8 +526,8 @@ export function stepRegionalAgents(previous, context) {
         ? incumbentCapital
         : item.sector.capitalStock ?? item.sector.baseCapital ?? 0.001) * entryShare
     );
-    const cash = capitalStock * 0.08;
-    const debt = capitalStock * 0.22;
+    const cash = sectorFirms.length ? incumbentCash * entryShare : capitalStock * 0.12;
+    const debt = sectorFirms.length ? incumbentDebt * entryShare : capitalStock * 0.30;
     firms.push({
       id: `${regionId}:${item.sector.id}:firm-${nextId}`,
       sectorId: item.sector.id,
@@ -531,8 +540,8 @@ export function stepRegionalAgents(previous, context) {
       cash,
       debt,
       equity: capitalStock + cash - debt,
-      interestRate: 0.055,
-      interestExpense: debt * 0.055,
+      interestRate: sectorFirms.length ? incumbentInterestRate : 0.055,
+      interestExpense: debt * (sectorFirms.length ? incumbentInterestRate : 0.055),
       netIncome: 0,
       capex: 0,
       dividends: 0,

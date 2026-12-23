@@ -263,3 +263,28 @@ test("government keeps policy adoption, announcement and implementation as separ
     }
   }
 });
+
+
+test("firm finance diagnostics expose reconciled representative balance sheets", () => {
+  const rows = runSimulation(DEFAULTS);
+  for (const row of rows) {
+    for (const region of row.regions) {
+      assert.ok(region.firmFinance, "firm finance summary should be exposed");
+      assert.equal(region.firmFinance.activeFirmCount, region.agents.firms.length);
+      assert.ok(region.firmFinance.debtToAssets >= 0);
+      assert.ok(region.firmFinance.averageDefaultRisk >= 0 && region.firmFinance.averageDefaultRisk <= 1);
+      assert.ok(region.firmFinance.creditCapacity >= 0 && region.firmFinance.creditCapacity <= 1);
+      for (const firm of region.agents.firms) {
+        assert.ok(firm.capitalStock >= 0 && firm.cash >= 0 && firm.debt >= 0);
+        assert.ok(Math.abs(firm.equity - (firm.capitalStock + firm.cash - firm.debt)) < 1e-7);
+      }
+      for (const sector of region.sectors) {
+        const active = region.agents.firms.filter(firm => firm.sectorId === sector.id);
+        assert.ok(active.length <= 2, "firm representatives must remain bounded per sector");
+        if (active.length) {
+          assert.ok(Math.abs(active.reduce((total, firm) => total + firm.marketShare, 0) - 1) < 1e-8);
+        }
+      }
+    }
+  }
+});
