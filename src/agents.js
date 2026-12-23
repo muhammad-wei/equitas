@@ -144,7 +144,9 @@ export function stepRegionalAgents(previous, context) {
     };
   });
 
-  const displacement = mean(workers.map(worker => 1 - worker.jobSecurity));
+  const displacement = weightedMean(workers, worker => 1 - worker.jobSecurity,
+    worker => (sectorById.get(worker.sectorId)?.sector.share ?? 0) *
+      (sectorById.get(worker.sectorId)?.sector.labor ?? 0));
   const organizingPressure = clamp(displacement * 0.42 + (1 - averageProfit) * 0.08);
   const laborOrganization = {
     ...previous.laborOrganization,
