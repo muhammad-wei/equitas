@@ -169,11 +169,18 @@ function animate(){
 }
 animate();
 
-function updatePolicy(row){
+function updatePolicy(row,region){
   for(const [key,value] of [["redistribution",row.redistribution],["bargaining",row.bargaining],["legitimacy",row.legitimacy]]){
     $("policy-"+key).textContent=Math.round(value)+"%";
     $("bar-"+key).style.width=value+"%";
   }
+  const government=region?.agents?.government;
+  $("policy-change-probability").textContent=government?pct(government.policyChangeProbability):"—";
+  $("policy-implementation-probability").textContent=government?pct(government.policyImplementationProbability):"—";
+  $("policy-implementation-state").textContent=government
+    ?pct(government.announcedPolicy)+" / "+pct(government.implementedPolicy)
+    :"—";
+  $("policy-implementation-backlog").textContent=government?pct(government.implementationBacklog):"—";
   const event=row.redistribution>70
     ?"Redistribution capacity is high in this scenario; check whether household outcomes actually converge."
     :row.inequality>.66
@@ -184,6 +191,33 @@ function updatePolicy(row){
           ?"High task automation is changing labor demand; re-employment and income allocation become decisive."
           :"Institutions are adapting gradually. No automatic transition to fair distribution is assumed.";
   $("policy-event").lastElementChild.textContent=event;
+}
+function updateLaborMarket(region){
+  const market=region?.laborMarket;
+  const host=$("labor-market-summary");
+  host.replaceChildren();
+  $("labor-market-employment").textContent=market?pct(market.employmentRate):"—";
+  $("labor-market-vacancy").textContent=market?pct(market.vacancyRate):"—";
+  $("labor-market-wage").textContent=market?market.wageIndex.toFixed(2)+" / 1.00":"—";
+  $("labor-market-regional-employment").textContent=region?pct(region.employmentRatio):"—";
+  if(!region)return;
+  for(const sector of region.sectors){
+    const row=document.createElement("div");
+    row.className="sector-row";
+    const name=document.createElement("span");
+    name.className="sector-name";
+    name.textContent=sector.name;
+    const detail=document.createElement("span");
+    detail.className="sector-detail";
+    detail.textContent=pct(sector.employmentRate)+" employed · "+pct(sector.vacancyRate)+" vacant";
+    const bar=document.createElement("div");
+    bar.className="sector-bar";
+    const fill=document.createElement("i");
+    fill.style.width=(sector.employmentRate*100).toFixed(1)+"%";
+    bar.append(fill);
+    row.append(name,detail,bar);
+    host.append(row);
+  }
 }
 function updateRegion(){
   const region=current().regions.find(r=>r.id===state.selected);
@@ -266,7 +300,7 @@ function updateComposition(region){
     const name=document.createElement("span");
     name.textContent=group.name;
     const detail=document.createElement("strong");
-    detail.textContent=group.consumptionIndex.toFixed(1)+" · "+(group.populationShare*100).toFixed(0)+"%";
+    detail.textContent=group.consumptionIndex.toFixed(1)+" · "+(group.populationShare*100).toFixed(0)+"% pop · "+pct(group.employmentRate)+" employed";
     row.append(name,detail);
     householdHost.append(row);
   }
@@ -377,14 +411,25 @@ function render(){
   $("energy-total").textContent=pct(row.energyPressure);
   $("energy-change").textContent="Demand pressure on available supply";
   updateRegion();
-  updateAgePyramid(row.regions.find(r=>r.id===state.selected));
-  updatePolicy(row);
-  updateComposition(row.regions.find(r=>r.id===state.selected));
+  const selectedRegion=row.regions.find(r=>r.id===state.selected);
+  updateAgePyramid(selectedRegion);
+  updatePolicy(row,selectedRegion);
+  updateLaborMarket(selectedRegion);
+  updateComposition(selectedRegion);
   updateEvolutionChart();
   updateComparison(row);
   updateGlobe();
 }
-function selectRegion(id){state.selected=id;updateRegion();updateAgePyramid(current().regions.find(r=>r.id===id));updateComposition(current().regions.find(r=>r.id===id));}
+function selectRegion(id){
+  state.selected=id;
+  const row=current();
+  const region=row.regions.find(r=>r.id===id);
+  updateRegion();
+  updateAgePyramid(region);
+  updatePolicy(row,region);
+  updateLaborMarket(region);
+  updateComposition(region);
+}
 
 function setConfigFromControls(){
   const numericKeys=Object.keys(DEFAULTS).filter(key=>key!=="scenario");

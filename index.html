@@ -11,7 +11,7 @@
     <div id="app">
       <header class="topbar">
         <a class="brand" href="#" aria-label="Equitas home"><span class="brand-mark">E</span><span>equitas<span class="brand-sub">HUMAN PROSPERITY SIMULATOR</span></span></a>
-        <div class="top-meta"><span class="live-dot"></span><span>ILLUSTRATIVE MODEL</span><span class="divider"></span><span id="model-year">2025</span><span class="version">MODEL 0.5</span></div>
+        <div class="top-meta"><span class="live-dot"></span><span>ILLUSTRATIVE MODEL</span><span class="divider"></span><span id="model-year">2025</span><span class="version">MODEL 0.8</span></div>
       </header>
       <main class="workspace">
         <aside class="control-panel panel">
@@ -230,7 +230,25 @@
             <div class="policy-row"><span>Redistribution capacity</span><strong id="policy-redistribution">45%</strong></div><div class="bar"><i id="bar-redistribution"></i></div>
             <div class="policy-row"><span>Collective bargaining</span><strong id="policy-bargaining">50%</strong></div><div class="bar"><i id="bar-bargaining"></i></div>
             <div class="policy-row"><span>Institutional legitimacy</span><strong id="policy-legitimacy">62%</strong></div><div class="bar"><i id="bar-legitimacy"></i></div>
+            <div class="policy-row"><span>Policy adoption probability</span><strong id="policy-change-probability">—</strong></div>
+            <div class="policy-row"><span>Policy implementation probability</span><strong id="policy-implementation-probability">—</strong></div>
+            <div class="policy-row"><span>Announced / implemented</span><strong id="policy-implementation-state">—</strong></div>
+            <div class="policy-row"><span>Implementation backlog</span><strong id="policy-implementation-backlog">—</strong></div>
+            <p class="fine-print">Probabilities are deterministic expected transition intensities, not event forecasts.</p>
             <div class="policy-event" id="policy-event"><span class="event-dot"></span><span>Awaiting simulation. Policy events will appear as the model evolves.</span></div>
+          </section>
+          <section class="panel labor-market-card">
+            <div class="eyebrow">WORKER–FIRM MATCHING</div>
+            <h2>Labor-market clearing</h2>
+            <p class="muted">Representative workers are matched to firm job capacity by sector. Values are synthetic model indices.</p>
+            <div class="region-stats">
+              <div><span>Worker-pool employment</span><strong id="labor-market-employment">—</strong></div>
+              <div><span>Unfilled vacancy rate</span><strong id="labor-market-vacancy">—</strong></div>
+              <div><span>Average wage index</span><strong id="labor-market-wage">—</strong></div>
+              <div><span>Regional employment</span><strong id="labor-market-regional-employment">—</strong></div>
+            </div>
+            <div id="labor-market-summary" class="sector-list"></div>
+            <p class="fine-print">The worker pool is a representative matching approximation, not a measured labor-market sample.</p>
           </section>
           <section class="panel sector-card">
             <div class="eyebrow">FIVE-SECTOR ECONOMY</div>
@@ -246,7 +264,7 @@
           <section class="panel note-card"><div class="eyebrow">MODEL TRANSPARENCY</div><p>Three synthetic economic archetypes · country choropleth only after WDI classification is loaded · five sectors · four household groups · annual accounting, 2025–2075.</p><a href="https://github.com/muhammad-wei/equitas" target="_blank" rel="noreferrer">Explore source & assumptions ↗</a></section>
         </aside>
       </main>
-      <footer class="footer"><span>EQUITAS RESEARCH PROTOTYPE</span><span>NOT A FORECAST · SOURCE-VERSIONED INPUTS · MODEL 0.5.0</span></footer>
+      <footer class="footer"><span>EQUITAS RESEARCH PROTOTYPE</span><span>NOT A FORECAST · SOURCE-VERSIONED INPUTS · MODEL 0.8.0</span></footer>
     </div>
     <script type="module" src="/src/main.js"></script>
   </body>
