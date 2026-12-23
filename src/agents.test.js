@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import { initializeRegionalAgents, stepRegionalAgents } from "./agents.js";
 
 const sectors = [
-  { id: "manufacturing", labor: 0.54, capital: 0.68, aiExposure: 0.44, robotExposure: 0.72, energy: 0.92, adoption: 0.18, capitalStock: 100 },
-  { id: "services", labor: 0.66, capital: 0.48, aiExposure: 0.78, robotExposure: 0.18, energy: 0.42, adoption: 0.12, capitalStock: 100 }
+  { id: "manufacturing", share: 0.5, labor: 0.54, capital: 0.68, aiExposure: 0.44, robotExposure: 0.72, energy: 0.92, adoption: 0.18, capitalStock: 100 },
+  { id: "services", share: 0.5, labor: 0.66, capital: 0.48, aiExposure: 0.78, robotExposure: 0.18, energy: 0.42, adoption: 0.12, capitalStock: 100 }
 ];
 const households = [
   { id: "lowWealth", populationShare: 0.5, wageShare: 0.2, mpc: 0.96 },
