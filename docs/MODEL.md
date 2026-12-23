@@ -1,6 +1,6 @@
 # Equitas model notes
 
-**Implementation:** 0.4.0 prototype  
+**Implementation:** 0.6.0 hybrid SD–ABM prototype  
 **Simulation horizon:** 2025–2075  
 **Time step:** one year  
 **Spatial resolution:** three synthetic economic archetypes  
@@ -10,7 +10,7 @@
 
 Equitas explores the conditional relationships between AI capability, physical automation, population, productive capacity, consumption, distribution and institutions. Version 0.4 advances the v0.3 sectoral model by introducing five sector accounts, four representative household groups, ownership allocation, government revenue and expenditure, public debt, and a demand-to-investment feedback.
 
-The current engine is a deterministic, reduced-form system-dynamics prototype written in JavaScript for the browser application. It is not yet a full agent-based model. Household groups and sectors are representative accounting cohorts, not individually simulated agents or firm populations.
+The current engine is a deterministic, reduced-form system-dynamics model with an initial bounded-rational agent layer, written in JavaScript for the browser application. Each region now advances representative household, worker, firm, capital-owner, government, labor-organization, financial-institution and automation agents annually. These are small computational representatives, not a statistically representative micro-population. Their behavioral coefficients remain synthetic assumptions; this is an early hybrid SD–ABM implementation, not a calibrated full-scale ABM.
 
 Every starting value and coefficient is synthetic and illustrative. Values labelled as GDP, income, consumption, capital, energy or welfare are internally consistent model indices only; they are not real currency, official national accounts, observed data or empirically estimated parameters.
 
@@ -184,11 +184,15 @@ The test suite checks:
 
 Passing these tests checks software and accounting properties. It does not validate coefficients, causal relationships, model structure or future outcomes.
 
-## 12. Important omissions and next stages
+## 12. Early agent layer and remaining omissions
+
+`src/agents.js` initializes deterministic representative agents in each region. Firm agents update automation investment, operating margins, retained earnings and relocation pressure; worker agents update skills, retraining and job security; household agents adjust labor participation, precautionary savings and marginal propensity to consume; capital owners update political influence and exit incentives. Government, labor-organization, financial-institution and automation-capacity agents maintain bounded state. Aggregates feed back into sector adoption, labor supply, bargaining, concentration, household consumption and demand. The layer is deliberately small and deterministic so it remains inspectable and reproducible. Agent counts and coefficients are synthetic computational abstractions, not estimates of actual population or firm counts.
+
+## 13. Important omissions and next stages
 
 Still not implemented:
 
-- Individual household, worker, firm, government, union, capital-owner and financial agents.
+- Demographically and economically calibrated micro-level household, worker, firm, government, union, capital-owner and financial agent populations; the current layer uses a small deterministic representative population.
 - Ten-sector extension and explicit international trade, capital flows and migration networks.
 - Task/occupation-level data and heterogeneous worker retraining/reemployment.
 - A complete national-accounts flow-of-funds system.
@@ -196,6 +200,7 @@ Still not implemented:
 - Real price formation, housing, credit and household balance sheets.
 - Physical energy, mineral, carbon, water and compute stock-flow models.
 - Shocks with duration/recovery and stochastic innovation.
+- Full agent negotiation, matching markets, endogenous firm entry/exit, price formation, debt/default dynamics and explicit agent-to-agent networks.
 - Factorial experiments, Monte Carlo, Latin-hypercube sampling, sensitivity analysis and uncertainty intervals.
 - Pareto-frontier comparison and user-defined welfare weights.
 - Historical calibration, back-testing, held-out validation, and a provenance-controlled real data pipeline.
@@ -203,7 +208,7 @@ Still not implemented:
 Do not use this prototype to rank real countries, recommend a particular tax or ownership regime, or forecast future prosperity. Its purpose is to make assumptions visible and allow conditional experiments that later versions can calibrate and test.
 
 
-## 13. Version 0.4 source-data calibration
+## 14. Version 0.4 source-data calibration
 
 The v0.4 importer (`scripts/fetch-world-bank-data.mjs`) acquires country metadata and 11 World Bank World Development Indicators (WDI) series, source ID 2. Most series are annual; the net-migration series is explicitly treated as a five-year reference estimate. The output schema is `equitas-wdi-snapshot-v1`. Null records and observation statuses are preserved; no imputation or interpolation is performed by the importer.
 
@@ -223,7 +228,7 @@ CO2 per capita is retained in calibration metadata for later ecological modeling
 
 The current output remains mixed calibrated/synthetic: AI capability and access, robotics, task exposure, five-sector output weights, four household-group weights, ownership allocation, taxes, transfers, policy response and most coefficients remain illustrative. Calibrated population and initial relative productivity do not validate the production or institutional equations.
 
-## 14. Version 0.4 scenario and uncertainty experiments
+## 15. Version 0.4 scenario and uncertainty experiments
 
 ### Pareto comparison
 
@@ -247,14 +252,14 @@ The robustness tool samples nine parameters over documented ranges using reprodu
 
 These runs represent parameter uncertainty only. They do not include stochastic innovation shocks, crisis events, agent heterogeneity, structural uncertainty or a probability model of the future. Percentiles must not be interpreted as forecasts or probabilities of a real-world outcome. A separate one-factor sensitivity function is also available for controlled parameter sweeps.
 
-## 15. Validation status after v0.4
+## 16. Validation status after v0.4
 
 Software tests now cover the WDI snapshot schema, duplicate/missing-data handling, coverage rejection, income-group mapping, calibrated cohort stocks, Pareto dominance directions, reproducible Latin-hypercube draws and one-factor sensitivity outputs.
 
 This validation remains structural and software-level. No official WDI snapshot is bundled by default, and the model has not yet been historically back-tested. The next research stage is to archive reviewed source vintages, compare initialization against independent totals, add age-specific fertility and life-table mortality sensitivity, and calibrate/back-test dynamic equations against held-out historical periods.
 
 
-## 16. Version 0.5 detailed demographic cohort flow
+## 17. Version 0.5 detailed demographic cohort flow
 
 When a UN WPP 2024 age-by-sex snapshot is supplied, the calibration adapter now retains all 21 source age bands (0–4 through 95–99 and 100+) instead of collapsing them immediately. Male and female counts are rescaled proportionally so that their combined initial population reconciles exactly to the corresponding WDI income-group population. The three broad child, working-age and older stocks used elsewhere in the economic model are derived from those detailed bands each year.
 
