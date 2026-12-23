@@ -175,7 +175,9 @@ test("regional hybrid model advances household, worker, firm and institutional a
       assert.ok(region.agentSummary.firmAutomation >= 0 && region.agentSummary.firmAutomation <= 1);
       for (const key of ["workerEmploymentRate", "workerVacancyRate", "workerWageIndex",
         "workerSearchIntensity", "groupEmploymentLowWealth", "groupEmploymentWorkers",
-        "groupEmploymentMiddle", "groupEmploymentOwners"]) {
+        "groupEmploymentMiddle", "groupEmploymentOwners", "policyCrisis", "coalitionSupport",
+        "implementationCost", "policyChangeProbability", "policyImplementationProbability",
+        "announcedPolicy", "implementedPolicy", "implementationBacklog"]) {
         assert.ok(Number.isFinite(region.agentSummary[key]), key + " should be finite");
         assert.ok(region.agentSummary[key] >= 0 && region.agentSummary[key] <= 1);
       }
@@ -245,4 +247,19 @@ test("labor scarcity and bargaining affect labor income distribution and realize
     baseline.at(-1).regions[0].laborShare,
     lowBargaining.at(-1).regions[0].laborShare
   );
+});
+
+
+test("government keeps policy adoption, announcement and implementation as separate states", () => {
+  for (const row of runSimulation(DEFAULTS)) {
+    for (const region of row.regions) {
+      const government = region.agents.government;
+      assert.ok(government.policyChangeProbability >= 0 && government.policyChangeProbability <= 1);
+      assert.ok(government.policyImplementationProbability >= 0 && government.policyImplementationProbability <= 1);
+      assert.ok(government.announcedPolicy >= 0 && government.announcedPolicy <= 1);
+      assert.ok(government.implementedPolicy >= 0 && government.implementedPolicy <= 1);
+      assert.ok(government.implementationBacklog >= 0 && government.implementationBacklog <= 1);
+      assert.ok(government.implementedPolicy <= government.announcedPolicy + 1e-10);
+    }
+  }
 });

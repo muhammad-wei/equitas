@@ -4,7 +4,7 @@ Equitas is an exploratory simulator for studying how AI, robotics, population ch
 
 ## Current implementation
 
-**Prototype 0.7** is a browser-based, deterministic hybrid system-dynamics and early agent-based demonstration model. It advances the earlier Earth monitor with:
+**Prototype 0.8** is a browser-based, deterministic hybrid system-dynamics and early agent-based demonstration model. It advances the earlier Earth monitor with:
 
 - A recognizable 3D Earth with a locally generated, offline surface texture, Natural Earth country boundaries, archetype markers and a year-by-year simulation timeline. Country polygons stay neutral until a source snapshot provides the country income-group classification.
 - Three economic archetypes: high-income (HIC), upper-middle-income (UMC), and low-/lower-middle-income (LIC/LMC) groups when a WDI snapshot is loaded; otherwise illustrative synthetic starting categories.
@@ -12,6 +12,7 @@ Equitas is an exploratory simulator for studying how AI, robotics, population ch
 - Four representative household groups with modeled labor/capital income, taxes, UBI, consumption, median and bottom-quintile consumption, and a poverty proxy.
 - A deterministic bounded-rational agent layer for representative households, workers, firms, capital owners, government, labor organizations, financial institutions, and sectoral automation capacity. Agent decisions feed back into adoption, labor participation, bargaining, capital concentration, consumption, and demand; regional aggregates are weighted by household population shares and sector/owner exposure.
 - A representative labor market that matches workers to firm vacancies using skill, search intensity, reservation wages and firm pay offers. Wage and employment outcomes feed household-group labor income, sector staffing and realized labor share.
+- Government policy adoption and implementation are modeled separately: crisis, coalition support, labor organization, lobbying and capital-exit pressure affect policy change probability, while administrative and fiscal capacity constrain implementation and create a visible policy backlog.
 - Explicit employee, public and private ownership allocation of automation gains.
 - Regional government revenue, expenditure, fiscal balance and debt stocks.
 - Energy availability constraints and consumption-to-demand-to-investment-to-capital feedback.

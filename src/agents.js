@@ -73,7 +73,17 @@ export function initializeRegionalAgents(region, sectors, householdGroups) {
       { id: `${region.id}:owner-institutional`, wealth: 0.95, riskTolerance: 0.62, mobility: 0.72, politicalInfluence: 0.72 },
       { id: `${region.id}:owner-employee-fund`, wealth: 0.32, riskTolerance: 0.38, mobility: 0.12, politicalInfluence: 0.22 }
     ],
-    government: { legitimacy: 0.62, fiscalCapacity: 0.68, administrativeCapacity: 0.64, policyLag: 0 },
+    government: {
+      legitimacy: 0.62,
+      fiscalCapacity: 0.68,
+      administrativeCapacity: 0.64,
+      policyLag: 0,
+      announcedPolicy: 0.45,
+      implementedPolicy: 0.45,
+      policyChangeProbability: 0.5,
+      policyImplementationProbability: 0.55,
+      implementationBacklog: 0
+    },
     laborOrganization: { density: 0.5, organizingCapacity: 0.48, bargainingPower: 0.5 },
     financialInstitution: { creditCapacity: 0.68, riskAppetite: 0.52, lendingStandard: 0.45 },
     automation: sectors.map(sector => ({
@@ -424,12 +434,80 @@ export function stepRegionalAgents(previous, context) {
     laborOrganization.density * (0.65 + laborOrganization.organizingCapacity * 0.35)
   );
 
+  const householdPoliticalParticipation = weightedMean(
+    households,
+    household => household.politicalParticipation,
+    household => household.populationWeight
+  );
+  const capitalExitPressure = weightedMean(
+    capitalOwners, owner => owner.exitIncentive, owner => owner.wealth
+  );
+  const lobbyingPressure = weightedMean(
+    capitalOwners, owner => owner.politicalInfluence, owner => owner.wealth
+  );
+  const unemploymentPressure = clamp(
+    context.unemploymentRate ?? (1 - laborMarket.employmentRate)
+  );
+  const policyCrisis = clamp(
+    unemploymentPressure * 0.50 +
+    (context.inequality ?? 0.5) * 0.30 +
+    (1 - (context.energyAvailability ?? 1)) * 0.20
+  );
+  const organizationPower = clamp(
+    laborOrganization.bargainingPower * 0.55 +
+    householdPoliticalParticipation * 0.45
+  );
+  const legitimacyLoss = clamp(1 - (context.legitimacy ?? previous.government.legitimacy));
+  const coalitionSupport = clamp(
+    laborOrganization.density * 0.35 +
+    householdPoliticalParticipation * 0.35 +
+    config.redistribution / 100 * 0.30
+  );
+  const implementationCost = clamp(
+    config.institutionalLag / 25 * 0.18 +
+    (1 - previous.government.administrativeCapacity) * 0.42 +
+    (1 - previous.government.fiscalCapacity) * 0.40
+  );
+  const policyLogit =
+    -0.60 +
+    policyCrisis * 1.10 +
+    organizationPower * 0.80 +
+    legitimacyLoss * 0.75 +
+    coalitionSupport * 0.90 -
+    lobbyingPressure * 0.80 -
+    capitalExitPressure * 0.65 -
+    implementationCost * 0.70;
+  const policyChangeProbability = clamp(1 / (1 + Math.exp(-policyLogit)));
+  const policyImplementationProbability = clamp(
+    previous.government.administrativeCapacity *
+    (0.55 + previous.government.fiscalCapacity * 0.45) *
+    (1 - implementationCost * 0.35)
+  );
+  const policyTarget = clamp(config.redistribution / 100);
+  const priorAnnouncement = previous.government.announcedPolicy ?? 0.45;
+  const priorImplementation = previous.government.implementedPolicy ?? 0.45;
+  const announcedPolicy = clamp(
+    priorAnnouncement + (policyTarget - priorAnnouncement) * policyChangeProbability * 0.08
+  );
+  const implementedPolicy = clamp(
+    priorImplementation +
+    (announcedPolicy - priorImplementation) *
+    policyImplementationProbability / Math.max(2, config.institutionalLag)
+  );
   const government = {
     ...previous.government,
     legitimacy: clamp(previous.government.legitimacy +
       (context.legitimacy ?? previous.government.legitimacy) * 0.025 -
       displacement * 0.012),
     policyLag: Math.max(1, config.institutionalLag),
+    policyCrisis,
+    coalitionSupport,
+    implementationCost,
+    policyChangeProbability,
+    policyImplementationProbability,
+    announcedPolicy,
+    implementedPolicy,
+    implementationBacklog: Math.max(0, announcedPolicy - implementedPolicy),
     fiscalCapacity: clamp(previous.government.fiscalCapacity + (capacityUtilization - 0.82) * 0.012)
   };
   const financialInstitution = {
@@ -456,15 +534,12 @@ export function stepRegionalAgents(previous, context) {
   const householdMpc = weightedMean(households, household => household.mpc, household => household.populationWeight);
   const laborParticipation = weightedMean(households, household => household.laborParticipation, household => household.populationWeight);
   const householdTraining = weightedMean(households, household => household.training, household => household.populationWeight);
-  const householdPoliticalParticipation = weightedMean(households, household => household.politicalParticipation, household => household.populationWeight);
   const firmAutomation = weightedMean(firms, firm => firm.automation, firmWeight);
   const firmRetention = weightedMean(firms, firm => firm.retainedEarnings, firmWeight);
   const firmProductivity = weightedMean(firms, firm => firm.productivity, firmWeight);
   const firmLaborDemand = weightedMean(firms, firm => firm.laborDemand, firmWeight);
   const firmResearchInvestment = weightedMean(firms, firm => firm.researchInvestment, firmWeight);
   const workerWageIndex = laborMarket.wageIndex;
-  const capitalExitPressure = weightedMean(capitalOwners, owner => owner.exitIncentive, owner => owner.wealth);
-  const lobbyingPressure = weightedMean(capitalOwners, owner => owner.politicalInfluence, owner => owner.wealth);
   const ownerRelocation = weightedMean(capitalOwners, owner => owner.relocatedCapital, owner => owner.wealth);
   const workerSkill = weightedMean(
     workers,
@@ -502,6 +577,14 @@ export function stepRegionalAgents(previous, context) {
       lobbyingPressure,
       bargainingPower: laborOrganization.bargainingPower,
       governmentLegitimacy: government.legitimacy,
+      policyCrisis: government.policyCrisis,
+      coalitionSupport: government.coalitionSupport,
+      implementationCost: government.implementationCost,
+      policyChangeProbability: government.policyChangeProbability,
+      policyImplementationProbability: government.policyImplementationProbability,
+      announcedPolicy: government.announcedPolicy,
+      implementedPolicy: government.implementedPolicy,
+      implementationBacklog: government.implementationBacklog,
       ownerRelocation,
       creditCapacity: financialInstitution.creditCapacity,
       averageProfit,

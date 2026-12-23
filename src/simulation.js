@@ -354,7 +354,10 @@ function calculateRegion(region, config, annualFlows) {
     energyAvailability: region.energyAvailability ?? 1,
     laborSupply: baseLaborSupply,
     capacityUtilization: region.capacityUtilization ?? 0.82,
-    legitimacy: (region.legitimacy ?? 62) / 100
+    legitimacy: (region.legitimacy ?? 62) / 100,
+    inequality: region.inequality ?? 0.5,
+    unemploymentRate: region.unemploymentRate ?? 0,
+    energyAvailability: region.energyAvailability ?? 1
   });
   const agentAggregates = agentStep.aggregates;
   for (const item of sectorPotential) {
@@ -606,9 +609,20 @@ export function runSimulation(inputConfig = DEFAULTS, options = {}) {
       );
       const capture = clamp(config.lobbyingIntensity / 100 * 0.55 + config.capitalMobility / 100 * 0.25);
       const targetRedistribution = clamp(0.18 + pressure * 0.72 - capture * 0.30);
-      redistribution += (targetRedistribution - redistribution) / Math.max(3, config.institutionalLag);
+      const policyChangeProbability = weightedMean(
+        regions,
+        region => region.agentAggregates?.policyChangeProbability ?? 0.5
+      );
+      const policyImplementationProbability = weightedMean(
+        regions,
+        region => region.agentAggregates?.policyImplementationProbability ?? 0.55
+      );
+      const effectivePolicyResponse = policyChangeProbability * policyImplementationProbability;
+      redistribution += (targetRedistribution - redistribution) /
+        Math.max(3, config.institutionalLag) * effectivePolicyResponse;
       const targetUnion = clamp(config.bargaining / 100 + pressure * 0.16 - capture * 0.08);
-      unionDensity += (targetUnion - unionDensity) / Math.max(3, config.institutionalLag * 1.2);
+      unionDensity += (targetUnion - unionDensity) /
+        Math.max(3, config.institutionalLag * 1.2) * effectivePolicyResponse;
       const governmentLegitimacy = weightedMean(
         regions,
         region => region.agentAggregates?.governmentLegitimacy ?? 0.62
@@ -640,7 +654,8 @@ export function runSimulation(inputConfig = DEFAULTS, options = {}) {
           capitalTaxEffective: clamp(
             region.capitalTaxEffective + (
               config.capitalTax + redistribution * 9 - config.capitalMobility * 0.025 - region.capitalTaxEffective
-            ) / Math.max(2, config.institutionalLag),
+            ) / Math.max(2, config.institutionalLag) *
+            (region.agentAggregates?.policyImplementationProbability ?? 0.55),
             0,
             65
           ),

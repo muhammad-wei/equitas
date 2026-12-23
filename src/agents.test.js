@@ -123,3 +123,41 @@ test("household-group employment and labor-income shares reconcile to the matche
   assert.ok(employment.every(value => value >= 0 && value <= 1));
   assert.ok(Math.abs(incomeShares.reduce((total, value) => total + value, 0) - 1) < 1e-10);
 });
+
+
+test("political crisis and organized coalition pressure raise policy adoption probability", () => {
+  const initial = initializeRegionalAgents({ id: "test" }, sectors, households);
+  const stable = stepRegionalAgents(initial, {
+    ...context, legitimacy: 0.95, unemploymentRate: 0.02, inequality: 0.25, energyAvailability: 1
+  }).aggregates.policyChangeProbability;
+  const crisis = stepRegionalAgents(initial, {
+    ...context, legitimacy: 0.15, unemploymentRate: 0.65, inequality: 0.80, energyAvailability: 0.55
+  }).aggregates.policyChangeProbability;
+  assert.ok(crisis > stable);
+});
+
+test("lobbying and capital exit pressure reduce policy adoption probability", () => {
+  const initial = initializeRegionalAgents({ id: "test" }, sectors, households);
+  const open = stepRegionalAgents(initial, {
+    ...context, config: { ...config, lobbyingIntensity: 5, capitalMobility: 5, capitalTax: 8 }
+  }).aggregates.policyChangeProbability;
+  const captured = stepRegionalAgents(initial, {
+    ...context, config: { ...config, lobbyingIntensity: 95, capitalMobility: 95, capitalTax: 55 }
+  }).aggregates.policyChangeProbability;
+  assert.ok(open > captured);
+});
+
+test("administrative and fiscal capacity constrain policy implementation separately from adoption", () => {
+  const initial = initializeRegionalAgents({ id: "test" }, sectors, households);
+  const strongCapacity = {
+    ...initial,
+    government: { ...initial.government, administrativeCapacity: 0.95, fiscalCapacity: 0.95 }
+  };
+  const weakCapacity = {
+    ...initial,
+    government: { ...initial.government, administrativeCapacity: 0.20, fiscalCapacity: 0.20 }
+  };
+  const strong = stepRegionalAgents(strongCapacity, context).aggregates.policyImplementationProbability;
+  const weak = stepRegionalAgents(weakCapacity, context).aggregates.policyImplementationProbability;
+  assert.ok(strong > weak);
+});
