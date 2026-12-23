@@ -167,6 +167,10 @@ test("regional hybrid model advances household, worker, firm and institutional a
       assert.ok(Number.isFinite(region.agentSummary.bargainingPower));
       assert.ok(Number.isFinite(region.agentSummary.governmentLegitimacy));
       assert.ok(region.agentSummary.governmentLegitimacy >= 0 && region.agentSummary.governmentLegitimacy <= 1);
+      for (const key of ["householdTraining", "householdPoliticalParticipation", "firmProductivity",
+        "firmLaborDemand", "firmResearchInvestment", "workerWageIndex", "ownerRelocation"]) {
+        assert.ok(Number.isFinite(region.agentSummary[key]), key + " should be finite");
+      }
       assert.ok(region.agentSummary.householdMpc >= 0 && region.agentSummary.householdMpc <= 1);
       assert.ok(region.agentSummary.firmAutomation >= 0 && region.agentSummary.firmAutomation <= 1);
       assert.ok(region.agents.households.length >= 4);
