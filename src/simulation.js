@@ -333,7 +333,7 @@ function accountHouseholds(region, config, accounts) {
   };
 }
 
-function calculateRegion(region, config, annualFlows) {function calculateRegion(region, config, annualFlows) {
+function calculateRegion(region, config, annualFlows) {
   const population = Math.max(0.001, region.population);
   const workingAgeShare = region.age.working / population;
   const dependencyRatio = safeRatio(region.age.children + region.age.older, region.age.working, 0);
