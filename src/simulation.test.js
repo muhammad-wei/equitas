@@ -173,6 +173,17 @@ test("regional hybrid model advances household, worker, firm and institutional a
       }
       assert.ok(region.agentSummary.householdMpc >= 0 && region.agentSummary.householdMpc <= 1);
       assert.ok(region.agentSummary.firmAutomation >= 0 && region.agentSummary.firmAutomation <= 1);
+      for (const key of ["workerEmploymentRate", "workerVacancyRate", "workerWageIndex",
+        "workerSearchIntensity", "groupEmploymentLowWealth", "groupEmploymentWorkers",
+        "groupEmploymentMiddle", "groupEmploymentOwners"]) {
+        assert.ok(Number.isFinite(region.agentSummary[key]), key + " should be finite");
+        assert.ok(region.agentSummary[key] >= 0 && region.agentSummary[key] <= 1);
+      }
+      assert.ok(region.laborMarket);
+      assert.ok(region.laborMarket.employmentRate >= 0 && region.laborMarket.employmentRate <= 1);
+      assert.ok(Math.abs(
+        Object.values(region.laborMarket.groupLaborIncomeShares).reduce((total, value) => total + value, 0) - 1
+      ) < 1e-8);
       assert.ok(region.agents.households.length >= 4);
       assert.ok(region.agents.workers.length >= 5);
       assert.ok(region.agents.firms.length >= 5);
@@ -195,5 +206,43 @@ test("agent-mediated household and firm decisions influence regional outcomes", 
   assert.notEqual(
     baseline.at(-1).regions[0].medianConsumption,
     concentrated.at(-1).regions[0].medianConsumption
+  );
+});
+
+
+test("regional labor matching reconciles employment, wages, firm vacancies and household income shares", () => {
+  for (const row of runSimulation(DEFAULTS)) {
+    for (const region of row.regions) {
+      const labor = region.laborMarket;
+      assert.ok(region.employed <= region.laborDemand + 1e-8);
+      assert.ok(region.employmentRatio >= 0 && region.employmentRatio <= 1);
+      assert.ok(region.unemploymentRate >= 0 && region.unemploymentRate <= 1);
+      assert.ok(Math.abs(region.employmentRatio + region.unemploymentRate - 1) < 1e-10);
+      assert.ok(labor.totalEmployment <= labor.totalSupply + 1e-9);
+      assert.ok(labor.totalWageBill >= 0);
+      for (const sector of region.sectors) {
+        assert.ok(sector.employmentRate >= 0 && sector.employmentRate <= 1);
+        assert.ok(sector.laborFulfillmentRate >= 0 && sector.laborFulfillmentRate <= 1);
+        assert.ok(sector.vacancyRate >= 0 && sector.vacancyRate <= 1);
+      }
+      for (const group of region.households) {
+        assert.ok(group.employmentRate >= 0 && group.employmentRate <= 1);
+        assert.ok(group.laborIncomeShare >= 0 && group.laborIncomeShare <= 1);
+      }
+    }
+  }
+});
+
+test("labor scarcity and bargaining affect labor income distribution and realized labor share", () => {
+  const baseline = runSimulation(DEFAULTS);
+  const lowBargaining = runSimulation({ ...DEFAULTS, bargaining: 0 });
+  const highBargaining = runSimulation({ ...DEFAULTS, bargaining: 95 });
+  assert.notEqual(
+    lowBargaining.at(-1).regions[0].laborMarket.wageIndex,
+    highBargaining.at(-1).regions[0].laborMarket.wageIndex
+  );
+  assert.notEqual(
+    baseline.at(-1).regions[0].laborShare,
+    lowBargaining.at(-1).regions[0].laborShare
   );
 });

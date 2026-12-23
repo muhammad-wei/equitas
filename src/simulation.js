@@ -196,7 +196,10 @@ function createInitialRegions(config, regionSeeds = REGION_SEEDS) {
 }
 
 function accountHouseholds(region, config, accounts) {
-  const wageShares = HOUSEHOLD_GROUPS.map(group => group.wageShare);
+  const wageShares = HOUSEHOLD_GROUPS.map(group => {
+    const matchedShare = accounts.groupLaborIncomeShares?.[group.id];
+    return Number.isFinite(matchedShare) ? matchedShare : group.wageShare;
+  });
   const employeeShares = HOUSEHOLD_GROUPS.map(group => group.employeeShare);
   const capitalShares = HOUSEHOLD_GROUPS.map(group => group.capitalShare);
   const population = Math.max(0.001, region.population);
@@ -242,6 +245,9 @@ function accountHouseholds(region, config, accounts) {
       mpc,
       taxPerPerson,
       ubiPerPerson,
+      employmentRate: accounts.groupEmploymentRates?.[group.id] ?? 1,
+      laborIncomeShare: wageShares[i],
+      wageIndex: accounts.groupWageIndices?.[group.id] ?? 0,
       serviceAccess: clamp(config.publicServices / 30 * (group.populationShare > 0.3 ? 1.12 : 0.9))
     };
   });
@@ -357,7 +363,7 @@ function calculateRegion(region, config, annualFlows) {
     item.adoption = clamp(item.adoption * 0.72 + firmAdoption * 0.28);
     item.firmProductivity = weightedMean(sectorFirms, firm => firm.productivity, firm => firm.marketShare);
   }
-  laborSupply *= 0.90 + agentAggregates.laborParticipation * 0.20;
+  laborSupply *= 0.92 + agentAggregates.laborParticipation * 0.08;
   const automation = mean(sectorPotential, item => item.adoption * item.sector.share);
   const unionDensity = clamp(
     (region.unionDensity + (config.bargaining / 100 - region.unionDensity) / Math.max(2, config.institutionalLag)) * 0.82 +
@@ -390,22 +396,27 @@ function calculateRegion(region, config, annualFlows) {
 
   const expectedWorkers = sum(sectorPotential, item => {
     const sector = item.sector;
-    const sectorFirms = agentStep.state.firms.filter(firm => firm.sectorId === sector.id);
-    const firmLaborDemand = weightedMean(
-      sectorFirms,
-      firm => firm.laborDemand,
-      firm => firm.marketShare
-    );
-    sector.laborDemand = sector.baseWorkers * clamp(firmLaborDemand, 0.18, 1.12);
+    const market = agentStep.laborMarket.sectors[sector.id];
+    const demandRatio = clamp(market?.demandRatio ?? 0, 0, 1.12);
+    sector.laborDemand = sector.baseWorkers * demandRatio;
+    sector.employmentRatio = clamp(market?.employmentRate ?? 0);
+    sector.laborFulfillmentRate = clamp(market?.fulfillmentRate ?? 1);
+    sector.vacancyRate = clamp(market?.vacancyRate ?? 0);
+    item.laborMarket = market;
     return sector.laborDemand;
   });
-  const employed = Math.min(laborSupply, expectedWorkers);
+  const employed = Math.min(
+    laborSupply,
+    sum(sectorPotential, item => item.sector.baseWorkers * item.sector.employmentRatio)
+  );
   const employmentRate = clamp(safeRatio(employed, laborSupply, 1));
+  const wageIndexFactor = clamp(agentAggregates.workerWageIndex / 0.62, 0.85, 1.15);
+  const effectiveLaborShare = clamp(laborShare * employmentRate * wageIndexFactor, 0.08, 0.82);
   const sectorOutput = [];
   let preliminaryEnergyDemand = 0;
   for (const item of sectorPotential) {
     const sector = item.sector;
-    const laborRatio = clamp(safeRatio(employed, Math.max(0.001, expectedWorkers), 1), 0.55, 1);
+    const laborRatio = clamp(sector.laborFulfillmentRate, 0.55, 1);
     const capitalRatio = Math.max(0.25, safeRatio(sector.capitalStock, sector.baseCapital, 1));
     const automationBoost = 1 + item.adoption * aiAccess * (0.08 + sector.complementarity * 0.18);
     const output = sector.baseOutput *
@@ -416,7 +427,12 @@ function calculateRegion(region, config, annualFlows) {
       automationBoost;
     const energyUse = output * sector.energy * (sector.energyScale ?? 1) * (1 + item.adoption * 0.16);
     preliminaryEnergyDemand += energyUse;
-    sectorOutput.push({ sector, output, energyUse, adoption: item.adoption, feasibility: item.feasibility });
+    sectorOutput.push({
+      sector, output, energyUse, adoption: item.adoption, feasibility: item.feasibility,
+      employmentRate: sector.employmentRatio,
+      laborFulfillmentRate: sector.laborFulfillmentRate,
+      vacancyRate: sector.vacancyRate
+    });
   }
 
   const baselineOutput = sum(region.sectors, sector => sector.baseOutput);
@@ -439,9 +455,14 @@ function calculateRegion(region, config, annualFlows) {
   const automationSurplus = gdp * automation * 0.11;
   const employeeIncome = automationSurplus * employeeOwnership;
   const publicFundIncome = automationSurplus * publicOwnership;
-  const privateCapitalIncome = automationSurplus * privateOwnership + gdp * Math.max(0, 1 - laborShare) * 0.40;
-  const laborIncome = gdp * laborShare;
-  const accounts = { gdp, automation, laborIncome, employeeIncome, publicFundIncome, privateCapitalIncome };
+  const privateCapitalIncome = automationSurplus * privateOwnership + gdp * Math.max(0, 1 - effectiveLaborShare) * 0.40;
+  const laborIncome = gdp * effectiveLaborShare;
+  const accounts = {
+    gdp, automation, laborIncome, employeeIncome, publicFundIncome, privateCapitalIncome,
+    groupLaborIncomeShares: agentStep.laborMarket.groupLaborIncomeShares,
+    groupEmploymentRates: agentStep.laborMarket.groupEmploymentRates,
+    groupWageIndices: agentStep.laborMarket.groupWageIndices
+  };
   const agentConfig = { ...config, consumptionPropensity: clamp(config.consumptionPropensity * agentAggregates.householdMpc / 0.78, 20, 110) };
   const householdAccounts = accountHouseholds(region, agentConfig, accounts);
   const outputPerCapita = safeRatio(gdp, population, 0);
@@ -471,6 +492,7 @@ function calculateRegion(region, config, annualFlows) {
   return {
     ...region,
     agents: agentStep.state,
+    laborMarket: agentStep.laborMarket,
     agentAggregates,
     age: { ...region.age },
     ageBands: region.ageBands?.map(band => ({ ...band })) ?? null,
@@ -490,7 +512,8 @@ function calculateRegion(region, config, annualFlows) {
     outputIndex,
     perCapitaOutput: outputPerCapita,
     capitalConcentration,
-    laborShare,
+    laborShare: effectiveLaborShare,
+    laborShareTarget: laborShare,
     inequality,
     prosperity,
     energy: energyPressure,
@@ -534,6 +557,9 @@ function calculateRegion(region, config, annualFlows) {
       output: item.output,
       outputShare: safeRatio(item.output, gdp, 0),
       laborDemand: item.sector.laborDemand,
+      employmentRate: item.employmentRate,
+      laborFulfillmentRate: item.laborFulfillmentRate,
+      vacancyRate: item.vacancyRate,
       automationAdoption: item.adoption,
       technicalFeasibility: item.feasibility,
       energyUse: item.energyUse,
@@ -697,6 +723,13 @@ export function runSimulation(inputConfig = DEFAULTS, options = {}) {
         age: { ...region.age },
         sectors: region.sectors.map(sector => ({ ...sector })),
         households: region.households.map(group => ({ ...group })),
+        laborMarket: region.laborMarket ? {
+          ...region.laborMarket,
+          sectors: { ...region.laborMarket.sectors },
+          groupEmploymentRates: { ...region.laborMarket.groupEmploymentRates },
+          groupLaborIncomeShares: { ...region.laborMarket.groupLaborIncomeShares },
+          groupWageIndices: { ...region.laborMarket.groupWageIndices }
+        } : null,
         agentSummary: region.agentAggregates ? { ...region.agentAggregates } : null
       }))
     };

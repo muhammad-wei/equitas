@@ -474,6 +474,10 @@ function exportCSV(){
         employment_rate:[region.employmentRatio,"share"],
         unemployment_rate:[region.unemploymentRate,"share"],
         labor_share:[region.laborShare,"share"],
+        labor_share_target:[region.laborShareTarget,"share"],
+        labor_market_employment_rate:[region.laborMarket?.employmentRate ?? "","share"],
+        labor_market_vacancy_rate:[region.laborMarket?.vacancyRate ?? "","share"],
+        labor_market_wage_index:[region.laborMarket?.wageIndex ?? "","0-1"],
         capital_concentration:[region.capitalConcentration,"0-1"],
         employee_ownership:[region.employeeOwnership,"percent"],
         public_ownership:[region.publicOwnership,"percent"],
@@ -500,6 +504,13 @@ function exportCSV(){
         agent_credit_capacity:[region.agentSummary?.creditCapacity ?? "","share"],
         agent_worker_skill:[region.agentSummary?.workerSkill ?? "","share"],
         agent_worker_displacement:[region.agentSummary?.displacement ?? "","share"],
+        agent_worker_employment_rate:[region.agentSummary?.workerEmploymentRate ?? "","share"],
+        agent_worker_vacancy_rate:[region.agentSummary?.workerVacancyRate ?? "","share"],
+        agent_worker_search_intensity:[region.agentSummary?.workerSearchIntensity ?? "","share"],
+        agent_group_employment_low_wealth:[region.agentSummary?.groupEmploymentLowWealth ?? "","share"],
+        agent_group_employment_workers:[region.agentSummary?.groupEmploymentWorkers ?? "","share"],
+        agent_group_employment_middle:[region.agentSummary?.groupEmploymentMiddle ?? "","share"],
+        agent_group_employment_owners:[region.agentSummary?.groupEmploymentOwners ?? "","share"],
         agent_household_training:[region.agentSummary?.householdTraining ?? "","share"],
         agent_household_political_participation:[region.agentSummary?.householdPoliticalParticipation ?? "","share"],
         agent_firm_productivity:[region.agentSummary?.firmProductivity ?? "","relative-index"],
@@ -519,6 +530,9 @@ function exportCSV(){
       for(const sector of region.sectors){
         append(yearRow.year,region,"sector_output",sector.output,"synthetic-output-index",region.id,sector.id);
         append(yearRow.year,region,"sector_automation_adoption",sector.automationAdoption,"share",region.id,sector.id);
+        append(yearRow.year,region,"sector_employment_rate",sector.employmentRate,"share",region.id,sector.id);
+        append(yearRow.year,region,"sector_labor_fulfillment",sector.laborFulfillmentRate,"share",region.id,sector.id);
+        append(yearRow.year,region,"sector_job_vacancy_rate",sector.vacancyRate,"share",region.id,sector.id);
         append(yearRow.year,region,"sector_technical_feasibility",sector.technicalFeasibility,"share",region.id,sector.id);
         append(yearRow.year,region,"sector_energy_use",sector.energyUse,"synthetic-energy-index",region.id,sector.id);
         append(yearRow.year,region,"sector_capital_stock",sector.capitalStock,"synthetic-capital-index",region.id,sector.id);
@@ -528,6 +542,9 @@ function exportCSV(){
         append(yearRow.year,region,"household_disposable_income_per_person",group.disposableIncomeIndex,"synthetic-income-index",region.id,"",group.id);
         append(yearRow.year,region,"household_consumption_per_person",group.consumptionIndex,"synthetic-consumption-index",region.id,"",group.id);
         append(yearRow.year,region,"household_service_access",group.serviceAccess,"share",region.id,"",group.id);
+        append(yearRow.year,region,"household_employment_rate",group.employmentRate,"share",region.id,"",group.id);
+        append(yearRow.year,region,"household_labor_income_share",group.laborIncomeShare,"share",region.id,"",group.id);
+        append(yearRow.year,region,"household_wage_index",group.wageIndex,"relative-index",region.id,"",group.id);
       }
     }
   }

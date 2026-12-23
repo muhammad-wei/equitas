@@ -26,7 +26,7 @@ test("initializes all eight SPEC agent categories with stable identities", () =>
     assert.ok(state[key], key + " agent category missing");
   }
   assert.equal(state.firms.length, sectors.length * 2);
-  assert.equal(state.workers.length, sectors.length * 3);
+  assert.equal(state.workers.length, sectors.length * households.length);
   assert.equal(state.households.length, households.length * 3);
 });
 
@@ -75,4 +75,51 @@ test("higher displacement pressure strengthens organizing response", () => {
     ...context, config: { ...config, taskSubstitution: 0.95 }
   }).aggregates.bargainingPower;
   assert.ok(high >= low);
+});
+
+
+test("labor market matches weighted workers to firm vacancies without over-allocating", () => {
+  const initial = initializeRegionalAgents({ id: "test" }, sectors, households);
+  const result = stepRegionalAgents(initial, context);
+  const market = result.laborMarket;
+  assert.ok(market.employmentRate >= 0 && market.employmentRate <= 1);
+  assert.ok(market.vacancyRate >= 0 && market.vacancyRate <= 1);
+  assert.ok(market.wageIndex >= 0 && market.wageIndex <= 1);
+  for (const sector of sectors) {
+    const sectorMarket = market.sectors[sector.id];
+    assert.ok(sectorMarket.employmentRate >= 0 && sectorMarket.employmentRate <= 1);
+    assert.ok(sectorMarket.fulfillmentRate >= 0 && sectorMarket.fulfillmentRate <= 1);
+    assert.ok(sectorMarket.vacancyRate >= 0 && sectorMarket.vacancyRate <= 1);
+  }
+  for (const worker of result.state.workers) {
+    assert.ok(worker.employment >= 0 && worker.employment <= 1);
+    assert.ok(worker.searchIntensity >= 0 && worker.searchIntensity <= 1);
+    assert.ok(worker.wage >= 0 && worker.wage <= 1.8);
+  }
+  for (const sector of sectors) {
+    const firms = result.state.firms.filter(firm => firm.sectorId === sector.id);
+    assert.ok(Math.abs(firms.reduce((total, firm) => total + firm.marketShare, 0) - 1) < 1e-10);
+    assert.ok(firms.every(firm => firm.workersHired <= firm.marketShare * firm.laborDemand + 1e-9));
+  }
+});
+
+test("higher collective bargaining power raises matched wage offers", () => {
+  const initial = initializeRegionalAgents({ id: "test" }, sectors, households);
+  const weak = stepRegionalAgents(initial, context).laborMarket.wageIndex;
+  const strongState = {
+    ...initial,
+    laborOrganization: { ...initial.laborOrganization, density: 0.95, bargainingPower: 0.95 }
+  };
+  const strong = stepRegionalAgents(strongState, context).laborMarket.wageIndex;
+  assert.ok(strong > weak);
+});
+
+test("household-group employment and labor-income shares reconcile to the matched worker pool", () => {
+  const initial = initializeRegionalAgents({ id: "test" }, sectors, households);
+  const { laborMarket } = stepRegionalAgents(initial, context);
+  const employment = Object.values(laborMarket.groupEmploymentRates);
+  const incomeShares = Object.values(laborMarket.groupLaborIncomeShares);
+  assert.equal(employment.length, households.length);
+  assert.ok(employment.every(value => value >= 0 && value <= 1));
+  assert.ok(Math.abs(incomeShares.reduce((total, value) => total + value, 0) - 1) < 1e-10);
 });
