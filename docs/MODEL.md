@@ -8,7 +8,7 @@
 
 ## 1. What this implementation is
 
-Equitas explores the conditional relationships between AI capability, physical automation, population, productive capacity, consumption, distribution and institutions. Version 0.4 advances the v0.3 sectoral model by introducing five sector accounts, four representative household groups, ownership allocation, government revenue and expenditure, public debt, and a demand-to-investment feedback.
+Equitas explores the conditional relationships between AI capability, physical automation, population, productive capacity, consumption, distribution and institutions. The v0.5 line introduced five sector accounts, four representative household groups, ownership allocation, government revenue and expenditure, public debt, and a demand-to-investment feedback.
 
 The current engine is a deterministic, reduced-form system-dynamics model with an initial bounded-rational agent layer, written in JavaScript for the browser application. Each region now advances representative household, worker, firm, capital-owner, government, labor-organization, financial-institution and automation agents annually. These are small computational representatives, not a statistically representative micro-population. Their behavioral coefficients remain synthetic assumptions; this is an early hybrid SD–ABM implementation, not a calibrated full-scale ABM.
 
@@ -98,7 +98,7 @@ Public-service benefits are reported as service-access proxies and are not added
 
 The automation surplus is allocated explicitly among employee ownership, public ownership/social fund, and private ownership. The three ownership shares sum to 100% by construction. Employee and public ownership settings determine the allocation; the remaining share accrues to private ownership. Public-fund return is recorded as public revenue. Employee ownership is distributed to representative household groups using synthetic employee-ownership weights.
 
-This is an accounting prototype, not a modeled stock market, cooperative, public-fund portfolio or firm-agent system. Ownership does not yet emerge from individual acquisition, inheritance, firm entry/exit or financial-market behavior.
+This is still an accounting prototype rather than an endogenous ownership market. Firm agents are representative decision-makers, but ownership does not yet emerge from individual acquisition, inheritance, firm entry/exit, portfolio trades or financial-market clearing.
 
 ## 6. Government budget and debt
 
@@ -256,7 +256,7 @@ These runs represent parameter uncertainty only. They do not include stochastic 
 
 Software tests now cover the WDI snapshot schema, duplicate/missing-data handling, coverage rejection, income-group mapping, calibrated cohort stocks, Pareto dominance directions, reproducible Latin-hypercube draws and one-factor sensitivity outputs.
 
-This validation remains structural and software-level. No official WDI snapshot is bundled by default, and the model has not yet been historically back-tested. The next research stage is to archive reviewed source vintages, compare initialization against independent totals, add age-specific fertility and life-table mortality sensitivity, and calibrate/back-test dynamic equations against held-out historical periods.
+This validation remains structural and software-level. No official WDI snapshot is bundled by default, and the model has not yet been historically back-tested. The next research stages include agent decision validation and richer interactions, archiving reviewed source vintages, comparing initialization against independent totals, adding age-specific fertility and life-table mortality sensitivity, and calibrating/back-testing dynamic equations against held-out historical periods.
 
 
 ## 17. Version 0.5 detailed demographic cohort flow
@@ -268,7 +268,7 @@ Each annual step applies an explicit age-band mortality schedule separately to m
 The WPP age counts are observed/source-initialized inputs, but the age-specific mortality schedule, male/female mortality multipliers, uniform-within-band transition, sex ratio at birth and migration allocation are still stylized assumptions. WDI provides only a crude birth rate here: the model does not yet include age-specific fertility rates, parity, fertility by sex/age, explicit survival probabilities from UN life tables, or age/sex-selective migration. With no WPP snapshot, the earlier three-cohort transition remains active. This extension improves cohort accounting and age-composition dynamics; it does not by itself validate demographic forecasts or the broader economic model.
 
 
-## 17. Earth rendering and geographic display
+## 18. Earth rendering and geographic display
 
 The globe's surface texture is generated locally in the browser from the bundled Natural Earth-derived country GeoJSON. It is an equirectangular canvas texture with an ocean gradient, graticule, land fills and country outlines; it does not depend on a remote image URL, third-party tile service or cross-origin texture fetch. The texture's land colors are refreshed with the active map layer. Before WDI income-group classification is applied, all countries use one neutral land color; after calibration, the same country geometry is shaded by the selected modeled indicator and the snapshot's current income-group mapping.
 
