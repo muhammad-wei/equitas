@@ -155,3 +155,39 @@ test("demand assumptions affect investment and economic trajectories", () => {
 test("identical configurations produce identical output", () => {
   assert.deepEqual(runSimulation(DEFAULTS), runSimulation(DEFAULTS));
 });
+
+
+test("regional hybrid model advances household, worker, firm and institutional agents", () => {
+  const rows = runSimulation(DEFAULTS);
+  for (const row of rows) {
+    for (const region of row.regions) {
+      assert.ok(region.agentSummary, "regional agent aggregates should be exposed");
+      assert.ok(Number.isFinite(region.agentSummary.householdMpc));
+      assert.ok(Number.isFinite(region.agentSummary.firmAutomation));
+      assert.ok(Number.isFinite(region.agentSummary.bargainingPower));
+      assert.ok(region.agentSummary.householdMpc >= 0 && region.agentSummary.householdMpc <= 1);
+      assert.ok(region.agentSummary.firmAutomation >= 0 && region.agentSummary.firmAutomation <= 1);
+      assert.ok(region.agents.households.length >= 4);
+      assert.ok(region.agents.workers.length >= 5);
+      assert.ok(region.agents.firms.length >= 5);
+      assert.ok(region.agents.capitalOwners.length >= 2);
+      assert.ok(region.agents.government);
+      assert.ok(region.agents.laborOrganization);
+      assert.ok(region.agents.financialInstitution);
+      assert.ok(region.agents.automation.length === SECTORS.length);
+    }
+  }
+});
+
+test("agent-mediated household and firm decisions influence regional outcomes", () => {
+  const baseline = runSimulation(DEFAULTS);
+  const concentrated = runSimulation(scenarioConfig("agi_concentrated"));
+  assert.notEqual(
+    baseline.at(-1).regions[0].agentSummary.firmAutomation,
+    concentrated.at(-1).regions[0].agentSummary.firmAutomation
+  );
+  assert.notEqual(
+    baseline.at(-1).regions[0].medianConsumption,
+    concentrated.at(-1).regions[0].medianConsumption
+  );
+});
