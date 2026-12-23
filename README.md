@@ -10,7 +10,7 @@ Equitas is an exploratory simulator for studying how AI, robotics, population ch
 - Three economic archetypes: high-income (HIC), upper-middle-income (UMC), and low-/lower-middle-income (LIC/LMC) groups when a WDI snapshot is loaded; otherwise illustrative synthetic starting categories.
 - Five productive sectors with separate exposure, feasibility, adoption, labor demand, output, capital and energy indicators.
 - Four representative household groups with modeled labor/capital income, taxes, UBI, consumption, median and bottom-quintile consumption, and a poverty proxy.
-- A deterministic bounded-rational agent layer for representative households, workers, firms, capital owners, government, labor organizations, financial institutions, and sectoral automation capacity. Agent decisions feed back into adoption, labor participation, bargaining, capital concentration, consumption, and demand.
+- A deterministic bounded-rational agent layer for representative households, workers, firms, capital owners, government, labor organizations, financial institutions, and sectoral automation capacity. Agent decisions feed back into adoption, labor participation, bargaining, capital concentration, consumption, and demand; regional aggregates are weighted by household population shares and sector/owner exposure.
 - Explicit employee, public and private ownership allocation of automation gains.
 - Regional government revenue, expenditure, fiscal balance and debt stocks.
 - Energy availability constraints and consumption-to-demand-to-investment-to-capital feedback.
