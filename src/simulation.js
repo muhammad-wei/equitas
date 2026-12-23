@@ -348,7 +348,7 @@ function calculateRegion(region, config, annualFlows) {
     energyAvailability: region.energyAvailability ?? 1,
     laborSupply: baseLaborSupply,
     capacityUtilization: region.capacityUtilization ?? 0.82,
-    legitimacy: region.legitimacy ?? 62
+    legitimacy: (region.legitimacy ?? 62) / 100
   });
   const agentAggregates = agentStep.aggregates;
   for (const item of sectorPotential) {
