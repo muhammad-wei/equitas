@@ -72,7 +72,7 @@ Equitas must not assume that automation, population decline, redistribution, pub
 ## Roadmap
 
 1. Validate and archive reviewed WDI/WPP source vintages; add age-specific fertility schedules and life-table mortality sensitivity.
-2. Add household, firm, worker, government and labor-organization agent decisions.
+2. Expand and calibrate the initial representative household, worker, firm, government, labor-organization, capital-owner and financial agents; add richer matching, bargaining and policy decisions.
 3. Add factor interactions, stochastic shocks, Monte Carlo structural uncertainty and controlled counterfactual experiments.
 4. Add a multi-objective dashboard, vulnerability-group analysis and Pareto-frontier exploration.
 5. Extend demographic backtesting with source-vintage sensitivity and held-out checks; separately develop historical validation for the full economic model before any real-world policy interpretation.
