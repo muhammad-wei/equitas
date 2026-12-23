@@ -453,7 +453,7 @@ function calculateRegion(region, config, annualFlows) {
     0.045
   );
   const nextProductivity = region.productivity * (1 + productivityGrowth);
-  const sectorInvestment = householdAccounts.investment;
+  const sectorInvestment = householdAccounts.investment * (0.75 + agentAggregates.creditCapacity * 0.25);
   for (const item of sectorOutput) {
     const allocation = item.output / Math.max(0.001, gdp);
     item.sector.capitalStock = Math.max(
@@ -507,7 +507,7 @@ function calculateRegion(region, config, annualFlows) {
     employeeOwnership: employeeOwnership * 100,
     publicOwnership: publicOwnership * 100,
     privateOwnership: privateOwnership * 100,
-    investment: householdAccounts.investment,
+    investment: sectorInvestment,
     aggregateDemand: householdAccounts.aggregateDemand,
     capacityUtilization: householdAccounts.capacityUtilization,
     governmentRevenue: householdAccounts.governmentRevenue,
@@ -580,10 +580,15 @@ export function runSimulation(inputConfig = DEFAULTS, options = {}) {
       redistribution += (targetRedistribution - redistribution) / Math.max(3, config.institutionalLag);
       const targetUnion = clamp(config.bargaining / 100 + pressure * 0.16 - capture * 0.08);
       unionDensity += (targetUnion - unionDensity) / Math.max(3, config.institutionalLag * 1.2);
+      const governmentLegitimacy = weightedMean(
+        regions,
+        region => region.agentAggregates?.governmentLegitimacy ?? 0.62
+      );
       legitimacy = clamp(
         legitimacy +
         (mean(regions, r => r.prosperity) / 100 - mean(regions, r => r.inequality) * 0.42 - legitimacy) * 0.035 +
-        (redistribution - 0.42) * 0.003
+        (redistribution - 0.42) * 0.003 +
+        (governmentLegitimacy - legitimacy) * 0.012
       );
       demandIndex = clamp(
         demandIndex +
