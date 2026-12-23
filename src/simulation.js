@@ -496,6 +496,7 @@ function calculateRegion(region, config, annualFlows) {
     ...region,
     agents: agentStep.state,
     laborMarket: agentStep.laborMarket,
+    firmFinance: agentStep.firmFinance,
     agentAggregates,
     age: { ...region.age },
     ageBands: region.ageBands?.map(band => ({ ...band })) ?? null,

@@ -16,7 +16,13 @@ test("labor-market and policy diagnostics have unique UI targets", () => {
     "labor-market-vacancy",
     "labor-market-wage",
     "labor-market-regional-employment",
-    "labor-market-summary"
+    "labor-market-summary",
+    "firm-finance-count",
+    "firm-finance-debt",
+    "firm-finance-leverage",
+    "firm-finance-risk",
+    "firm-finance-credit",
+    "firm-finance-events"
   ];
   for (const id of ids) {
     const matches = html.match(new RegExp('id="' + id + '"', "g")) ?? [];
@@ -24,12 +30,14 @@ test("labor-market and policy diagnostics have unique UI targets", () => {
   }
   assert.match(main, /function updatePolicy\(row,region\)/);
   assert.match(main, /function updateLaborMarket\(region\)/);
+  assert.match(main, /function updateFirmFinance\(region\)/);
   assert.match(main, /updatePolicy\(row,selectedRegion\)/);
   assert.match(main, /updateLaborMarket\(selectedRegion\)/);
+  assert.match(main, /updateFirmFinance\(selectedRegion\)/);
   assert.match(css, /\.labor-market-card/);
 });
 
 test("the browser identifies the deployed model version consistently", () => {
-  assert.match(html, /MODEL 0\.8/);
-  assert.match(html, /MODEL 0\.8\.0/);
+  assert.match(html, /MODEL 0\.9/);
+  assert.match(html, /MODEL 0\.9\.0/);
 });

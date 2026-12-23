@@ -219,6 +219,15 @@ function updateLaborMarket(region){
     host.append(row);
   }
 }
+function updateFirmFinance(region){
+  const finance=region?.firmFinance;
+  $("firm-finance-count").textContent=finance?String(finance.activeFirmCount):"—";
+  $("firm-finance-debt").textContent=finance?(finance.debtToAssets*100).toFixed(1)+"%":"—";
+  $("firm-finance-leverage").textContent=finance?finance.averageLeverage.toFixed(2)+"×":"—";
+  $("firm-finance-risk").textContent=finance?pct(finance.averageDefaultRisk):"—";
+  $("firm-finance-credit").textContent=finance?pct(finance.creditCapacity):"—";
+  $("firm-finance-events").textContent=finance?finance.entriesThisYear+" / "+finance.defaultsThisYear:"—";
+}
 function updateRegion(){
   const region=current().regions.find(r=>r.id===state.selected);
   if(!region)return;
@@ -415,6 +424,7 @@ function render(){
   updateAgePyramid(selectedRegion);
   updatePolicy(row,selectedRegion);
   updateLaborMarket(selectedRegion);
+  updateFirmFinance(selectedRegion);
   updateComposition(selectedRegion);
   updateEvolutionChart();
   updateComparison(row);
@@ -428,6 +438,7 @@ function selectRegion(id){
   updateAgePyramid(region);
   updatePolicy(row,region);
   updateLaborMarket(region);
+  updateFirmFinance(region);
   updateComposition(region);
 }
 
@@ -523,6 +534,17 @@ function exportCSV(){
         labor_market_employment_rate:[region.laborMarket?.employmentRate ?? "","share"],
         labor_market_vacancy_rate:[region.laborMarket?.vacancyRate ?? "","share"],
         labor_market_wage_index:[region.laborMarket?.wageIndex ?? "","0-1"],
+        firm_active_count:[region.firmFinance?.activeFirmCount ?? "","representative-firms"],
+        firm_entries_this_year:[region.firmFinance?.entriesThisYear ?? "","representative-firms"],
+        firm_defaults_this_year:[region.firmFinance?.defaultsThisYear ?? "","representative-firms"],
+        firm_average_leverage:[region.firmFinance?.averageLeverage ?? "","ratio"],
+        firm_debt_to_assets:[region.firmFinance?.debtToAssets ?? "","share"],
+        firm_cash_to_assets:[region.firmFinance?.cashToAssets ?? "","share"],
+        firm_average_default_risk:[region.firmFinance?.averageDefaultRisk ?? "","share"],
+        firm_average_financial_capacity:[region.firmFinance?.averageFinancialCapacity ?? "","share"],
+        firm_credit_capacity:[region.firmFinance?.creditCapacity ?? "","share"],
+        firm_loan_loss_rate:[region.firmFinance?.loanLossRate ?? "","share"],
+        firm_default_loss:[region.firmFinance?.defaultLoss ?? "","synthetic-capital-index"],
         capital_concentration:[region.capitalConcentration,"0-1"],
         employee_ownership:[region.employeeOwnership,"percent"],
         public_ownership:[region.publicOwnership,"percent"],
@@ -579,6 +601,27 @@ function exportCSV(){
         append(yearRow.year,region,"calibration_birth_rate",region.birthRate,"births-per-1000");
         append(yearRow.year,region,"calibration_mortality_scale",region.mortalityScale,"relative-scale");
         append(yearRow.year,region,"calibration_energy_use_per_capita",region.calibration.energyUsePerCapita ?? "","kg-oil-equivalent-per-person");
+      }
+      for(const firm of region.agents?.firms ?? []){
+        const firmMetrics={
+          market_share:[firm.marketShare,"share"],
+          capital_stock:[firm.capitalStock,"synthetic-capital-index"],
+          cash:[firm.cash,"synthetic-capital-index"],
+          debt:[firm.debt,"synthetic-capital-index"],
+          equity:[firm.equity,"synthetic-capital-index"],
+          leverage:[firm.leverage,"ratio"],
+          operating_margin:[firm.operatingMargin,"share"],
+          interest_rate:[firm.interestRate,"annual-rate"],
+          default_risk:[firm.defaultRisk,"share"],
+          financial_capacity:[firm.financialCapacity,"share"],
+          retained_earnings:[firm.retainedEarnings,"share"],
+          research_investment:[firm.researchInvestment,"share"],
+          labor_demand:[firm.laborDemand,"relative-index"],
+          automation:[firm.automation,"share"]
+        };
+        for(const [name,[value,unit]] of Object.entries(firmMetrics)){
+          append(yearRow.year,region,"firm_"+name,value,unit,region.id,firm.sectorId,firm.id);
+        }
       }
       for(const sector of region.sectors){
         append(yearRow.year,region,"sector_output",sector.output,"synthetic-output-index",region.id,sector.id);

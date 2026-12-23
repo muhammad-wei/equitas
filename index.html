@@ -11,7 +11,7 @@
     <div id="app">
       <header class="topbar">
         <a class="brand" href="#" aria-label="Equitas home"><span class="brand-mark">E</span><span>equitas<span class="brand-sub">HUMAN PROSPERITY SIMULATOR</span></span></a>
-        <div class="top-meta"><span class="live-dot"></span><span>ILLUSTRATIVE MODEL</span><span class="divider"></span><span id="model-year">2025</span><span class="version">MODEL 0.8</span></div>
+        <div class="top-meta"><span class="live-dot"></span><span>ILLUSTRATIVE MODEL</span><span class="divider"></span><span id="model-year">2025</span><span class="version">MODEL 0.9</span></div>
       </header>
       <main class="workspace">
         <aside class="control-panel panel">
@@ -250,6 +250,19 @@
             <div id="labor-market-summary" class="sector-list"></div>
             <p class="fine-print">The worker pool is a representative matching approximation, not a measured labor-market sample.</p>
           </section>
+          <section class="panel firm-finance-card">
+            <div class="eyebrow">FIRM FINANCIAL CONDITIONS</div>
+            <h2>Firm balance sheets</h2>
+            <p class="muted">Synthetic representative-firm accounts. Credit, defaults and entry affect firm survival; these are not observed business statistics.</p>
+            <div class="region-stats">
+              <div><span>Active representative firms</span><strong id="firm-finance-count">—</strong></div>
+              <div><span>Average debt / assets</span><strong id="firm-finance-debt">—</strong></div>
+              <div><span>Average leverage</span><strong id="firm-finance-leverage">—</strong></div>
+              <div><span>Average default risk</span><strong id="firm-finance-risk">—</strong></div>
+              <div><span>Financial-system credit capacity</span><strong id="firm-finance-credit">—</strong></div>
+              <div><span>Entries / defaults this year</span><strong id="firm-finance-events">—</strong></div>
+            </div>
+          </section>
           <section class="panel sector-card">
             <div class="eyebrow">FIVE-SECTOR ECONOMY</div>
             <h2>Production & automation</h2>
@@ -264,7 +277,7 @@
           <section class="panel note-card"><div class="eyebrow">MODEL TRANSPARENCY</div><p>Three synthetic economic archetypes · country choropleth only after WDI classification is loaded · five sectors · four household groups · annual accounting, 2025–2075.</p><a href="https://github.com/muhammad-wei/equitas" target="_blank" rel="noreferrer">Explore source & assumptions ↗</a></section>
         </aside>
       </main>
-      <footer class="footer"><span>EQUITAS RESEARCH PROTOTYPE</span><span>NOT A FORECAST · SOURCE-VERSIONED INPUTS · MODEL 0.8.0</span></footer>
+      <footer class="footer"><span>EQUITAS RESEARCH PROTOTYPE</span><span>NOT A FORECAST · SOURCE-VERSIONED INPUTS · MODEL 0.9.0</span></footer>
     </div>
     <script type="module" src="/src/main.js"></script>
   </body>

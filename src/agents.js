@@ -5,6 +5,8 @@
 const clamp = (value, min = 0, max = 1) =>
   Math.max(min, Math.min(max, Number.isFinite(value) ? value : min));
 const mean = values => values.length ? values.reduce((a, b) => a + b, 0) / values.length : 0;
+const safeRatio = (numerator, denominator, fallback = 0) =>
+  denominator > 0 ? numerator / denominator : fallback;
 const sum = (items, selector = item => item) =>
   items.reduce((total, item) => total + selector(item), 0);
 const weightedMean = (items, value, weight) => {
@@ -16,20 +18,40 @@ const weightedMean = (items, value, weight) => {
 
 export function initializeRegionalAgents(region, sectors, householdGroups) {
   const totalLaborWeight = sum(sectors, sector => sector.share * sector.labor);
-  const firms = sectors.flatMap(sector => [0, 1].map(index => ({
-    id: `${region.id}:${sector.id}:firm-${index + 1}`,
-    sectorId: sector.id,
-    marketShare: index === 0 ? 0.62 : 0.38,
-    productivity: 0.92 + index * 0.16,
-    financialCapacity: 0.58 + index * 0.24,
-    automation: clamp(sector.adoption * (0.92 + index * 0.08)),
-    capital: sector.capitalStock * (index === 0 ? 0.62 : 0.38),
-    retainedEarnings: 0.12 + index * 0.04,
-    wageOffer: 0.92 + index * 0.12,
-    laborDemand: 1,
-    relocated: 0,
-    workersHired: 0,
-    vacancies: 0
+  const firms = sectors.flatMap(sector => [0, 1].map(index => {
+    const marketShare = index === 0 ? 0.62 : 0.38;
+    const capitalStock = sector.capitalStock * marketShare;
+    const cash = capitalStock * 0.12;
+    const debt = capitalStock * 0.30;
+    return {
+      id: `${region.id}:${sector.id}:firm-${index + 1}`,
+      sectorId: sector.id,
+      marketShare,
+      productivity: 0.92 + index * 0.16,
+      financialCapacity: 0.58 + index * 0.24,
+      automation: clamp(sector.adoption * (0.92 + index * 0.08)),
+      capital: capitalStock,
+      capitalStock,
+      cash,
+      debt,
+      equity: capitalStock + cash - debt,
+      interestRate: 0.045,
+      interestExpense: debt * 0.045,
+      netIncome: 0,
+      capex: 0,
+      dividends: 0,
+      leverage: debt / Math.max(0.001, capitalStock + cash),
+      defaultRisk: 0.04,
+      distressYears: 0,
+      retainedEarnings: 0.12 + index * 0.04,
+      wageOffer: 0.92 + index * 0.12,
+      laborDemand: 1,
+      relocated: 0,
+      workersHired: 0,
+      vacancies: 0,
+      active: true,
+      age: 0
+    };
   })));
 
   const households = householdGroups.flatMap(group => [0, 1, 2].map(index => ({
@@ -85,7 +107,19 @@ export function initializeRegionalAgents(region, sectors, householdGroups) {
       implementationBacklog: 0
     },
     laborOrganization: { density: 0.5, organizingCapacity: 0.48, bargainingPower: 0.5 },
-    financialInstitution: { creditCapacity: 0.68, riskAppetite: 0.52, lendingStandard: 0.45 },
+    financialInstitution: {
+      creditCapacity: 0.68, riskAppetite: 0.52, lendingStandard: 0.45,
+      loanLossRate: 0, averageInterestRate: 0.045
+    },
+    firmLifecycle: {
+      regionId: region.id,
+      entries: 0,
+      defaults: 0,
+      lastYearEntries: 0,
+      lastYearDefaults: 0,
+      lastYearDefaultLoss: 0,
+      nextIdBySector: Object.fromEntries(sectors.map(sector => [sector.id, 3]))
+    },
     automation: sectors.map(sector => ({
       sectorId: sector.id,
       capability: 0.2,
@@ -268,24 +302,39 @@ export function stepRegionalAgents(previous, context) {
   const { config, sectors, aiAccess, energyAvailability, laborSupply, capacityUtilization = 0.82 } = context;
   const sectorById = new Map(sectors.map(item => [item.sector.id, item]));
 
-  let firms = previous.firms.map(firm => {
+  const priorCreditCapacity = clamp(previous.financialInstitution?.creditCapacity ?? 0.5);
+  let firms = previous.firms.filter(firm => firm.active !== false).map(firm => {
     const sector = sectorById.get(firm.sectorId);
     if (!sector) throw new Error(`Missing sector state for firm ${firm.id}.`);
+    const capitalStock = Math.max(0.001, firm.capitalStock ?? firm.capital ?? 0.001);
+    const cash = Math.max(0, firm.cash ?? capitalStock * 0.12);
+    const debt = Math.max(0, firm.debt ?? capitalStock * 0.30);
+    const priorAssets = Math.max(0.001, capitalStock + cash);
+    const priorLeverage = debt / priorAssets;
+    const creditAccess = clamp(
+      priorCreditCapacity * (0.72 + (firm.financialCapacity ?? 0.5) * 0.28) *
+      (1 - clamp(Math.max(0, priorLeverage - 0.35) * 0.34, 0, 0.62))
+    );
     const wageSaving = sector.sector.labor * firm.wageOffer;
     const automationReturn = aiAccess * sector.feasibility * (0.32 + wageSaving * 0.42);
     const energyPenalty = (1 - energyAvailability) * sector.sector.energy * 0.38;
-    const financingPenalty = (1 - firm.financialCapacity) * 0.16;
+    const financingPenalty = (1 - creditAccess) * 0.16 + clamp(priorLeverage / 2) * 0.08;
     const target = clamp(automationReturn - energyPenalty - financingPenalty, 0.02, 0.96);
-    const investmentCapacity = clamp(firm.financialCapacity * (0.55 + capacityUtilization * 0.45));
+    const investmentCapacity = clamp(
+      (firm.financialCapacity ?? 0.5) * creditAccess * (0.55 + capacityUtilization * 0.45)
+    );
     const adoption = clamp(firm.automation + (target - firm.automation) * 0.12 * investmentCapacity);
+    const demandAdjustment = clamp((capacityUtilization - 0.72) * 0.24, -0.10, 0.08);
     const operatingMargin = clamp(
       0.34 + firm.productivity * 0.18 + adoption * 0.12 -
       sector.sector.energy * (1 - energyAvailability) * 0.2 -
-      (1 - firm.financialCapacity) * 0.12
+      (1 - creditAccess) * 0.12 + demandAdjustment,
+      0.06,
+      0.68
     );
     const relocationPressure = clamp(
       config.capitalMobility / 100 * (0.35 + config.capitalTax / 100 * 0.45) *
-      (1 - firm.financialCapacity * 0.35)
+      (1 - creditAccess * 0.35)
     );
     const relocated = clamp(firm.relocated + Math.max(0, relocationPressure - operatingMargin * 0.25) * 0.025);
     const retainedEarnings = clamp(0.10 + operatingMargin * 0.28 - config.capitalTax / 100 * 0.06, 0.02, 0.42);
@@ -306,33 +355,205 @@ export function stepRegionalAgents(previous, context) {
       0.55,
       1.65
     );
+
+    const revenue = Math.max(0, (sector.sector.baseOutput ?? capitalStock / 2.65) *
+      firm.marketShare * clamp(capacityUtilization, 0.35, 1.12) * productivity);
+    const operatingProfit = revenue * operatingMargin;
+    const interestRate = clamp(
+      0.035 + Math.max(0, priorLeverage - 0.35) * 0.045 + (1 - priorCreditCapacity) * 0.02,
+      0.025,
+      0.18
+    );
+    const interestExpense = debt * interestRate;
+    const researchCost = revenue * researchInvestment * 0.05;
+    const taxableProfit = Math.max(0, operatingProfit - interestExpense - researchCost);
+    const taxExpense = taxableProfit * clamp(config.capitalTax / 100, 0, 0.65);
+    const netIncome = operatingProfit - interestExpense - researchCost - taxExpense;
+    const dividends = Math.max(0, netIncome) * (1 - retainedEarnings) * 0.25;
+    const plannedCapex = capitalStock *
+      (0.018 + adoption * 0.012 + researchInvestment * 0.025) *
+      clamp(capacityUtilization, 0.40, 1.10);
+    const creditLimit = capitalStock * (0.10 + priorCreditCapacity * 0.34) *
+      (1 - clamp(priorLeverage * 0.24, 0, 0.55));
+    const availableCredit = Math.max(0, creditLimit - debt);
+    const fundingNeed = Math.max(0, plannedCapex + dividends - cash - netIncome);
+    const debtDraw = Math.min(availableCredit, fundingNeed);
+    const cashBeforeCapex = Math.max(0, cash + netIncome - dividends + debtDraw);
+    const capex = Math.min(plannedCapex, cashBeforeCapex);
+    const cashBeforeRepayment = Math.max(0, cashBeforeCapex - capex);
+    const debtRepayment = Math.min(
+      debt + debtDraw,
+      Math.max(0, cashBeforeRepayment - capitalStock * 0.08) * 0.08
+    );
+    const cashNext = Math.max(0, cashBeforeRepayment - debtRepayment);
+    const capitalNext = Math.max(
+      0.001,
+      capitalStock * (1 - (sector.sector.depreciation ?? 0.05)) + capex
+    );
+    const debtNext = Math.max(0, debt + debtDraw - debtRepayment);
+    const assetsNext = Math.max(0.001, capitalNext + cashNext);
+    const equityNext = assetsNext - debtNext;
+    const leverage = debtNext / assetsNext;
+    const liquidity = cashNext / assetsNext;
+    const defaultRisk = clamp(
+      0.025 + Math.max(0, leverage - 0.45) * 0.30 +
+      Math.max(0, 0.05 - liquidity) * 1.8 +
+      Math.max(0, -netIncome) / Math.max(1, revenue) * 0.60 +
+      (1 - priorCreditCapacity) * 0.04,
+      0,
+      0.98
+    );
+    const distressed = equityNext <= assetsNext * 0.02 || leverage > 1.15 ||
+      (cashNext < capitalStock * 0.005 && netIncome < 0);
+    const distressYears = distressed
+      ? (firm.distressYears ?? 0) + 1
+      : Math.max(0, (firm.distressYears ?? 0) - 1);
+    const defaulted = distressYears >= 2 &&
+      (equityNext <= 0 || leverage > 1.50 || defaultRisk > 0.90);
+    const financialCapacity = clamp(
+      0.28 * clamp(liquidity / 0.16) +
+      0.42 * (1 - clamp(leverage / 1.50)) +
+      0.30 * priorCreditCapacity
+    );
     return {
-      ...firm, automation: adoption, operatingMargin, retainedEarnings,
-      researchInvestment, productivity, laborDemand, wageOffer, relocated
+      ...firm,
+      automation: adoption,
+      operatingMargin,
+      retainedEarnings,
+      researchInvestment,
+      productivity,
+      laborDemand,
+      wageOffer,
+      relocated,
+      revenue,
+      operatingProfit,
+      interestRate,
+      interestExpense,
+      researchCost,
+      taxExpense,
+      netIncome,
+      dividends,
+      capex,
+      capital: capitalNext,
+      capitalStock: capitalNext,
+      cash: cashNext,
+      debt: debtNext,
+      equity: equityNext,
+      leverage,
+      liquidity,
+      defaultRisk,
+      distressYears,
+      financialCapacity,
+      age: (firm.age ?? 0) + 1,
+      active: !defaulted,
+      defaultedThisYear: defaulted,
+      defaultLoss: defaulted ? debtNext : 0,
+      marketShare: defaulted ? 0 : firm.marketShare,
+      workersHired: defaulted ? 0 : firm.workersHired
     };
   });
 
-  // Firms compete for demand using productivity, margins, financing capacity
-  // and wage costs. Market shares move gradually rather than jumping.
-  for (const sector of sectors) {
-    const sectorFirms = firms.filter(firm => firm.sectorId === sector.sector.id);
+  const exitedFirms = firms.filter(firm => firm.defaultedThisYear);
+  const defaultsThisYear = exitedFirms.length;
+  const defaultLossThisYear = sum(exitedFirms, firm => firm.defaultLoss);
+  firms = firms.filter(firm => firm.active);
+
+  // Active firms compete for demand; shares are re-normalized after exits.
+  for (const item of sectors) {
+    const sectorFirms = firms.filter(firm => firm.sectorId === item.sector.id);
+    if (!sectorFirms.length) continue;
     const scores = sectorFirms.map(firm => Math.max(
       0.05,
-      firm.productivity * 0.38 + firm.operatingMargin * 0.30 +
-      firm.financialCapacity * 0.18 - firm.wageOffer * 0.12
+      firm.productivity * 0.34 + firm.operatingMargin * 0.28 +
+      firm.financialCapacity * 0.22 - firm.wageOffer * 0.10 -
+      firm.defaultRisk * 0.18
     ));
     const scoreTotal = sum(scores);
     const adjustedShares = sectorFirms.map((firm, index) =>
-      firm.marketShare + (scores[index] / scoreTotal - firm.marketShare) * 0.04
+      firm.marketShare + (scores[index] / scoreTotal - firm.marketShare) * 0.06
     );
     const shareTotal = sum(adjustedShares);
-    for (let index = 0; index < sectorFirms.length; index++) {
-      const id = sectorFirms[index].id;
-      firms = firms.map(firm => firm.id === id
-        ? { ...firm, marketShare: adjustedShares[index] / shareTotal }
-        : firm
-      );
-    }
+    firms = firms.map(firm => {
+      const index = sectorFirms.findIndex(item => item.id === firm.id);
+      return index < 0 ? firm : { ...firm, marketShare: adjustedShares[index] / shareTotal };
+    });
+  }
+
+  // Entry is conditional on demand viability and credit availability.
+  let entriesThisYear = 0;
+  const nextIdBySector = { ...(previous.firmLifecycle?.nextIdBySector ?? {}) };
+  const regionId = previous.firmLifecycle?.regionId ??
+    previous.firms[0]?.id.split(":")[0] ?? "region";
+  for (const item of sectors) {
+    const sectorFirms = firms.filter(firm => firm.sectorId === item.sector.id);
+    if (sectorFirms.length >= 2) continue;
+    const averageMargin = weightedMean(
+      sectorFirms, firm => firm.operatingMargin, firm => firm.marketShare
+    );
+    const entryViability = priorCreditCapacity * 0.45 +
+      averageMargin * 0.35 + clamp(capacityUtilization) * 0.20;
+    if (entryViability < 0.32) continue;
+
+    const entryShare = sectorFirms.length === 0 ? 1 : 0.08;
+    const incumbentCapital = sum(sectorFirms, firm => firm.capitalStock);
+    firms = firms.map(firm => {
+      if (firm.sectorId !== item.sector.id) return firm;
+      const capitalStock = firm.capitalStock * (1 - entryShare);
+      const cash = firm.cash;
+      const debt = firm.debt;
+      return {
+        ...firm,
+        marketShare: firm.marketShare * (1 - entryShare),
+        capital: capitalStock,
+        capitalStock,
+        equity: capitalStock + cash - debt,
+        leverage: debt / Math.max(0.001, capitalStock + cash)
+      };
+    });
+    const nextId = nextIdBySector[item.sector.id] ?? 3;
+    const capitalStock = Math.max(
+      0.001,
+      (incumbentCapital > 0
+        ? incumbentCapital
+        : item.sector.capitalStock ?? item.sector.baseCapital ?? 0.001) * entryShare
+    );
+    const cash = capitalStock * 0.08;
+    const debt = capitalStock * 0.22;
+    firms.push({
+      id: `${regionId}:${item.sector.id}:firm-${nextId}`,
+      sectorId: item.sector.id,
+      marketShare: entryShare,
+      productivity: 0.82,
+      financialCapacity: clamp(priorCreditCapacity * 0.78),
+      automation: clamp(item.adoption ?? item.sector.adoption ?? 0),
+      capital: capitalStock,
+      capitalStock,
+      cash,
+      debt,
+      equity: capitalStock + cash - debt,
+      interestRate: 0.055,
+      interestExpense: debt * 0.055,
+      netIncome: 0,
+      capex: 0,
+      dividends: 0,
+      leverage: debt / Math.max(0.001, capitalStock + cash),
+      liquidity: cash / Math.max(0.001, capitalStock + cash),
+      defaultRisk: 0.08,
+      distressYears: 0,
+      retainedEarnings: 0.12,
+      wageOffer: sectorFirms.length
+        ? clamp(weightedMean(sectorFirms, firm => firm.wageOffer, firm => firm.marketShare) * 0.98, 0.55, 1.65)
+        : 0.90,
+      laborDemand: 0.92,
+      relocated: 0,
+      workersHired: 0,
+      vacancies: 0,
+      active: true,
+      age: 0,
+      enteredThisYear: true
+    });
+    nextIdBySector[item.sector.id] = nextId + 1;
+    entriesThisYear++;
   }
 
   const preparedWorkers = previous.workers.map(worker => {
@@ -400,7 +621,7 @@ export function stepRegionalAgents(previous, context) {
 
   const firmWeight = firm => {
     const sector = sectorById.get(firm.sectorId)?.sector;
-    return (sector?.share ?? 0) * firm.marketShare;
+    return firm.active === false ? 0 : (sector?.share ?? 0) * firm.marketShare;
   };
   const averageProfit = weightedMean(firms, firm => firm.operatingMargin, firmWeight);
   const capitalOwners = previous.capitalOwners.map(owner => {
@@ -510,12 +731,31 @@ export function stepRegionalAgents(previous, context) {
     implementationBacklog: Math.max(0, announcedPolicy - implementedPolicy),
     fiscalCapacity: clamp(previous.government.fiscalCapacity + (capacityUtilization - 0.82) * 0.012)
   };
+  const activeFirmAssets = sum(firms, firm => firm.capitalStock + firm.cash);
+  const defaultLossRate = clamp(defaultLossThisYear / Math.max(1, activeFirmAssets + defaultLossThisYear));
+  const averageInterestRate = weightedMean(
+    firms, firm => firm.interestRate, firm => firm.capitalStock
+  );
   const financialInstitution = {
     ...previous.financialInstitution,
     creditCapacity: clamp(previous.financialInstitution.creditCapacity +
-      (averageProfit - 0.34) * 0.035 - (1 - capacityUtilization) * 0.025),
+      (averageProfit - 0.34) * 0.035 -
+      (1 - capacityUtilization) * 0.025 -
+      defaultLossRate * 0.42),
     riskAppetite: clamp(previous.financialInstitution.riskAppetite +
-      (averageProfit - 0.34) * 0.02)
+      (averageProfit - 0.34) * 0.02 - defaultLossRate * 0.24),
+    loanLossRate: clamp((previous.financialInstitution.loanLossRate ?? 0) * 0.82 +
+      defaultLossRate * 0.18),
+    averageInterestRate
+  };
+  const firmLifecycle = {
+    regionId,
+    entries: (previous.firmLifecycle?.entries ?? 0) + entriesThisYear,
+    defaults: (previous.firmLifecycle?.defaults ?? 0) + defaultsThisYear,
+    lastYearEntries: entriesThisYear,
+    lastYearDefaults: defaultsThisYear,
+    lastYearDefaultLoss: defaultLossThisYear,
+    nextIdBySector
   };
   const automation = previous.automation.map(item => {
     const firmsInSector = firms.filter(firm => firm.sectorId === item.sectorId);
@@ -529,7 +769,7 @@ export function stepRegionalAgents(previous, context) {
 
   const next = {
     households, workers, firms, capitalOwners, government, laborOrganization,
-    financialInstitution, automation, laborMarket
+    financialInstitution, firmLifecycle, automation, laborMarket
   };
   const householdMpc = weightedMean(households, household => household.mpc, household => household.populationWeight);
   const laborParticipation = weightedMean(households, household => household.laborParticipation, household => household.populationWeight);
@@ -551,10 +791,31 @@ export function stepRegionalAgents(previous, context) {
     worker => worker.searchIntensity,
     worker => worker.sectorWeight * worker.populationWeight
   );
+  const totalFirmCapital = sum(firms, firm => firm.capitalStock);
+  const totalFirmCash = sum(firms, firm => firm.cash);
+  const totalFirmDebt = sum(firms, firm => firm.debt);
+  const totalFirmAssets = totalFirmCapital + totalFirmCash;
+  const firmFinance = {
+    activeFirmCount: firms.length,
+    entriesThisYear,
+    defaultsThisYear,
+    cumulativeEntries: firmLifecycle.entries,
+    cumulativeDefaults: firmLifecycle.defaults,
+    averageLeverage: weightedMean(firms, firm => firm.leverage, firm => firm.capitalStock),
+    debtToAssets: safeRatio(totalFirmDebt, totalFirmAssets),
+    cashToAssets: safeRatio(totalFirmCash, totalFirmAssets),
+    averageDefaultRisk: weightedMean(firms, firm => firm.defaultRisk, firm => firm.capitalStock),
+    averageFinancialCapacity: weightedMean(firms, firm => firm.financialCapacity, firm => firm.capitalStock),
+    creditCapacity: financialInstitution.creditCapacity,
+    loanLossRate: financialInstitution.loanLossRate,
+    averageInterestRate: financialInstitution.averageInterestRate,
+    defaultLoss: defaultLossThisYear
+  };
 
   return {
     state: next,
     laborMarket,
+    firmFinance,
     aggregates: {
       householdMpc,
       laborParticipation,
@@ -565,6 +826,16 @@ export function stepRegionalAgents(previous, context) {
       firmProductivity: clamp(firmProductivity / 2),
       firmLaborDemand: clamp(firmLaborDemand / 1.12),
       firmResearchInvestment: clamp(firmResearchInvestment / 0.5),
+      firmFinancialCapacity: firmFinance.averageFinancialCapacity,
+      firmLeverage: clamp(firmFinance.averageLeverage / 2),
+      firmDebtToAssets: clamp(firmFinance.debtToAssets),
+      firmDefaultRisk: firmFinance.averageDefaultRisk,
+      firmLiquidity: clamp(firmFinance.cashToAssets),
+      firmInterestBurden: clamp(safeRatio(
+        sum(firms, firm => firm.interestExpense),
+        sum(firms, firm => firm.revenue),
+        0
+      )),
       workerWageIndex,
       workerEmploymentRate: laborMarket.employmentRate,
       workerVacancyRate: laborMarket.vacancyRate,

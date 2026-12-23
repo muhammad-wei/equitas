@@ -161,3 +161,78 @@ test("administrative and fiscal capacity constrain policy implementation separat
   const weak = stepRegionalAgents(weakCapacity, context).aggregates.policyImplementationProbability;
   assert.ok(strong > weak);
 });
+
+
+test("firm balance sheets reconcile and financial indicators remain bounded", () => {
+  const initial = initializeRegionalAgents({ id: "test" }, sectors, households);
+  for (const firm of initial.firms) {
+    assert.ok(firm.capitalStock > 0 && firm.cash >= 0 && firm.debt >= 0);
+    assert.ok(Math.abs(firm.equity - (firm.capitalStock + firm.cash - firm.debt)) < 1e-9);
+  }
+  const result = stepRegionalAgents(initial, context);
+  assert.ok(result.firmFinance.activeFirmCount >= sectors.length);
+  assert.ok(result.firmFinance.debtToAssets >= 0);
+  assert.ok(result.firmFinance.averageDefaultRisk >= 0 && result.firmFinance.averageDefaultRisk <= 1);
+  assert.ok(result.firmFinance.creditCapacity >= 0 && result.firmFinance.creditCapacity <= 1);
+  for (const firm of result.state.firms) {
+    assert.ok(firm.capitalStock >= 0 && firm.cash >= 0 && firm.debt >= 0);
+    assert.ok(Math.abs(firm.equity - (firm.capitalStock + firm.cash - firm.debt)) < 1e-8);
+    assert.ok(firm.defaultRisk >= 0 && firm.defaultRisk <= 1);
+    assert.ok(firm.financialCapacity >= 0 && firm.financialCapacity <= 1);
+  }
+});
+
+test("insolvent firms exit and viable credit conditions permit replacement entry", () => {
+  const initial = initializeRegionalAgents({ id: "test" }, sectors, households);
+  const targetId = initial.firms.find(firm => firm.sectorId === "manufacturing").id;
+  let state = {
+    ...initial,
+    firms: initial.firms.map(firm => firm.id === targetId
+      ? {
+          ...firm,
+          cash: 0,
+          debt: firm.capitalStock * 5,
+          equity: firm.capitalStock - firm.capitalStock * 5,
+          financialCapacity: 0.02,
+          distressYears: 0
+        }
+      : firm)
+  };
+  for (let year = 0; year < 5; year++) {
+    state = stepRegionalAgents(state, {
+      ...context,
+      capacityUtilization: 0.48,
+      energyAvailability: 0.50,
+      config: { ...config, capitalTax: 55 }
+    }).state;
+  }
+  assert.ok(state.firmLifecycle.defaults >= 1, "the distressed incumbent should default");
+  assert.ok(state.firmLifecycle.entries >= 1, "a viable sector should admit a replacement firm");
+  for (const sector of sectors) {
+    const active = state.firms.filter(firm => firm.sectorId === sector.id);
+    assert.ok(active.length <= 2, "representative firm count should remain bounded");
+    if (active.length) {
+      assert.ok(Math.abs(active.reduce((total, firm) => total + firm.marketShare, 0) - 1) < 1e-8);
+    }
+  }
+});
+
+test("firm credit constraints feed back into financial capacity and automation decisions", () => {
+  const initial = initializeRegionalAgents({ id: "test" }, sectors, households);
+  const constrained = {
+    ...initial,
+    firms: initial.firms.map(firm => ({
+      ...firm,
+      debt: firm.capitalStock * 1.25,
+      cash: firm.capitalStock * 0.005,
+      financialCapacity: 0.08
+    })),
+    financialInstitution: { ...initial.financialInstitution, creditCapacity: 0.18 }
+  };
+  const healthyResult = stepRegionalAgents(initial, context);
+  const constrainedResult = stepRegionalAgents(constrained, context);
+  assert.ok(constrainedResult.aggregates.firmAutomation <= healthyResult.aggregates.firmAutomation);
+  assert.ok(
+    constrainedResult.firmFinance.averageFinancialCapacity < healthyResult.firmFinance.averageFinancialCapacity
+  );
+});
