@@ -42,6 +42,14 @@ test("agent decisions are deterministic, finite and bounded", () => {
   for (const firm of first.state.firms) {
     assert.ok(firm.automation >= 0 && firm.automation <= 1);
     assert.ok(firm.retainedEarnings >= 0 && firm.retainedEarnings <= 1);
+    assert.ok(firm.laborDemand >= 0.18 && firm.laborDemand <= 1.12);
+    assert.ok(firm.researchInvestment >= 0 && firm.researchInvestment <= 1);
+    assert.ok(firm.productivity >= 0.5 && firm.productivity <= 2);
+  }
+  for (const household of first.state.households) {
+    assert.ok(household.training >= 0 && household.training <= 1);
+    assert.ok(household.skills >= 0 && household.skills <= 1);
+    assert.ok(household.politicalParticipation >= 0 && household.politicalParticipation <= 1);
   }
   for (const worker of first.state.workers) {
     assert.ok(worker.skill >= 0 && worker.skill <= 1);
