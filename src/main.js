@@ -499,7 +499,14 @@ function exportCSV(){
         agent_government_legitimacy:[region.agentSummary?.governmentLegitimacy ?? "","share"],
         agent_credit_capacity:[region.agentSummary?.creditCapacity ?? "","share"],
         agent_worker_skill:[region.agentSummary?.workerSkill ?? "","share"],
-        agent_worker_displacement:[region.agentSummary?.displacement ?? "","share"]
+        agent_worker_displacement:[region.agentSummary?.displacement ?? "","share"],
+        agent_household_training:[region.agentSummary?.householdTraining ?? "","share"],
+        agent_household_political_participation:[region.agentSummary?.householdPoliticalParticipation ?? "","share"],
+        agent_firm_productivity:[region.agentSummary?.firmProductivity ?? "","relative-index"],
+        agent_firm_labor_demand:[region.agentSummary?.firmLaborDemand ?? "","share"],
+        agent_firm_research_investment:[region.agentSummary?.firmResearchInvestment ?? "","share"],
+        agent_worker_wage_index:[region.agentSummary?.workerWageIndex ?? "","relative-index"],
+        agent_owner_relocation:[region.agentSummary?.ownerRelocation ?? "","share"]
       };
       for(const [name,[value,unit]] of Object.entries(metrics))append(yearRow.year,region,name,value,unit);
       if(region.calibration){
