@@ -1,5 +1,5 @@
 import { stepDetailedDemography } from "./demography.js";
-import { initializeRegionalAgents, stepRegionalAgents } from "./agents.js";
+import { initializeRegionalAgents, settleHouseholdBalanceSheets, stepRegionalAgents } from "./agents.js";
 
 // Equitas v0.3 — sectoral production, household distribution and fiscal feedback.
 // All starting values and coefficients remain synthetic demonstration assumptions.
@@ -196,12 +196,41 @@ function createInitialRegions(config, regionSeeds = REGION_SEEDS) {
 }
 
 function accountHouseholds(region, config, accounts) {
+  const householdAgents = region.agents?.households ?? [];
+  const groupBalanceSheets = new Map(HOUSEHOLD_GROUPS.map(group => {
+    const members = householdAgents.filter(household => household.groupId === group.id);
+    const avg = (selector, fallback = 0) => members.length
+      ? weightedMean(members, selector, household => household.populationWeight)
+      : fallback;
+    const liquidAssets = avg(household => household.liquidAssets ?? 0);
+    const housingAssets = avg(household => household.housingAssets ?? 0);
+    const housingDebt = avg(household => household.housingDebt ?? 0);
+    const consumerDebt = avg(household => household.consumerDebt ?? 0);
+    const totalAssets = liquidAssets + housingAssets;
+    const totalDebt = housingDebt + consumerDebt;
+    return [group.id, {
+      liquidAssets, housingAssets, housingDebt, consumerDebt, totalAssets, totalDebt,
+      netWorth: totalAssets - totalDebt,
+      interestIncome: avg(household => (household.liquidAssets ?? 0) * (household.depositRate ?? 0.018)),
+      interestExpense: avg(household =>
+        (household.housingDebt ?? 0) * (household.mortgageRate ?? 0.052) +
+        (household.consumerDebt ?? 0) * (household.consumerDebtRate ?? 0.082)
+      )
+    }];
+  }));
   const wageShares = HOUSEHOLD_GROUPS.map(group => {
     const matchedShare = accounts.groupLaborIncomeShares?.[group.id];
     return Number.isFinite(matchedShare) ? matchedShare : group.wageShare;
   });
   const employeeShares = HOUSEHOLD_GROUPS.map(group => group.employeeShare);
-  const capitalShares = HOUSEHOLD_GROUPS.map(group => group.capitalShare);
+  const totalWealthWeight = sum(HOUSEHOLD_GROUPS, group =>
+    group.populationShare * Math.max(0.02, groupBalanceSheets.get(group.id).netWorth + 0.20)
+  );
+  const capitalShares = HOUSEHOLD_GROUPS.map(group => {
+    const wealthWeight = group.populationShare *
+      Math.max(0.02, groupBalanceSheets.get(group.id).netWorth + 0.20);
+    return group.capitalShare * 0.80 + (wealthWeight / Math.max(0.001, totalWealthWeight)) * 0.20;
+  });
   const population = Math.max(0.001, region.population);
   const publicFundIncome = accounts.publicFundIncome;
   const ubiBudget = accounts.gdp * config.ubi / 100;
@@ -224,6 +253,7 @@ function accountHouseholds(region, config, accounts) {
     laborTax * wageShares[i] + capitalTax * capitalShares[i] + inheritanceTax * capitalShares[i]
   );
   const households = HOUSEHOLD_GROUPS.map((group, i) => {
+    const balance = groupBalanceSheets.get(group.id);
     const groupLabor = accounts.laborIncome * wageShares[i];
     const groupEmployee = accounts.employeeIncome * employeeShares[i];
     const groupPrivateCapital = accounts.privateCapitalIncome * capitalShares[i];
@@ -232,21 +262,27 @@ function accountHouseholds(region, config, accounts) {
     const groupPopulation = population * group.populationShare;
     const incomePerPerson = grossIncome / groupPopulation;
     const taxPerPerson = tax / groupPopulation;
-    const disposableIncome = Math.max(0, incomePerPerson - taxPerPerson + ubiPerPerson);
-    const mpc = clamp(config.consumptionPropensity / 100 * (group.mpc / 0.78), 0.25, 0.99);
+    const interestIncome = balance.interestIncome;
+    const interestExpense = balance.interestExpense;
+    const disposableIncomeBeforeInterest = Math.max(0, incomePerPerson - taxPerPerson + ubiPerPerson);
+    const disposableIncome = Math.max(0, disposableIncomeBeforeInterest + interestIncome - interestExpense);
+    const debtToAssets = safeRatio(balance.totalDebt, balance.totalAssets, 0);
+    const netWorthShare = safeRatio(balance.netWorth, balance.totalAssets, 0);
+    const baseMpc = clamp(config.consumptionPropensity / 100 * (group.mpc / 0.78), 0.25, 0.99);
+    const mpc = clamp(baseMpc + debtToAssets * 0.025 - Math.max(0, netWorthShare) * 0.01, 0.25, 0.99);
     const consumption = disposableIncome * mpc;
     return {
-      id: group.id,
-      name: group.name,
-      populationShare: group.populationShare,
-      incomeIndex: incomePerPerson,
-      disposableIncomeIndex: disposableIncome,
-      consumptionIndex: consumption,
-      mpc,
-      taxPerPerson,
-      ubiPerPerson,
+      id: group.id, name: group.name, populationShare: group.populationShare,
+      incomeIndex: incomePerPerson + interestIncome, earnedIncomeIndex: incomePerPerson,
+      disposableIncomeBeforeInterest, disposableIncomeIndex: disposableIncome,
+      consumptionIndex: consumption, mpc, taxPerPerson, ubiPerPerson,
+      interestIncome, interestExpense,
+      liquidAssets: balance.liquidAssets, housingAssets: balance.housingAssets,
+      totalAssets: balance.totalAssets, housingDebt: balance.housingDebt,
+      consumerDebt: balance.consumerDebt, totalDebt: balance.totalDebt,
+      netWorth: balance.netWorth, debtToAssets,
       employmentRate: accounts.groupEmploymentRates?.[group.id] ?? 1,
-      laborIncomeShare: wageShares[i],
+      laborIncomeShare: wageShares[i], capitalIncomeShare: capitalShares[i],
       wageIndex: accounts.groupWageIndices?.[group.id] ?? 0,
       serviceAccess: clamp(config.publicServices / 30 * (group.populationShare > 0.3 ? 1.12 : 0.9))
     };
@@ -278,42 +314,26 @@ function accountHouseholds(region, config, accounts) {
   const debtToGDP = safeRatio(debtNext, Math.max(0.001, accounts.gdp), 0);
   const serviceSatisfaction = clamp(serviceCoverage * (0.74 + (1 - povertyRate) * 0.26));
   const welfareIndex = clamp(
-    0.46 * medianConsumption / 70 +
-    0.23 * bottom20Consumption / 55 +
-    0.18 * serviceSatisfaction +
-    0.13 * (1 - povertyRate),
-    0,
-    1
+    0.46 * medianConsumption / 70 + 0.23 * bottom20Consumption / 55 +
+    0.18 * serviceSatisfaction + 0.13 * (1 - povertyRate), 0, 1
   );
   return {
-    households,
-    meanConsumption,
-    medianConsumption,
-    bottom20Consumption,
-    meanIncome,
-    topIncomeShare,
-    povertyRate,
-    inequality,
-    serviceCoverage,
-    serviceSatisfaction,
-    capacityUtilization,
-    investmentRate,
-    investment,
-    aggregateDemand,
-    governmentRevenue,
-    governmentExpenditure,
-    fiscalBalance,
-    debtNext,
-    debtToGDP,
-    welfareIndex,
-    householdConsumption,
-    governmentConsumption,
+    households, meanConsumption, medianConsumption, bottom20Consumption, meanIncome,
+    topIncomeShare, povertyRate, inequality, serviceCoverage, serviceSatisfaction,
+    capacityUtilization, investmentRate, investment, aggregateDemand,
+    governmentRevenue, governmentExpenditure, fiscalBalance, debtNext, debtToGDP,
+    welfareIndex, householdConsumption, governmentConsumption,
+    householdInterestIncome: sum(households, household => household.interestIncome * household.populationShare),
+    householdInterestExpense: sum(households, household => household.interestExpense * household.populationShare),
+    householdSavings: sum(households, household =>
+      (household.disposableIncomeIndex - household.consumptionIndex) * household.populationShare
+    ),
     taxes: { labor: laborTax, capital: capitalTax, inheritance: inheritanceTax, resource: resourceTax, other: otherTax, publicFund: publicFundIncome },
     expenditure: { ubi: ubiBudget, pensions: pensionBudget, publicServices: serviceBudget, infrastructure: infrastructureBudget, debtService }
   };
 }
 
-function calculateRegion(region, config, annualFlows) {
+function calculateRegion(region, config, annualFlows) {function calculateRegion(region, config, annualFlows) {
   const population = Math.max(0.001, region.population);
   const workingAgeShare = region.age.working / population;
   const dependencyRatio = safeRatio(region.age.children + region.age.older, region.age.working, 0);
@@ -468,6 +488,24 @@ function calculateRegion(region, config, annualFlows) {
   };
   const agentConfig = { ...config, consumptionPropensity: clamp(config.consumptionPropensity * agentAggregates.householdMpc / 0.78, 20, 110) };
   const householdAccounts = accountHouseholds(region, agentConfig, accounts);
+  const householdSettlement = settleHouseholdBalanceSheets(
+    agentStep.state.households, householdAccounts.households,
+    { creditCapacity: agentAggregates.creditCapacity }
+  );
+  householdAccounts.households = householdAccounts.households.map(group => ({
+    ...group, ...(householdSettlement.groups[group.id] ?? {})
+  }));
+  const householdFinance = householdSettlement.summary;
+  const settledFinancialInstitution = {
+    ...agentStep.state.financialInstitution,
+    householdLoanBook: householdFinance.averageDebt * population,
+    householdLoanOriginations: householdFinance.averageMortgageOriginations * population,
+    householdLoanRepayments: householdFinance.averagePrincipalRepayment * population
+  };
+  const settledAgents = {
+    ...agentStep.state, households: householdSettlement.households,
+    financialInstitution: settledFinancialInstitution
+  };
   const outputPerCapita = safeRatio(gdp, population, 0);
   const productivityGrowth = clamp(
     0.006 +
@@ -494,9 +532,10 @@ function calculateRegion(region, config, annualFlows) {
   const outputIndex = safeRatio(gdp, population * 100, 0);
   return {
     ...region,
-    agents: agentStep.state,
+    agents: settledAgents,
     laborMarket: agentStep.laborMarket,
     firmFinance: agentStep.firmFinance,
+    householdFinance,
     agentAggregates,
     age: { ...region.age },
     ageBands: region.ageBands?.map(band => ({ ...band })) ?? null,
@@ -579,6 +618,9 @@ function calculateRegion(region, config, annualFlows) {
       automationSurplus,
       taxes: householdAccounts.taxes,
       expenditure: householdAccounts.expenditure,
+      householdInterestIncome: householdAccounts.householdInterestIncome,
+      householdInterestExpense: householdAccounts.householdInterestExpense,
+      householdSavings: householdAccounts.householdSavings,
       fiscalBalance: householdAccounts.fiscalBalance
     },
     annualBirths: annualFlows.births,

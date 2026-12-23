@@ -166,3 +166,9 @@
 .labor-market-card .region-stats{margin-bottom:15px}
 .labor-market-card .sector-list{gap:10px}
 .policy-card .fine-print{margin-top:10px}
+
+
+/* v0.10 household balance-sheet diagnostics */
+.household-finance-card{padding:16px 17px}
+.household-finance-card h2{font:700 15px Manrope,sans-serif;margin:7px 0 8px}
+.household-finance-card>.muted{margin:0 0 13px}

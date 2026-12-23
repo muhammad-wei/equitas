@@ -219,6 +219,17 @@ function updateLaborMarket(region){
     host.append(row);
   }
 }
+function updateHouseholdFinance(region){
+  const finance=region?.householdFinance;
+  $("household-finance-net-worth").textContent=finance?finance.averageNetWorth.toFixed(2):"—";
+  $("household-finance-assets").textContent=finance?finance.averageAssets.toFixed(2):"—";
+  $("household-finance-debt").textContent=finance?finance.averageDebt.toFixed(2):"—";
+  $("household-finance-leverage").textContent=finance?pct(finance.debtToAssets):"—";
+  $("household-finance-saving").textContent=finance?finance.averageSavingsFlow.toFixed(2):"—";
+  $("household-finance-mortgage").textContent=finance
+    ?finance.averageMortgageOriginations.toFixed(2)+" / "+finance.averagePrincipalRepayment.toFixed(2)
+    :"—";
+}
 function updateFirmFinance(region){
   const finance=region?.firmFinance;
   $("firm-finance-count").textContent=finance?String(finance.activeFirmCount):"—";
@@ -309,7 +320,9 @@ function updateComposition(region){
     const name=document.createElement("span");
     name.textContent=group.name;
     const detail=document.createElement("strong");
-    detail.textContent=group.consumptionIndex.toFixed(1)+" · "+(group.populationShare*100).toFixed(0)+"% pop · "+pct(group.employmentRate)+" employed";
+    detail.textContent=group.consumptionIndex.toFixed(1)+" consumption · "+pct(group.employmentRate)+
+      " employed · NW "+(Number.isFinite(group.netWorth)?group.netWorth.toFixed(1):"—")+
+      " · debt/assets "+(Number.isFinite(group.debtToAssets)?pct(group.debtToAssets):"—");
     row.append(name,detail);
     householdHost.append(row);
   }
@@ -425,6 +438,7 @@ function render(){
   updatePolicy(row,selectedRegion);
   updateLaborMarket(selectedRegion);
   updateFirmFinance(selectedRegion);
+  updateHouseholdFinance(selectedRegion);
   updateComposition(selectedRegion);
   updateEvolutionChart();
   updateComparison(row);
@@ -439,6 +453,7 @@ function selectRegion(id){
   updatePolicy(row,region);
   updateLaborMarket(region);
   updateFirmFinance(region);
+  updateHouseholdFinance(region);
   updateComposition(region);
 }
 
@@ -545,6 +560,18 @@ function exportCSV(){
         firm_credit_capacity:[region.firmFinance?.creditCapacity ?? "","share"],
         firm_loan_loss_rate:[region.firmFinance?.loanLossRate ?? "","share"],
         firm_default_loss:[region.firmFinance?.defaultLoss ?? "","synthetic-capital-index"],
+        household_average_liquid_assets:[region.householdFinance?.averageLiquidAssets ?? "","synthetic-asset-index-per-person"],
+        household_average_housing_assets:[region.householdFinance?.averageHousingAssets ?? "","synthetic-asset-index-per-person"],
+        household_average_assets:[region.householdFinance?.averageAssets ?? "","synthetic-asset-index-per-person"],
+        household_average_debt:[region.householdFinance?.averageDebt ?? "","synthetic-debt-index-per-person"],
+        household_average_net_worth:[region.householdFinance?.averageNetWorth ?? "","synthetic-net-worth-index-per-person"],
+        household_debt_to_assets:[region.householdFinance?.debtToAssets ?? "","share"],
+        household_annual_savings:[region.householdFinance?.averageSavingsFlow ?? "","synthetic-income-index-per-person"],
+        household_mortgage_originations:[region.householdFinance?.averageMortgageOriginations ?? "","synthetic-debt-index-per-person"],
+        household_principal_repayment:[region.householdFinance?.averagePrincipalRepayment ?? "","synthetic-debt-index-per-person"],
+        household_interest_income:[region.householdFinance?.averageInterestIncome ?? "","synthetic-income-index-per-person"],
+        household_interest_expense:[region.householdFinance?.averageInterestExpense ?? "","synthetic-income-index-per-person"],
+        household_debt_service_ratio:[region.householdFinance?.debtServiceRatio ?? "","share"],
         capital_concentration:[region.capitalConcentration,"0-1"],
         employee_ownership:[region.employeeOwnership,"percent"],
         public_ownership:[region.publicOwnership,"percent"],
@@ -601,6 +628,29 @@ function exportCSV(){
         append(yearRow.year,region,"calibration_birth_rate",region.birthRate,"births-per-1000");
         append(yearRow.year,region,"calibration_mortality_scale",region.mortalityScale,"relative-scale");
         append(yearRow.year,region,"calibration_energy_use_per_capita",region.calibration.energyUsePerCapita ?? "","kg-oil-equivalent-per-person");
+      }
+      for(const household of region.agents?.households ?? []){
+        const householdMetrics={
+          liquid_assets:[household.liquidAssets,"synthetic-asset-index"],
+          housing_assets:[household.housingAssets,"synthetic-asset-index"],
+          housing_debt:[household.housingDebt,"synthetic-debt-index"],
+          consumer_debt:[household.consumerDebt,"synthetic-debt-index"],
+          total_assets:[household.totalAssets,"synthetic-asset-index"],
+          total_debt:[household.totalDebt,"synthetic-debt-index"],
+          net_worth:[household.netWorth,"synthetic-net-worth-index"],
+          debt_to_assets:[household.debtToAssets,"share"],
+          income:[household.income,"synthetic-income-index"],
+          disposable_income:[household.disposableIncome,"synthetic-income-index"],
+          consumption:[household.consumption,"synthetic-consumption-index"],
+          savings_flow:[household.savingsFlow,"synthetic-income-index"],
+          mortgage_origination:[household.mortgageOrigination,"synthetic-debt-index"],
+          principal_repayment:[household.principalRepayment,"synthetic-debt-index"],
+          debt_service:[household.debtService,"synthetic-income-index"],
+          net_worth_change:[household.netWorthChange,"synthetic-net-worth-index"]
+        };
+        for(const [name,[value,unit]] of Object.entries(householdMetrics)){
+          append(yearRow.year,region,"household_"+name,value,unit,region.id,"",household.id);
+        }
       }
       for(const firm of region.agents?.firms ?? []){
         const firmMetrics={

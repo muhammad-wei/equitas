@@ -54,19 +54,44 @@ export function initializeRegionalAgents(region, sectors, householdGroups) {
     };
   }));
 
-  const households = householdGroups.flatMap(group => [0, 1, 2].map(index => ({
-    id: `${region.id}:${group.id}:household-${index + 1}`,
-    groupId: group.id,
-    populationWeight: group.populationShare / 3,
-    wealth: [0.12, 0.42, 0.86][index] * (group.id === "owners" ? 2.4 : 1),
-    skills: clamp(0.32 + index * 0.22 + group.wageShare * 0.35),
-    mpc: clamp(group.mpc + (index - 1) * 0.035, 0.2, 0.99),
-    employment: clamp(0.82 + index * 0.07),
-    training: 0,
-    savingsRate: 0.08 + index * 0.08
-  })));
-
-  // One worker representative per household income group and sector. The
+  const households = householdGroups.flatMap(group => [0, 1, 2].map(index => {
+    const wealth = [0.12, 0.42, 0.86][index] * (group.id === "owners" ? 2.4 : 1);
+    const housingDebtByGroup = { lowWealth: 0.11, workers: 0.20, middle: 0.34, owners: 0.23 };
+    const consumerDebtByGroup = { lowWealth: 0.07, workers: 0.09, middle: 0.05, owners: 0.025 };
+    const liquidAssets = 0.08 + wealth * 0.16;
+    const housingAssets = 0.24 + wealth * 0.78;
+    const housingDebt = housingDebtByGroup[group.id] ?? 0.12;
+    const consumerDebt = consumerDebtByGroup[group.id] ?? 0.06;
+    return {
+      id: `${region.id}:${group.id}:household-${index + 1}`,
+      groupId: group.id,
+      populationWeight: group.populationShare / 3,
+      wealth,
+      liquidAssets,
+      housingAssets,
+      housingDebt,
+      consumerDebt,
+      depositRate: 0.018,
+      mortgageRate: 0.052,
+      consumerDebtRate: 0.082,
+      totalAssets: liquidAssets + housingAssets,
+      totalDebt: housingDebt + consumerDebt,
+      netWorth: liquidAssets + housingAssets - housingDebt - consumerDebt,
+      debtToAssets: (housingDebt + consumerDebt) / Math.max(0.001, liquidAssets + housingAssets),
+      income: 0,
+      disposableIncome: 0,
+      consumption: 0,
+      savingsFlow: 0,
+      debtService: 0,
+      mortgageOriginations: 0,
+      principalRepayment: 0,
+      skills: clamp(0.32 + index * 0.22 + group.wageShare * 0.35),
+      mpc: clamp(group.mpc + (index - 1) * 0.035, 0.2, 0.99),
+      employment: clamp(0.82 + index * 0.07),
+      training: 0,
+      savingsRate: 0.08 + index * 0.08
+    };
+  }));  // One worker representative per household income group and sector. The
   // population weights preserve the four-group composition in every sector.
   const workers = sectors.flatMap(sector => householdGroups.map(group => ({
     id: `${region.id}:${sector.id}:worker-${group.id}`,
@@ -129,6 +154,122 @@ export function initializeRegionalAgents(region, sectors, householdGroups) {
     })),
     laborMarket: null
   };
+}
+
+export function settleHouseholdBalanceSheets(households, groupAccounts, options = {}) {
+  if (!Array.isArray(households) || !Array.isArray(groupAccounts)) {
+    throw new Error("Household agents and group accounts are required for balance-sheet settlement.");
+  }
+  const accountByGroup = new Map(groupAccounts.map(account => [account.id, account]));
+  const creditCapacity = clamp(options.creditCapacity ?? 0.68);
+  const housingAppreciationRate = clamp(options.housingAppreciationRate ?? 0.012, 0, 0.08);
+  const downPaymentShare = { lowWealth: 0.025, workers: 0.055, middle: 0.085, owners: 0.075 };
+  const nextHouseholds = households.map(household => {
+    const account = accountByGroup.get(household.groupId);
+    if (!account) throw new Error(`Missing household account for group ${household.groupId}.`);
+    const liquidAssets = Math.max(0, household.liquidAssets ?? 0);
+    const housingAssets = Math.max(0, household.housingAssets ?? 0);
+    const housingDebt = Math.max(0, household.housingDebt ?? 0);
+    const consumerDebt = Math.max(0, household.consumerDebt ?? 0);
+    const openingDebt = housingDebt + consumerDebt;
+    const openingNetWorth = liquidAssets + housingAssets - openingDebt;
+    const disposableIncome = Math.max(0, account.disposableIncomeIndex ?? 0);
+    const consumption = Math.max(0, account.consumptionIndex ?? 0);
+    const savingsFlow = Math.max(0, disposableIncome - consumption);
+    const downPayment = savingsFlow * (downPaymentShare[household.groupId] ?? 0.05);
+    const mortgageOrigination = downPayment * 1.5 * creditCapacity;
+    const repaymentBudget = Math.max(0, savingsFlow - downPayment) * 0.12;
+    const principalRepayment = Math.min(openingDebt, repaymentBudget);
+    const housingRepayment = openingDebt > 0 ? principalRepayment * housingDebt / openingDebt : 0;
+    const consumerRepayment = principalRepayment - housingRepayment;
+    const liquidDeposit = Math.max(0, savingsFlow - downPayment - principalRepayment);
+    const housingCapitalGain = housingAssets * housingAppreciationRate;
+    const liquidAssetsNext = liquidAssets + liquidDeposit;
+    const housingAssetsNext = housingAssets + housingCapitalGain + downPayment + mortgageOrigination;
+    const housingDebtNext = Math.max(0, housingDebt - housingRepayment) + mortgageOrigination;
+    const consumerDebtNext = Math.max(0, consumerDebt - consumerRepayment);
+    const totalAssets = liquidAssetsNext + housingAssetsNext;
+    const totalDebt = housingDebtNext + consumerDebtNext;
+    const netWorth = totalAssets - totalDebt;
+    const interestIncome = liquidAssets * (household.depositRate ?? 0.018);
+    const interestExpense =
+      housingDebt * (household.mortgageRate ?? 0.052) +
+      consumerDebt * (household.consumerDebtRate ?? 0.082);
+    const debtService = interestExpense + principalRepayment;
+    return {
+      ...household,
+      liquidAssets: liquidAssetsNext,
+      housingAssets: housingAssetsNext,
+      housingDebt: housingDebtNext,
+      consumerDebt: consumerDebtNext,
+      totalAssets,
+      totalDebt,
+      netWorth,
+      debtToAssets: totalDebt / Math.max(0.001, totalAssets),
+      income: account.incomeIndex ?? 0,
+      disposableIncome,
+      consumption,
+      interestIncome,
+      interestExpense,
+      savingsFlow,
+      liquidDeposit,
+      housingDownPayment: downPayment,
+      housingInvestment: downPayment + mortgageOrigination,
+      mortgageOrigination,
+      principalRepayment,
+      debtService,
+      housingCapitalGain,
+      openingNetWorth,
+      netWorthChange: netWorth - openingNetWorth,
+      wealth: clamp(0.12 + Math.max(0, netWorth) * 0.85, 0, 2.4)
+    };
+  });
+  const average = (groupId, selector) => {
+    const members = nextHouseholds.filter(household => !groupId || household.groupId === groupId);
+    return weightedMean(members, selector, household => household.populationWeight);
+  };
+  const groups = Object.fromEntries([...new Set(nextHouseholds.map(household => household.groupId))].map(groupId => {
+    const metrics = {
+      liquidAssets: average(groupId, household => household.liquidAssets),
+      housingAssets: average(groupId, household => household.housingAssets),
+      totalAssets: average(groupId, household => household.totalAssets),
+      housingDebt: average(groupId, household => household.housingDebt),
+      consumerDebt: average(groupId, household => household.consumerDebt),
+      totalDebt: average(groupId, household => household.totalDebt),
+      netWorth: average(groupId, household => household.netWorth),
+      debtToAssets: average(groupId, household => household.debtToAssets),
+      savingsFlow: average(groupId, household => household.savingsFlow),
+      mortgageOriginations: average(groupId, household => household.mortgageOrigination),
+      housingInvestment: average(groupId, household => household.housingInvestment),
+      principalRepayment: average(groupId, household => household.principalRepayment),
+      interestIncome: average(groupId, household => household.interestIncome),
+      interestExpense: average(groupId, household => household.interestExpense),
+      debtService: average(groupId, household => household.debtService),
+      debtServiceRatio: average(groupId, household => household.debtService / Math.max(0.001, household.income))
+    };
+    return [groupId, metrics];
+  }));
+  const summary = {
+    representativeHouseholds: nextHouseholds.length,
+    averageLiquidAssets: average(null, household => household.liquidAssets),
+    averageHousingAssets: average(null, household => household.housingAssets),
+    averageAssets: average(null, household => household.totalAssets),
+    averageHousingDebt: average(null, household => household.housingDebt),
+    averageConsumerDebt: average(null, household => household.consumerDebt),
+    averageDebt: average(null, household => household.totalDebt),
+    averageNetWorth: average(null, household => household.netWorth),
+    debtToAssets: average(null, household => household.totalDebt) / Math.max(0.001, average(null, household => household.totalAssets)),
+    averageSavingsFlow: average(null, household => household.savingsFlow),
+    averageMortgageOriginations: average(null, household => household.mortgageOrigination),
+    averageHousingInvestment: average(null, household => household.housingInvestment),
+    averagePrincipalRepayment: average(null, household => household.principalRepayment),
+    averageInterestIncome: average(null, household => household.interestIncome),
+    averageInterestExpense: average(null, household => household.interestExpense),
+    averageDebtService: average(null, household => household.debtService),
+    debtServiceRatio: average(null, household => household.debtService / Math.max(0.001, household.income)),
+    housingAppreciationRate
+  };
+  return { households: nextHouseholds, groups, summary };
 }
 
 function matchWorkersToFirms(workers, firms, sectors, bargainingPower) {

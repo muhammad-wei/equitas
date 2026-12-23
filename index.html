@@ -11,7 +11,7 @@
     <div id="app">
       <header class="topbar">
         <a class="brand" href="#" aria-label="Equitas home"><span class="brand-mark">E</span><span>equitas<span class="brand-sub">HUMAN PROSPERITY SIMULATOR</span></span></a>
-        <div class="top-meta"><span class="live-dot"></span><span>ILLUSTRATIVE MODEL</span><span class="divider"></span><span id="model-year">2025</span><span class="version">MODEL 0.9</span></div>
+        <div class="top-meta"><span class="live-dot"></span><span>ILLUSTRATIVE MODEL</span><span class="divider"></span><span id="model-year">2025</span><span class="version">MODEL 0.10</span></div>
       </header>
       <main class="workspace">
         <aside class="control-panel panel">
@@ -268,6 +268,19 @@
             <h2>Production & automation</h2>
             <div id="sector-summary" class="sector-list"></div>
           </section>
+          <section class="panel household-finance-card">
+            <div class="eyebrow">HOUSEHOLD BALANCE SHEETS</div>
+            <h2>Household wealth &amp; debt</h2>
+            <p class="muted">Per-person synthetic balance-sheet indices. Savings, mortgage lending, interest and housing revaluation update each year.</p>
+            <div class="region-stats">
+              <div><span>Average net worth</span><strong id="household-finance-net-worth">—</strong></div>
+              <div><span>Average assets</span><strong id="household-finance-assets">—</strong></div>
+              <div><span>Average debt</span><strong id="household-finance-debt">—</strong></div>
+              <div><span>Debt / assets</span><strong id="household-finance-leverage">—</strong></div>
+              <div><span>Annual saving flow</span><strong id="household-finance-saving">—</strong></div>
+              <div><span>Mortgage origination / repayment</span><strong id="household-finance-mortgage">—</strong></div>
+            </div>
+          </section>
           <section class="panel household-card">
             <div class="eyebrow">DISTRIBUTION BY GROUP</div>
             <h2>Representative households</h2>
@@ -277,7 +290,7 @@
           <section class="panel note-card"><div class="eyebrow">MODEL TRANSPARENCY</div><p>Three synthetic economic archetypes · country choropleth only after WDI classification is loaded · five sectors · four household groups · annual accounting, 2025–2075.</p><a href="https://github.com/muhammad-wei/equitas" target="_blank" rel="noreferrer">Explore source & assumptions ↗</a></section>
         </aside>
       </main>
-      <footer class="footer"><span>EQUITAS RESEARCH PROTOTYPE</span><span>NOT A FORECAST · SOURCE-VERSIONED INPUTS · MODEL 0.9.0</span></footer>
+      <footer class="footer"><span>EQUITAS RESEARCH PROTOTYPE</span><span>NOT A FORECAST · SOURCE-VERSIONED INPUTS · MODEL 0.10.0</span></footer>
     </div>
     <script type="module" src="/src/main.js"></script>
   </body>

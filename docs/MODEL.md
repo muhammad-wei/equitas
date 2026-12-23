@@ -1,6 +1,6 @@
 # Equitas model notes
 
-**Implementation:** 0.9.0 hybrid SD–ABM prototype  
+**Implementation:** 0.10.0 hybrid SD–ABM prototype  
 **Simulation horizon:** 2025–2075  
 **Time step:** one year  
 **Spatial resolution:** three synthetic economic archetypes  
@@ -300,3 +300,26 @@ Operating profit is calculated from a synthetic firm revenue proxy and operating
 Leverage, liquidity, profitability and regional credit capacity determine a bounded default-risk indicator and financial-capacity score. Persistent distress can trigger deterministic insolvency after two consecutive distressed annual states when equity is impaired, leverage remains excessive or default risk is very high. Replacement entry is conditional on sector viability and credit capacity. Active firm counts are kept to at most two representatives per sector; market shares are re-normalized after exits and entrants. Firm entry/default counts and losses feed the financial institution's loan-loss and credit-capacity states.
 
 These are deterministic mechanisms, not random default probabilities or calibrated estimates of bankruptcy, interest rates, bank credit or firm population. The representative firm accounts are normalized synthetic ledgers and are not yet connected through a complete creditor/depositor network or fully reconciled national flow-of-funds system. The macro sector-capital and household-investment equations remain reduced-form; firm balance sheets should therefore be interpreted as an additional decision layer, not as audited real-world balance sheets. The model still omits firm-specific price setting, maturity structure, collateral recovery, bankruptcy courts, supplier/customer networks and empirically calibrated entry/exit rates.
+
+
+## 20. Version 0.10 household balance sheets and saving/borrowing flows
+
+Each representative household carries liquid financial assets, housing assets, mortgage debt and consumer debt. Opening liquid balances earn a synthetic deposit return; mortgage and consumer liabilities incur separate synthetic interest rates. Interest income and expense enter household disposable income before the consumption decision. The existing household marginal propensity to consume therefore acts on income after taxes, transfers and net interest.
+
+Annual saving is the nonnegative residual between disposable income and consumption. A group-specific share of saving is used as a housing down payment. New mortgage credit finances part of the associated housing acquisition, with the credit-capacity index constraining loan origination. Remaining saving is split between liquid deposits and principal repayment. Housing assets appreciate at an explicit 1.2% annual assumption; this capital gain is not treated as cash income or consumption capacity in the same year.
+
+For each household representative, the stock-flow identity is:
+
+\[
+\Delta NetWorth = SavingFlow + HousingCapitalGain
+\]
+
+and the closing balance sheet is:
+
+\[
+NetWorth = LiquidAssets + HousingAssets - MortgageDebt - ConsumerDebt
+\]
+
+Interest income/expense, savings, mortgage originations, principal repayments, debt service, asset stocks and net worth are exported by representative household. Aggregate household debt is also retained as a simplified financial-institution loan-book proxy. Wealth and debt-to-asset positions feed back into household marginal propensity to consume and the distribution of capital income across the four household groups.
+
+These are deterministic, stylized balance sheets expressed in synthetic indices, not observed household wealth or currency balances. There is no calibrated household-level debt microdata, age/lifecycle schedule, rental market, house-price cycle, collateral constraint, mortgage maturity schedule, default or foreclosure process, deposit creation, bank capital regulation, or full lender/borrower flow-of-funds reconciliation. The mortgage loan-book proxy does not yet create matching bank deposits or a full financial-sector asset-liability system. The 1.2% housing appreciation, deposit/mortgage/consumer interest rates and group down-payment propensities are illustrative parameters requiring sensitivity analysis and empirical calibration.

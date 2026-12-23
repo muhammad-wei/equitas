@@ -22,7 +22,13 @@ test("labor-market and policy diagnostics have unique UI targets", () => {
     "firm-finance-leverage",
     "firm-finance-risk",
     "firm-finance-credit",
-    "firm-finance-events"
+    "firm-finance-events",
+    "household-finance-net-worth",
+    "household-finance-assets",
+    "household-finance-debt",
+    "household-finance-leverage",
+    "household-finance-saving",
+    "household-finance-mortgage"
   ];
   for (const id of ids) {
     const matches = html.match(new RegExp('id="' + id + '"', "g")) ?? [];
@@ -31,13 +37,16 @@ test("labor-market and policy diagnostics have unique UI targets", () => {
   assert.match(main, /function updatePolicy\(row,region\)/);
   assert.match(main, /function updateLaborMarket\(region\)/);
   assert.match(main, /function updateFirmFinance\(region\)/);
+  assert.match(main, /function updateHouseholdFinance\(region\)/);
   assert.match(main, /updatePolicy\(row,selectedRegion\)/);
   assert.match(main, /updateLaborMarket\(selectedRegion\)/);
   assert.match(main, /updateFirmFinance\(selectedRegion\)/);
+  assert.match(main, /updateHouseholdFinance\(selectedRegion\)/);
   assert.match(css, /\.labor-market-card/);
+  assert.match(css, /\.household-finance-card/);
 });
 
 test("the browser identifies the deployed model version consistently", () => {
-  assert.match(html, /MODEL 0\.9/);
-  assert.match(html, /MODEL 0\.9\.0/);
+  assert.match(html, /MODEL 0\.10/);
+  assert.match(html, /MODEL 0\.10\.0/);
 });

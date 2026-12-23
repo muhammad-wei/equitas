@@ -288,3 +288,32 @@ test("firm finance diagnostics expose reconciled representative balance sheets",
     }
   }
 });
+
+
+test("household balance sheets reconcile assets, liabilities and annual saving over the full horizon", () => {
+  const rows = runSimulation(DEFAULTS);
+  for (const row of rows) {
+    for (const region of row.regions) {
+      assert.ok(region.householdFinance);
+      assert.ok(region.householdFinance.averageAssets >= 0);
+      assert.ok(region.householdFinance.averageDebt >= 0);
+      assert.ok(Number.isFinite(region.householdFinance.averageNetWorth));
+      assert.ok(region.householdFinance.debtToAssets >= 0 && region.householdFinance.debtToAssets <= 1.5);
+      assert.equal(region.agents.households.length, HOUSEHOLD_GROUPS.length * 3);
+      for (const household of region.agents.households) {
+        assert.ok(household.liquidAssets >= 0 && household.housingAssets >= 0);
+        assert.ok(household.housingDebt >= 0 && household.consumerDebt >= 0);
+        assert.ok(Math.abs(household.netWorth -
+          (household.liquidAssets + household.housingAssets - household.housingDebt - household.consumerDebt)) < 1e-7);
+        assert.ok(Math.abs(household.netWorthChange -
+          (household.savingsFlow + household.housingCapitalGain)) < 1e-7);
+      }
+      for (const group of region.households) {
+        assert.ok(Number.isFinite(group.netWorth));
+        assert.ok(group.totalAssets >= 0 && group.totalDebt >= 0 && group.debtToAssets >= 0);
+      }
+    }
+  }
+  assert.notEqual(rows.at(-1).regions[0].householdFinance.averageNetWorth,
+    rows[0].regions[0].householdFinance.averageNetWorth);
+});

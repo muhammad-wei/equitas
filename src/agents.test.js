@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { initializeRegionalAgents, stepRegionalAgents } from "./agents.js";
+import { initializeRegionalAgents, settleHouseholdBalanceSheets, stepRegionalAgents } from "./agents.js";
 
 const sectors = [
   { id: "manufacturing", share: 0.5, labor: 0.54, capital: 0.68, aiExposure: 0.44, robotExposure: 0.72, energy: 0.92, adoption: 0.18, capitalStock: 100 },
@@ -237,4 +237,35 @@ test("firm credit constraints feed back into financial capacity and automation d
   assert.ok(
     constrainedResult.firmFinance.averageFinancialCapacity < healthyResult.firmFinance.averageFinancialCapacity
   );
+});
+
+
+test("household settlement reconciles saving, housing purchases, mortgage debt and net worth", () => {
+  const initial = initializeRegionalAgents({ id: "test" }, sectors, households);
+  const groupAccounts = households.map(group => ({
+    id: group.id, incomeIndex: 100, disposableIncomeIndex: 100, consumptionIndex: 72
+  }));
+  const settled = settleHouseholdBalanceSheets(initial.households, groupAccounts, { creditCapacity: 0.68 });
+  assert.ok(settled.summary.averageAssets > 0);
+  assert.ok(settled.summary.averageDebt >= 0);
+  assert.ok(settled.summary.averageNetWorth > 0);
+  assert.ok(settled.summary.averageMortgageOriginations > 0);
+  for (const household of settled.households) {
+    assert.ok(household.liquidAssets >= 0 && household.housingAssets >= 0);
+    assert.ok(household.housingDebt >= 0 && household.consumerDebt >= 0);
+    assert.ok(Math.abs(household.netWorth -
+      (household.liquidAssets + household.housingAssets - household.housingDebt - household.consumerDebt)) < 1e-10);
+    assert.ok(Math.abs(household.netWorthChange -
+      (household.savingsFlow + household.housingCapitalGain)) < 1e-9);
+  }
+});
+
+test("household mortgage originations respond to credit availability", () => {
+  const initial = initializeRegionalAgents({ id: "test" }, sectors, households);
+  const groupAccounts = households.map(group => ({
+    id: group.id, incomeIndex: 100, disposableIncomeIndex: 100, consumptionIndex: 70
+  }));
+  const constrained = settleHouseholdBalanceSheets(initial.households, groupAccounts, { creditCapacity: 0.15 });
+  const available = settleHouseholdBalanceSheets(initial.households, groupAccounts, { creditCapacity: 0.90 });
+  assert.ok(available.summary.averageMortgageOriginations > constrained.summary.averageMortgageOriginations);
 });
