@@ -204,6 +204,7 @@ export function stepRegionalAgents(previous, context) {
       capitalExitPressure,
       lobbyingPressure,
       bargainingPower: laborOrganization.bargainingPower,
+      governmentLegitimacy: government.legitimacy,
       creditCapacity: financialInstitution.creditCapacity,
       averageProfit,
       workerSkill: weightedMean(workers, worker => worker.skill,
