@@ -496,6 +496,7 @@ function exportCSV(){
         agent_capital_exit_pressure:[region.agentSummary?.capitalExitPressure ?? "","share"],
         agent_lobbying_pressure:[region.agentSummary?.lobbyingPressure ?? "","share"],
         agent_bargaining_power:[region.agentSummary?.bargainingPower ?? "","share"],
+        agent_government_legitimacy:[region.agentSummary?.governmentLegitimacy ?? "","share"],
         agent_credit_capacity:[region.agentSummary?.creditCapacity ?? "","share"],
         agent_worker_skill:[region.agentSummary?.workerSkill ?? "","share"],
         agent_worker_displacement:[region.agentSummary?.displacement ?? "","share"]
