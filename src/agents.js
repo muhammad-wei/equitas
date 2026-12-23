@@ -52,7 +52,7 @@ export function initializeRegionalAgents(region, sectors, householdGroups) {
       active: true,
       age: 0
     };
-  })));
+  }));
 
   const households = householdGroups.flatMap(group => [0, 1, 2].map(index => ({
     id: `${region.id}:${group.id}:household-${index + 1}`,
