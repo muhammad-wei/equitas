@@ -49,3 +49,44 @@ test("task displacement rejects invalid automation and task assumptions", () => 
   assert.throws(() => calculateTaskExposure({ taskWeights: { routineCognitive: 0.5 } }), /sum to one/);
   assert.throws(() => calculateTaskExposure({ taskWeights: { unknown: 1 } }), /Unknown task family/);
 });
+
+
+test("occupation transition responds to transferable skills, training access and destination demand", async () => {
+  const { evaluateOccupationTransition } = await import("./task-model.js");
+  const source = OCCUPATION_PROFILES.manufacturing;
+  const destination = OCCUPATION_PROFILES.energy;
+  const taskSkill = {
+    routineCognitive: 0.72,
+    nonRoutineCognitive: 0.78,
+    interpersonal: 0.68,
+    routineManual: 0.64,
+    physicalMaintenance: 0.91
+  };
+  const constrained = evaluateOccupationTransition(source, destination, {
+    skillProfile: taskSkill, retrainingAccess: 0.15, employment: 0.45,
+    automationPressure: 0.75, sourceDemand: 0.32, destinationDemand: 0.95,
+    sourceWage: 0.45, destinationWage: 0.82
+  });
+  const supported = evaluateOccupationTransition(source, destination, {
+    skillProfile: taskSkill, retrainingAccess: 0.95, employment: 0.45,
+    automationPressure: 0.75, sourceDemand: 0.32, destinationDemand: 0.95,
+    sourceWage: 0.45, destinationWage: 0.82
+  });
+  assert.ok(supported.transitionCost < constrained.transitionCost);
+  assert.ok(supported.annualTransitionRate >= constrained.annualTransitionRate);
+  assert.ok(supported.annualTransitionRate >= 0 && supported.annualTransitionRate <= 0.05);
+  const noOpportunity = evaluateOccupationTransition(source, destination, {
+    skillProfile: taskSkill, retrainingAccess: 0.95, employment: 1,
+    automationPressure: 0, sourceDemand: 0.95, destinationDemand: 0.20,
+    sourceWage: 0.95, destinationWage: 0.25
+  });
+  assert.equal(noOpportunity.annualTransitionRate, 0);
+});
+
+test("occupation transition rejects invalid readiness and market signals", async () => {
+  const { evaluateOccupationTransition } = await import("./task-model.js");
+  assert.throws(() => evaluateOccupationTransition(
+    OCCUPATION_PROFILES.primary, OCCUPATION_PROFILES.energy,
+    { retrainingAccess: 1.2 }
+  ), /retrainingAccess/);
+});

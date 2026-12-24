@@ -103,3 +103,77 @@ export function calculateTaskDisplacement(occupationProfile, {
     effectiveDisplacement, taskDisplacementByFamily
   };
 }
+
+
+export function evaluateOccupationTransition(currentProfile, destinationProfile, {
+  skillProfile = {},
+  retrainingAccess = 0.5,
+  employment = 1,
+  automationPressure = 0,
+  sourceDemand = 0.5,
+  destinationDemand = 0.5,
+  sourceWage = 0.5,
+  destinationWage = 0.5,
+  maxAnnualRate = 0.05
+} = {}) {
+  const boundedInputs = {
+    retrainingAccess, employment, automationPressure,
+    sourceDemand, destinationDemand, sourceWage, destinationWage, maxAnnualRate
+  };
+  for (const [name, value] of Object.entries(boundedInputs)) {
+    if (!Number.isFinite(value) || value < 0 || value > 1) {
+      throw new RangeError(name + " must be a finite value between zero and one.");
+    }
+  }
+  const currentExposure = calculateTaskExposure(currentProfile);
+  const destinationExposure = calculateTaskExposure(destinationProfile);
+  const skill = Object.fromEntries(TASK_KEYS.map(key => [key, clampSkill(skillProfile[key] ?? 0)]));
+  const profileFit = profile => TASK_KEYS.reduce(
+    (total, key) => total + (profile.taskWeights[key] ?? 0) * skill[key], 0
+  );
+  const currentSkillFit = profileFit(currentProfile);
+  const destinationSkillFit = profileFit(destinationProfile);
+  const taskDistance = 0.5 * TASK_KEYS.reduce(
+    (total, key) => total + Math.abs(
+      (currentProfile.taskWeights[key] ?? 0) - (destinationProfile.taskWeights[key] ?? 0)
+    ), 0
+  );
+  const currentAttractiveness =
+    currentSkillFit * 0.42 + sourceDemand * 0.28 + sourceWage * 0.15 +
+    currentExposure.humanComplementarity * 0.15;
+  const destinationAttractiveness =
+    destinationSkillFit * 0.42 + destinationDemand * 0.28 + destinationWage * 0.15 +
+    destinationExposure.humanComplementarity * 0.15;
+  const rawAdvantage = destinationAttractiveness - currentAttractiveness;
+  const transitionCost = taskDistance * (0.18 + (1 - retrainingAccess) * 0.52);
+  const netAdvantage = rawAdvantage - transitionCost * 0.12;
+  const readiness = clampSkill(
+    automationPressure * 0.48 + (1 - employment) * 0.38 +
+    Math.max(0, rawAdvantage) * 0.55 - transitionCost * 0.20 - 0.06
+  );
+  const eligible = destinationAttractiveness >
+    currentAttractiveness + 0.015 + transitionCost * 0.08 &&
+    destinationDemand > 0.18 && readiness > 0;
+  const annualTransitionRate = eligible
+    ? Math.min(maxAnnualRate,
+      (0.004 + readiness * 0.06) * (0.30 + retrainingAccess * 0.70))
+    : 0;
+
+  return {
+    currentSkillFit,
+    destinationSkillFit,
+    taskDistance,
+    transferableSkillFit: destinationSkillFit,
+    transitionCost,
+    currentAttractiveness,
+    destinationAttractiveness,
+    netAdvantage,
+    readiness,
+    annualTransitionRate,
+    eligible
+  };
+}
+
+function clampSkill(value) {
+  return Math.max(0, Math.min(1, Number.isFinite(value) ? value : 0));
+}
