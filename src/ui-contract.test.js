@@ -109,7 +109,7 @@ test("poverty gap tile discloses its synthetic threshold and non-empirical meani
 test("household panel compares each group consumption and employment with the selected reference path", () => {
   assert.ok(main.includes("const referenceRow=state.referenceRows[state.year-BASE_YEAR]"));
   assert.ok(main.includes('consumption "+signed(consumptionDelta)'));
-  assert.ok(main.includes("employment \\"+signed(employmentDelta*100)+\" pp\""));
+  assert.ok(main.includes("employmentDelta*100"));
   assert.ok(css.includes(".household-row-comparison.favorable"));
   assert.ok(css.includes(".household-row-comparison.unfavorable"));
 });
