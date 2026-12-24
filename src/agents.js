@@ -2,6 +2,11 @@
 // Agent counts are representative computational actors, not observed population counts.
 // All behavioral coefficients are explicit synthetic assumptions pending calibration.
 
+import {
+  TASK_FAMILIES, TASK_KEYS, getOccupationProfile,
+  calculateTaskExposure, calculateTaskDisplacement
+} from "./task-model.js";
+
 const clamp = (value, min = 0, max = 1) =>
   Math.max(min, Math.min(max, Number.isFinite(value) ? value : min));
 const mean = values => values.length ? values.reduce((a, b) => a + b, 0) / values.length : 0;
@@ -93,27 +98,48 @@ export function initializeRegionalAgents(region, sectors, householdGroups) {
     };
   }));  // One worker representative per household income group and sector. The
   // population weights preserve the four-group composition in every sector.
-  const workers = sectors.flatMap(sector => householdGroups.map(group => ({
-    id: `${region.id}:${sector.id}:worker-${group.id}`,
-    sectorId: sector.id,
-    groupId: group.id,
-    populationWeight: group.populationShare,
-    incomeShareWeight: group.wageShare / Math.max(1e-12, group.populationShare),
-    sectorWeight: sector.share * sector.labor / Math.max(1e-12, totalLaborWeight),
-    skill: clamp(0.28 + group.wageShare * 0.38 + sector.labor * 0.10),
-    wage: 0.82 + group.wageShare * 0.18,
-    reservationWage: 0.70 + group.wageShare * 0.12,
-    employment: 0.92,
-    jobSecurity: 0.78 - sector.aiExposure * 0.25,
-    automationExposure: sector.aiExposure * 0.65 + sector.robotExposure * 0.35,
-    retrainingAccess: 0.35 + group.wageShare * 0.22,
-    bargainingCoverage: 0.5,
-    searchIntensity: 0.12,
-    employerId: null,
-    employerTenure: 0,
-    cumulativeJobToJobMoves: 0,
-    jobToJobTransition: false
-  })));
+  const workers = sectors.flatMap(sector => {
+    const occupation = getOccupationProfile(sector.id);
+    const exposure = calculateTaskExposure(occupation);
+    return householdGroups.map(group => {
+      const baseSkill = clamp(0.28 + group.wageShare * 0.38 + sector.labor * 0.10);
+      const skillProfile = Object.fromEntries(TASK_KEYS.map(taskKey => [
+        taskKey,
+        clamp(baseSkill * (0.88 + TASK_FAMILIES[taskKey].humanComplementarity * 0.18) +
+          group.wageShare * 0.02)
+      ]));
+      const skill = weightedMean(
+        TASK_KEYS, taskKey => skillProfile[taskKey], taskKey => occupation.taskWeights[taskKey]
+      );
+      return {
+        id: `${region.id}:${sector.id}:worker-${group.id}`,
+        sectorId: sector.id,
+        occupationId: occupation.id,
+        occupationLabel: occupation.label,
+        taskWeights: { ...occupation.taskWeights },
+        skillProfile,
+        aiTaskExposure: exposure.aiTaskExposure,
+        robotTaskExposure: exposure.robotTaskExposure,
+        humanComplementarity: exposure.humanComplementarity,
+        populationWeight: group.populationShare,
+        incomeShareWeight: group.wageShare / Math.max(1e-12, group.populationShare),
+        sectorWeight: sector.share * sector.labor / Math.max(1e-12, totalLaborWeight),
+        skill,
+        wage: 0.82 + group.wageShare * 0.18,
+        reservationWage: 0.70 + group.wageShare * 0.12,
+        employment: 0.92,
+        jobSecurity: 0.78 - sector.aiExposure * 0.25,
+        automationExposure: exposure.automationExposure,
+        retrainingAccess: 0.35 + group.wageShare * 0.22,
+        bargainingCoverage: 0.5,
+        searchIntensity: 0.12,
+        employerId: null,
+        employerTenure: 0,
+        cumulativeJobToJobMoves: 0,
+        jobToJobTransition: false
+      };
+    });
+  });
 
   return {
     households,
@@ -432,6 +458,13 @@ function matchWorkersToFirms(workers, firms, sectors, bargainingPower) {
     }
 
     sectorMarkets[sector.id] = {
+      occupationId: pool[0]?.occupationId ?? "",
+      occupationLabel: pool[0]?.occupationLabel ?? "Unspecified occupation proxy",
+      averageAiTaskExposure: weightedMean(pool, worker => worker.aiTaskExposure, worker => worker.populationWeight),
+      averageRobotTaskExposure: weightedMean(pool, worker => worker.robotTaskExposure, worker => worker.populationWeight),
+      averageHumanComplementarity: weightedMean(pool, worker => worker.humanComplementarity, worker => worker.populationWeight),
+      averageGrossTaskDisplacement: weightedMean(pool, worker => worker.grossTaskDisplacement ?? 0, worker => worker.populationWeight),
+      averageTaskDisplacement: weightedMean(pool, worker => worker.displacement ?? 0, worker => worker.populationWeight),
       demandRatio: supply > 0 ? initialDemand / supply : 0,
       employmentRate: supply > 0 ? employedMass / supply : 0,
       fulfillmentRate: initialDemand > 0 ? clamp(employedMass / initialDemand) : 1,
@@ -478,6 +511,11 @@ function matchWorkersToFirms(workers, firms, sectors, bargainingPower) {
       : 0,
     jobToJobTransitionMass: totalJobToJobTransitionMass,
     continuingEmploymentMass: totalContinuingEmploymentMass,
+    averageAiTaskExposure: weightedMean(workers, worker => worker.aiTaskExposure ?? 0, worker => worker.sectorWeight * worker.populationWeight),
+    averageRobotTaskExposure: weightedMean(workers, worker => worker.robotTaskExposure ?? 0, worker => worker.sectorWeight * worker.populationWeight),
+    averageHumanComplementarity: weightedMean(workers, worker => worker.humanComplementarity ?? 0, worker => worker.sectorWeight * worker.populationWeight),
+    averageGrossTaskDisplacement: weightedMean(workers, worker => worker.grossTaskDisplacement ?? 0, worker => worker.sectorWeight * worker.populationWeight),
+    averageTaskDisplacement: weightedMean(workers, worker => worker.displacement ?? 0, worker => worker.sectorWeight * worker.populationWeight),
     wageIndex: clamp((totalEmployment > 0 ? totalWageBill / totalEmployment : 0) / 1.5),
     vacancyRate: totalDemand > 0 ? clamp(Math.max(0, totalDemand - totalEmployment) / totalDemand) : 0,
     totalSupply,
@@ -770,18 +808,52 @@ export function stepRegionalAgents(previous, context) {
 
   const preparedWorkers = previous.workers.map(worker => {
     const sector = sectorById.get(worker.sectorId);
-    const displacement = sector
-      ? sector.adoption * worker.automationExposure * config.taskSubstitution
-      : 0;
+    const occupation = getOccupationProfile(worker.sectorId);
+    const taskDisplacement = sector
+      ? calculateTaskDisplacement(occupation, {
+          adoption: sector.adoption,
+          taskSubstitution: config.taskSubstitution,
+          sectorComplementarity: sector.sector.complementarity ?? 0
+        })
+      : {
+          grossDisplacement: 0, effectiveDisplacement: 0, complementarityProtection: 0,
+          taskDisplacementByFamily: Object.fromEntries(TASK_KEYS.map(key => [key, 0]))
+        };
+    const displacement = taskDisplacement.effectiveDisplacement;
     const priorEmployment = Number.isFinite(worker.employment) ? worker.employment : 0.92;
     const training = clamp(
-      worker.retrainingAccess * (0.025 + displacement * 0.12 + (1 - priorEmployment) * 0.045)
+      worker.retrainingAccess * (0.025 + taskDisplacement.grossDisplacement * 0.12 +
+        (1 - priorEmployment) * 0.045)
     );
-    const skill = clamp(worker.skill + training * (1 - worker.skill) - displacement * 0.012);
+    const priorSkillProfile = worker.skillProfile ?? Object.fromEntries(
+      TASK_KEYS.map(key => [key, worker.skill])
+    );
+    const skillProfile = Object.fromEntries(TASK_KEYS.map(taskKey => {
+      const priorSkill = clamp(priorSkillProfile[taskKey] ?? worker.skill);
+      const trainingGain = training * (1 - priorSkill) *
+        (0.80 + TASK_FAMILIES[taskKey].humanComplementarity * 0.20);
+      const displacementLoss = taskDisplacement.taskDisplacementByFamily[taskKey] * 0.012;
+      return [taskKey, clamp(priorSkill + trainingGain - displacementLoss)];
+    }));
+    const skill = weightedMean(
+      TASK_KEYS,
+      taskKey => skillProfile[taskKey],
+      taskKey => worker.taskWeights?.[taskKey] ?? 1 / TASK_KEYS.length
+    );
     const searchIntensity = clamp(
       0.12 + (1 - priorEmployment) * 0.72 + (1 - worker.jobSecurity) * 0.12
     );
-    return { ...worker, skill, training, displacement, searchIntensity };
+    return {
+      ...worker,
+      skillProfile,
+      skill,
+      training,
+      displacement,
+      grossTaskDisplacement: taskDisplacement.grossDisplacement,
+      complementarityProtection: taskDisplacement.complementarityProtection,
+      taskDisplacementByFamily: taskDisplacement.taskDisplacementByFamily,
+      searchIntensity
+    };
   });
 
   const bargainingPowerBeforeMatching = clamp(previous.laborOrganization.bargainingPower);
@@ -1052,6 +1124,11 @@ export function stepRegionalAgents(previous, context) {
       workerEmploymentRate: laborMarket.employmentRate,
       workerVacancyRate: laborMarket.vacancyRate,
       workerJobToJobTransitionRate: laborMarket.jobToJobTransitionRate,
+      workerAiTaskExposure: laborMarket.averageAiTaskExposure,
+      workerRobotTaskExposure: laborMarket.averageRobotTaskExposure,
+      workerHumanComplementarity: laborMarket.averageHumanComplementarity,
+      workerGrossTaskDisplacement: laborMarket.averageGrossTaskDisplacement,
+      workerEffectiveTaskDisplacement: laborMarket.averageTaskDisplacement,
       workerSearchIntensity,
       groupEmploymentLowWealth: laborMarket.groupEmploymentRates.lowWealth ?? 0,
       groupEmploymentWorkers: laborMarket.groupEmploymentRates.workers ?? 0,

@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { initializeRegionalAgents, settleHouseholdBalanceSheets, stepRegionalAgents } from "./agents.js";
+import { TASK_KEYS, TASK_FAMILIES } from "./task-model.js";
 
 const sectors = [
   { id: "manufacturing", share: 0.5, labor: 0.54, capital: 0.68, aiExposure: 0.44, robotExposure: 0.72, energy: 0.92, adoption: 0.18, capitalStock: 100 },
@@ -28,6 +29,14 @@ test("initializes all eight SPEC agent categories with stable identities", () =>
   assert.equal(state.firms.length, sectors.length * 2);
   assert.equal(state.workers.length, sectors.length * households.length);
   assert.equal(state.households.length, households.length * 3);
+  for (const worker of state.workers) {
+    assert.ok(worker.occupationId);
+    assert.ok(Math.abs(Object.values(worker.taskWeights).reduce((total, value) => total + value, 0) - 1) < 1e-10);
+    assert.deepEqual(Object.keys(worker.skillProfile).sort(), [...TASK_KEYS].sort());
+    assert.ok(Object.values(worker.skillProfile).every(value => value >= 0 && value <= 1));
+    assert.ok(Number.isFinite(worker.aiTaskExposure) && worker.aiTaskExposure >= 0 && worker.aiTaskExposure <= 1);
+    assert.ok(Number.isFinite(worker.robotTaskExposure) && worker.robotTaskExposure >= 0 && worker.robotTaskExposure <= 1);
+  }
 });
 
 test("agent decisions are deterministic, finite and bounded", () => {
@@ -97,6 +106,14 @@ test("labor market matches weighted workers to firm vacancies without over-alloc
     assert.ok(worker.wage >= 0 && worker.wage <= 1.8);
     assert.ok(worker.employerTenure >= 0);
     assert.ok(worker.cumulativeJobToJobMoves >= 0);
+    assert.deepEqual(Object.keys(worker.skillProfile).sort(), [...TASK_KEYS].sort());
+    assert.ok(Object.values(worker.skillProfile).every(value => Number.isFinite(value) && value >= 0 && value <= 1));
+    assert.ok(worker.grossTaskDisplacement >= worker.displacement);
+    assert.ok(worker.complementarityProtection >= 0 && worker.complementarityProtection <= 0.25);
+    assert.ok(Math.abs(
+      Object.values(worker.taskDisplacementByFamily).reduce((total, value) => total + value, 0) -
+      worker.displacement
+    ) < 1e-10);
   }
   assert.ok(result.laborMarket.jobToJobTransitionRate >= 0 &&
     result.laborMarket.jobToJobTransitionRate <= 1);
@@ -350,4 +367,28 @@ test("re-employment after an incumbent firm exits is not counted as a job-to-job
   assert.equal(rehiredWorker.cumulativeJobToJobMoves, 0);
   assert.equal(result.laborMarket.jobToJobTransitionRate, 0);
   assert.equal(result.laborMarket.groupJobToJobTransitionRates[worker.groupId], 0);
+});
+
+
+test("task-aware displacement responds to sector complementarity and decomposes by task", () => {
+  const initial = initializeRegionalAgents({ id: "test" }, sectors, households);
+  const makeRun = sectorComplementarity => stepRegionalAgents(initial, {
+    ...context,
+    sectors: context.sectors.map(item => ({
+      ...item, adoption: 0.82, sector: { ...item.sector, complementarity: sectorComplementarity }
+    }))
+  });
+  const low = makeRun(0);
+  const high = makeRun(0.9);
+  const workerId = initial.workers.find(worker => worker.sectorId === "manufacturing")?.id;
+  const lowWorker = low.state.workers.find(worker => worker.id === workerId);
+  const highWorker = high.state.workers.find(worker => worker.id === workerId);
+  assert.ok(highWorker.displacement < lowWorker.displacement);
+  assert.ok(highWorker.complementarityProtection > lowWorker.complementarityProtection);
+  for (const worker of high.state.workers) {
+    assert.equal(Object.keys(worker.taskDisplacementByFamily).length, TASK_KEYS.length);
+    assert.ok(TASK_KEYS.every(key => Number.isFinite(worker.skillProfile[key])));
+    assert.ok(Math.abs(Object.values(worker.taskDisplacementByFamily)
+      .reduce((total, value) => total + value, 0) - worker.displacement) < 1e-10);
+  }
 });
