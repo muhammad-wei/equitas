@@ -329,25 +329,27 @@ function updateComposition(region){
 }
 function updateEvolutionChart(){
   const variables=[
-    {key:"ai",label:"A · AI capability",value:row=>row.ai,color:"series-a"},
-    {key:"robots",label:"R · Task automation",value:row=>row.robots,color:"series-r"},
-    {key:"distribution",label:"D · Labor-share proxy",value:row=>row.laborShare,color:"series-d"},
-    {key:"population",label:"P · Population",value:row=>row.population,color:"series-p"},
-    {key:"productivity",label:"Q · Productivity",value:row=>row.productivity,color:"series-q"},
-    {key:"consumption",label:"C · Median consumption",value:row=>row.medianConsumptionIndex,color:"series-c"},
-    {key:"institutions",label:"I · Legitimacy",value:row=>row.legitimacy,color:"series-i"}
+    {key:"ai",label:"A · AI capability",value:row=>row.ai,format:value=>value.toFixed(2)+"×",color:"series-a"},
+    {key:"robots",label:"R · Task automation",value:row=>row.robots,format:pct,color:"series-r"},
+    {key:"distribution",label:"D · Labor-share proxy",value:row=>row.laborShare,format:pct,color:"series-d"},
+    {key:"population",label:"P · Population",value:row=>row.population,format:formatB,color:"series-p"},
+    {key:"productivity",label:"Q · Productivity",value:row=>row.productivity,format:value=>value.toFixed(2)+"×",color:"series-q"},
+    {key:"consumption",label:"C · Median consumption",value:row=>row.medianConsumptionIndex,format:value=>value.toFixed(1),color:"series-c"},
+    {key:"institutions",label:"I · Legitimacy",value:row=>row.legitimacy,format:value=>value.toFixed(0)+"%",color:"series-i"}
   ];
-  const width=900,height=230,left=12,right=12,top=12,bottom=16;
+  const width=900,height=250,left=48,right=12,top=18,bottom=18;
   const plotWidth=width-left-right,plotHeight=height-top-bottom;
   const xAt=index=>left+(index/Math.max(1,state.rows.length-1))*plotWidth;
   const legend=$("evolution-legend");
   legend.replaceChildren();
   const svg=$("evolution-chart");
+  const tick=(fraction,label)=>'<text class="chart-tick-label" x="5" y="'+(top+plotHeight*fraction+3)+'">'+label+'</text>'+
+    '<line class="chart-grid" x1="'+left+'" y1="'+(top+plotHeight*fraction)+'" x2="'+(width-right)+'" y2="'+(top+plotHeight*fraction)+'"></line>';
   const parts=[
-    '<title>Normalized trajectories for the seven Equitas system variables</title>',
-    '<line class="chart-grid" x1="'+left+'" y1="'+(top+plotHeight*.25)+'" x2="'+(width-right)+'" y2="'+(top+plotHeight*.25)+'"></line>',
-    '<line class="chart-grid" x1="'+left+'" y1="'+(top+plotHeight*.5)+'" x2="'+(width-right)+'" y2="'+(top+plotHeight*.5)+'"></line>',
-    '<line class="chart-grid" x1="'+left+'" y1="'+(top+plotHeight*.75)+'" x2="'+(width-right)+'" y2="'+(top+plotHeight*.75)+'"></line>'
+    '<title>Each variable independently normalized to its own range between 2025 and 2075</title>',
+    tick(0,"100"),
+    tick(.5,"50"),
+    tick(1,"0")
   ];
   for(const variable of variables){
     const values=state.rows.map(variable.value);
@@ -360,7 +362,9 @@ function updateEvolutionChart(){
     parts.push('<circle class="chart-point '+variable.color+'" cx="'+selected[0]+'" cy="'+selected[1]+'" r="3.4"><title>'+variable.label+': '+values[state.year-BASE_YEAR].toFixed(3)+'</title></circle>');
     const item=document.createElement("span");
     item.className="legend-item "+variable.color;
-    item.textContent=variable.label;
+    const currentValue=values[state.year-BASE_YEAR];
+    item.textContent=variable.label+" · "+variable.format(currentValue);
+    item.title=variable.label+" at "+state.year+": "+variable.format(currentValue);
     legend.append(item);
   }
   const selectedX=xAt(state.year-BASE_YEAR);
@@ -394,7 +398,7 @@ function updateComparison(row){
   host.replaceChildren();
   const header=document.createElement("div");
   header.className="comparison-row comparison-header";
-  for(const label of ["Outcome","Active","Reference","Δ vs reference"]){
+  for(const label of ["Outcome","Active","Base","Δ"]){
     const cell=document.createElement("span");cell.textContent=label;header.append(cell);
   }
   host.append(header);

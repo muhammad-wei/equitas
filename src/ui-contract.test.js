@@ -72,3 +72,21 @@ test("the interface explains the primary workflow and keeps desktop controls acc
   assert.match(css, /\.control-panel\{position:sticky/);
   assert.match(css, /\.control-panel\{position:static;max-height:none;overflow:visible\}/);
 });
+
+
+test("trajectory chart exposes per-series values and explains its independent normalization", () => {
+  assert.match(main, /format:value=>value\.toFixed\(2\)\+"×"/);
+  assert.match(main, /currentValue=values\[state\.year-BASE_YEAR\]/);
+  assert.match(main, /item\.textContent=variable\.label\+" · "\+variable\.format\(currentValue\)/);
+  assert.match(html, /Each line scaled to its own 2025–2075 range/);
+  assert.match(html, /Compare direction and timing, not the relative height or magnitude/);
+  assert.match(main, /chart-tick-label/);
+});
+
+test("small-screen UI keeps chart, metrics and touch controls legible", () => {
+  assert.match(css, /@media\(max-width:760px\)/);
+  assert.match(css, /\.icon-button\{width:40px;height:40px\}/);
+  assert.match(css, /#evolution-chart\{height:150px/);
+  assert.match(css, /@media\(max-width:370px\)/);
+  assert.match(css, /\.comparison-row\{grid-template-columns:minmax\(76px/);
+});

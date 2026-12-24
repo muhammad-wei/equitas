@@ -205,3 +205,81 @@
   .insight-tabs{max-width:none}
   .insight-tab{padding:9px 3px;font-size:9px}
 }
+
+
+/* v0.11.1 readability and touch ergonomics */
+.workflow-guide p,.muted{font-size:12px}
+.eyebrow{font-size:10px}
+.field-label,.control-heading label,.layer-control label{font-size:11px}
+.control-heading output{font-size:11px}
+.range-hint{font-size:10px;color:#8295a8}
+input[type=range]{min-height:30px;touch-action:pan-y}
+.button,.icon-button,.region-option,.insight-tab{min-height:38px}
+.button{font-size:11px}
+.fine-print,.chart-note,.experiment-status,.calibration-status{font-size:10px;line-height:1.6}
+.evolution-heading p,.comparison-heading p,.experiment-heading p{font-size:11px;line-height:1.5}
+.legend-item{font-size:10px}
+.legend-item:before{width:17px}
+.chart-tick-label{fill:#8296a9;font:10px 'DM Mono',monospace}
+.chart-axis{font-size:10px}
+.metric-name{font-size:9px;letter-spacing:.55px}
+.metric-change{font-size:10px;line-height:1.4}
+.region-stats span{font-size:10px}
+.policy-row,.sector-name,.sector-detail,.household-row{font-size:10px}
+.comparison-row{font-size:10px}
+.comparison-row .comparison-metric{font-size:10px}
+.comparison-row>span:not(:first-child),.comparison-row>strong{font-size:10px}
+@media(max-width:760px){
+  .topbar{height:58px;padding:0 12px;gap:8px}
+  .brand{font-size:17px;gap:8px}
+  .brand-mark{width:29px;height:29px}
+  .brand-sub{font-size:7px;letter-spacing:.9px}
+  .top-meta{font-size:7px;gap:5px;letter-spacing:.5px}
+  .top-meta .divider{display:none}
+  .top-meta .live-dot{display:none}
+  .version{padding:4px 5px}
+  .workspace{padding:12px 10px 16px;gap:11px}
+  .globe-frame{height:clamp(270px,78vw,340px)}
+  .globe-footer{font-size:9px;left:12px;right:12px;bottom:12px}
+  .timeline{padding:12px}
+  .timeline-top{align-items:flex-start;gap:8px;flex-wrap:wrap}
+  .timeline-actions{justify-content:flex-start;gap:6px}
+  .icon-button{width:40px;height:40px}
+  .timeline-actions .button{min-height:40px}
+  .timeline input{min-height:38px}
+  .metric{padding:12px 10px}
+  .metric strong{font-size:19px}
+  .metric-change{font-size:9px}
+  .evolution-panel,.comparison-panel,.pareto-panel,.uncertainty-panel{padding:14px 12px}
+  .evolution-heading h3,.comparison-heading h3,.experiment-heading h3{font-size:15px}
+  .evolution-legend{gap:9px 11px;margin:12px 0 7px}
+  .legend-item{font-size:9px;white-space:normal;line-height:1.45}
+  #evolution-chart{height:150px;aspect-ratio:auto}
+  .chart-axis{font-size:9px}
+  .comparison-row{grid-template-columns:minmax(86px,1.25fr) repeat(3,minmax(48px,.8fr));gap:4px;padding:7px 0}
+  .comparison-row>span:not(:first-child),.comparison-row>strong{font-size:8px}
+  .comparison-row .comparison-metric{font-size:9px}
+  .comparison-header{font-size:8px}
+  .pareto-axis-labels{font-size:8px;gap:5px}
+  .pareto-axis-labels span:last-child{text-align:right}
+  .uncertainty-row{grid-template-columns:minmax(105px,1.35fr) repeat(3,minmax(48px,.8fr));gap:4px}
+  .uncertainty-row span,.uncertainty-row strong{font-size:9px}
+  .insight-tab{min-height:42px}
+  .insight-tab-panel{gap:10px}
+  .region-card,.policy-card,.labor-market-card,.firm-finance-card,.sector-card,.household-finance-card,.household-card{padding:14px 12px}
+  .region-stats{gap:12px 8px}
+  .region-stats strong{font-size:13px}
+  .footer{flex-wrap:wrap;line-height:1.5}
+}
+@media(max-width:370px){
+  .brand-sub{display:none}
+  .top-meta{gap:4px}
+  .metric-grid{gap:7px}
+  .metric-name{font-size:8px}
+  .comparison-row{grid-template-columns:minmax(76px,1.2fr) repeat(3,minmax(44px,.8fr));gap:3px}
+  .comparison-row>span:not(:first-child),.comparison-row>strong{font-size:7px}
+  .comparison-row .comparison-metric{font-size:8px}
+}
+@media(prefers-reduced-motion:reduce){
+  .insight-tab,.bar i{transition:none}
+}
