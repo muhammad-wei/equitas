@@ -95,7 +95,11 @@ test("labor market matches weighted workers to firm vacancies without over-alloc
     assert.ok(worker.employment >= 0 && worker.employment <= 1);
     assert.ok(worker.searchIntensity >= 0 && worker.searchIntensity <= 1);
     assert.ok(worker.wage >= 0 && worker.wage <= 1.8);
+    assert.ok(worker.employerTenure >= 0);
+    assert.ok(worker.cumulativeJobToJobMoves >= 0);
   }
+  assert.ok(result.laborMarket.jobToJobTransitionRate >= 0 &&
+    result.laborMarket.jobToJobTransitionRate <= 1);
   for (const sector of sectors) {
     const firms = result.state.firms.filter(firm => firm.sectorId === sector.id);
     assert.ok(Math.abs(firms.reduce((total, firm) => total + firm.marketShare, 0) - 1) < 1e-10);
@@ -268,4 +272,47 @@ test("household mortgage originations respond to credit availability", () => {
   const constrained = settleHouseholdBalanceSheets(initial.households, groupAccounts, { creditCapacity: 0.15 });
   const available = settleHouseholdBalanceSheets(initial.households, groupAccounts, { creditCapacity: 0.90 });
   assert.ok(available.summary.averageMortgageOriginations > constrained.summary.averageMortgageOriginations);
+});
+
+
+test("workers switch active employers when a competing firm materially improves its offer", () => {
+  const initial = initializeRegionalAgents({ id: "test" }, sectors, households);
+  const manufacturingFirms = initial.firms.filter(firm => firm.sectorId === "manufacturing");
+  const incumbent = manufacturingFirms[0];
+  const challenger = manufacturingFirms[1];
+  const worker = {
+    ...initial.workers.find(item => item.sectorId === "manufacturing"),
+    populationWeight: 1,
+    sectorWeight: 1,
+    employment: 1,
+    employerId: incumbent.id,
+    employerTenure: 4,
+    cumulativeJobToJobMoves: 0,
+    searchIntensity: 0.95,
+    jobSecurity: 0.35
+  };
+  const state = {
+    ...initial,
+    workers: [worker],
+    firms: initial.firms.map(firm => {
+      if (firm.id === incumbent.id) {
+        return { ...firm, marketShare: 0.02, wageOffer: 0.55, productivity: 0.55 };
+      }
+      if (firm.id === challenger.id) {
+        return { ...firm, marketShare: 0.98, wageOffer: 1.65, productivity: 1.9 };
+      }
+      return firm;
+    })
+  };
+  const result = stepRegionalAgents(state, context);
+  const movedWorker = result.state.workers[0];
+
+  assert.equal(movedWorker.jobToJobTransition, true);
+  assert.notEqual(movedWorker.employerId, incumbent.id);
+  assert.equal(movedWorker.employerId, challenger.id);
+  assert.equal(movedWorker.employerTenure, 1);
+  assert.equal(movedWorker.cumulativeJobToJobMoves, 1);
+  assert.ok(result.laborMarket.jobToJobTransitionRate > 0);
+  assert.ok(result.laborMarket.jobToJobTransitionRate <= 1);
+  assert.equal(result.laborMarket.groupJobToJobTransitionRates[worker.groupId], 1);
 });

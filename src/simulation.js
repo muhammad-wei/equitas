@@ -797,7 +797,8 @@ export function runSimulation(inputConfig = DEFAULTS, options = {}) {
           sectors: { ...region.laborMarket.sectors },
           groupEmploymentRates: { ...region.laborMarket.groupEmploymentRates },
           groupLaborIncomeShares: { ...region.laborMarket.groupLaborIncomeShares },
-          groupWageIndices: { ...region.laborMarket.groupWageIndices }
+          groupWageIndices: { ...region.laborMarket.groupWageIndices },
+          groupJobToJobTransitionRates: { ...region.laborMarket.groupJobToJobTransitionRates }
         } : null,
         agentSummary: region.agentAggregates ? { ...region.agentAggregates } : null
       }))

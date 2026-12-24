@@ -249,6 +249,7 @@ function updateLaborMarket(region){
   $("labor-market-vacancy").textContent=market?pct(market.vacancyRate):"—";
   $("labor-market-wage").textContent=market?market.wageIndex.toFixed(2)+" / 1.00":"—";
   $("labor-market-regional-employment").textContent=region?pct(region.employmentRatio):"—";
+  $("labor-market-job-to-job").textContent=market?pct(market.jobToJobTransitionRate):"—";
   if(!region)return;
   for(const sector of region.sectors){
     const row=document.createElement("div");
@@ -635,6 +636,7 @@ function exportCSV(){
         labor_market_employment_rate:[region.laborMarket?.employmentRate ?? "","share"],
         labor_market_vacancy_rate:[region.laborMarket?.vacancyRate ?? "","share"],
         labor_market_wage_index:[region.laborMarket?.wageIndex ?? "","0-1"],
+        labor_market_job_to_job_transition_rate:[region.laborMarket?.jobToJobTransitionRate ?? "","share-of-continuing-employed-worker-representatives"],
         firm_active_count:[region.firmFinance?.activeFirmCount ?? "","representative-firms"],
         firm_entries_this_year:[region.firmFinance?.entriesThisYear ?? "","representative-firms"],
         firm_defaults_this_year:[region.firmFinance?.defaultsThisYear ?? "","representative-firms"],
@@ -686,6 +688,7 @@ function exportCSV(){
         agent_worker_displacement:[region.agentSummary?.displacement ?? "","share"],
         agent_worker_employment_rate:[region.agentSummary?.workerEmploymentRate ?? "","share"],
         agent_worker_vacancy_rate:[region.agentSummary?.workerVacancyRate ?? "","share"],
+         agent_worker_job_to_job_transition_rate:[region.agentSummary?.workerJobToJobTransitionRate ?? "","share"],
         agent_worker_search_intensity:[region.agentSummary?.workerSearchIntensity ?? "","share"],
         agent_policy_crisis:[region.agentSummary?.policyCrisis ?? "","share"],
         agent_policy_coalition_support:[region.agentSummary?.coalitionSupport ?? "","share"],

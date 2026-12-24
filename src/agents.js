@@ -109,7 +109,10 @@ export function initializeRegionalAgents(region, sectors, householdGroups) {
     retrainingAccess: 0.35 + group.wageShare * 0.22,
     bargainingCoverage: 0.5,
     searchIntensity: 0.12,
-    employerId: null
+    employerId: null,
+    employerTenure: 0,
+    cumulativeJobToJobMoves: 0,
+    jobToJobTransition: false
   })));
 
   return {
@@ -282,6 +285,8 @@ function matchWorkersToFirms(workers, firms, sectors, bargainingPower) {
   let totalEmployment = 0;
   let totalWageBill = 0;
   let totalDemand = 0;
+  let totalContinuingEmploymentMass = 0;
+  let totalJobToJobTransitionMass = 0;
 
   for (const sector of sectors) {
     const pool = workers.filter(worker => worker.sectorId === sector.id);
@@ -297,6 +302,8 @@ function matchWorkersToFirms(workers, firms, sectors, bargainingPower) {
     const wageBillByFirm = new Map(sectorFirms.map(firm => [firm.id, 0]));
     let employedMass = 0;
     let wageBill = 0;
+    let continuingEmploymentMass = 0;
+    let jobToJobTransitionMass = 0;
 
     const rankedWorkers = [...pool].sort((a, b) =>
       (b.skill * 0.58 + b.searchIntensity * 0.30 + b.jobSecurity * 0.12) -
@@ -321,8 +328,12 @@ function matchWorkersToFirms(workers, firms, sectors, bargainingPower) {
             1.8
           );
           const reservation = worker.reservationWage * (1 - worker.searchIntensity * 0.08);
+          // Incumbency creates a modest switching cost; active search weakens it.
+          const incumbentRetention = firm.id === worker.employerId && worker.employment > 0.05
+            ? 0.06 * clamp(worker.jobSecurity) * (1 - clamp(worker.searchIntensity) * 0.65)
+            : 0;
           const score = offeredWage - reservation +
-            firm.productivity * 0.025 + firm.financialCapacity * 0.012;
+            firm.productivity * 0.025 + firm.financialCapacity * 0.012 + incumbentRetention;
           if (!best || score > best.score) best = { firm, score, offeredWage };
         }
         if (!best || best.score < -0.04) break;
@@ -346,6 +357,17 @@ function matchWorkersToFirms(workers, firms, sectors, bargainingPower) {
         (employment > 0 ? 0.02 : 0) - worker.displacement * 0.025
       );
       const employerId = [...employerMass.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
+      const priorEmployment = clamp(worker.employment ?? 0);
+      const priorEmployerActive = Boolean(
+        worker.employerId && sectorFirms.some(firm => firm.id === worker.employerId)
+      );
+      const continuingMass = Math.min(workerEmployedMass, worker.populationWeight * priorEmployment);
+      const jobToJobTransition = priorEmployerActive && employerId !== null &&
+        employerId !== worker.employerId && continuingMass > 1e-9;
+      const jobToJobMovedMass = jobToJobTransition ? continuingMass : 0;
+      const employerTenure = employerId
+        ? (worker.employerId === employerId ? (worker.employerTenure ?? 0) + 1 : 1)
+        : 0;
       const searchIntensity = clamp(0.12 + (1 - employment) * 0.72 + (1 - jobSecurity) * 0.12);
       const reservationWage = clamp(
         worker.reservationWage * 0.992 + (wage > 0 ? wage * 0.008 : 0) -
@@ -359,6 +381,9 @@ function matchWorkersToFirms(workers, firms, sectors, bargainingPower) {
         wage,
         jobSecurity,
         employerId,
+        employerTenure,
+        cumulativeJobToJobMoves: (worker.cumulativeJobToJobMoves ?? 0) + (jobToJobTransition ? 1 : 0),
+        jobToJobTransition,
         searchIntensity,
         reservationWage,
         employerIds: [...employerMass.entries()].filter(([, mass]) => mass > 1e-9).map(([id]) => id)
@@ -368,6 +393,8 @@ function matchWorkersToFirms(workers, firms, sectors, bargainingPower) {
         supply: 0,
         employed: 0,
         wageBill: 0,
+        continuingEmploymentMass: 0,
+        jobToJobTransitionMass: 0,
         incomeShareWeight: Number.isFinite(worker.incomeShareWeight)
           ? Math.max(0, worker.incomeShareWeight)
           : 1
@@ -376,9 +403,15 @@ function matchWorkersToFirms(workers, firms, sectors, bargainingPower) {
       group.supply += weight;
       group.employed += weight * employment;
       group.wageBill += weight * employment * wage;
+      group.continuingEmploymentMass += worker.sectorWeight * continuingMass;
+      group.jobToJobTransitionMass += worker.sectorWeight * jobToJobMovedMass;
       groupStats.set(worker.groupId, group);
 
       const sectorWeight = worker.sectorWeight;
+      continuingEmploymentMass += continuingMass;
+      jobToJobTransitionMass += jobToJobMovedMass;
+      totalContinuingEmploymentMass += sectorWeight * continuingMass;
+      totalJobToJobTransitionMass += sectorWeight * jobToJobMovedMass;
       totalSupply += sectorWeight * worker.populationWeight;
       totalEmployment += sectorWeight * workerEmployedMass;
       totalWageBill += sectorWeight * workerWageBill;
@@ -402,6 +435,9 @@ function matchWorkersToFirms(workers, firms, sectors, bargainingPower) {
       fulfillmentRate: initialDemand > 0 ? clamp(employedMass / initialDemand) : 1,
       vacancyRate: initialDemand > 0 ? clamp(Math.max(0, initialDemand - employedMass) / initialDemand) : 0,
       averageWage: employedMass > 0 ? wageBill / employedMass : 0,
+      jobToJobTransitionRate: continuingEmploymentMass > 0
+        ? clamp(jobToJobTransitionMass / continuingEmploymentMass)
+        : 0,
       supply,
       demand: initialDemand,
       employed: employedMass
@@ -412,6 +448,7 @@ function matchWorkersToFirms(workers, firms, sectors, bargainingPower) {
   const groupEmploymentRates = {};
   const groupLaborIncomeShares = {};
   const groupWageIndices = {};
+  const groupJobToJobTransitionRates = {};
   const distributionAdjustedWageBill = sum(
     [...groupStats.values()],
     stats => stats.wageBill * stats.incomeShareWeight
@@ -419,6 +456,9 @@ function matchWorkersToFirms(workers, firms, sectors, bargainingPower) {
   for (const [groupId, stats] of groupStats) {
     groupEmploymentRates[groupId] = stats.supply > 0 ? clamp(stats.employed / stats.supply) : 0;
     groupWageIndices[groupId] = stats.employed > 0 ? stats.wageBill / stats.employed : 0;
+    groupJobToJobTransitionRates[groupId] = stats.continuingEmploymentMass > 0
+      ? clamp(stats.jobToJobTransitionMass / stats.continuingEmploymentMass)
+      : 0;
     groupLaborIncomeShares[groupId] = distributionAdjustedWageBill > 0
       ? stats.wageBill * stats.incomeShareWeight / distributionAdjustedWageBill
       : 0;
@@ -429,7 +469,13 @@ function matchWorkersToFirms(workers, firms, sectors, bargainingPower) {
     groupEmploymentRates,
     groupLaborIncomeShares,
     groupWageIndices,
+    groupJobToJobTransitionRates,
     employmentRate: totalSupply > 0 ? clamp(totalEmployment / totalSupply) : 0,
+    jobToJobTransitionRate: totalContinuingEmploymentMass > 0
+      ? clamp(totalJobToJobTransitionMass / totalContinuingEmploymentMass)
+      : 0,
+    jobToJobTransitionMass: totalJobToJobTransitionMass,
+    continuingEmploymentMass: totalContinuingEmploymentMass,
     wageIndex: clamp((totalEmployment > 0 ? totalWageBill / totalEmployment : 0) / 1.5),
     vacancyRate: totalDemand > 0 ? clamp(Math.max(0, totalDemand - totalEmployment) / totalDemand) : 0,
     totalSupply,
@@ -1003,6 +1049,7 @@ export function stepRegionalAgents(previous, context) {
       workerWageIndex,
       workerEmploymentRate: laborMarket.employmentRate,
       workerVacancyRate: laborMarket.vacancyRate,
+      workerJobToJobTransitionRate: laborMarket.jobToJobTransitionRate,
       workerSearchIntensity,
       groupEmploymentLowWealth: laborMarket.groupEmploymentRates.lowWealth ?? 0,
       groupEmploymentWorkers: laborMarket.groupEmploymentRates.workers ?? 0,

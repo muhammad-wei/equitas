@@ -183,6 +183,9 @@ test("regional hybrid model advances household, worker, firm and institutional a
       }
       assert.ok(region.laborMarket);
       assert.ok(region.laborMarket.employmentRate >= 0 && region.laborMarket.employmentRate <= 1);
+      assert.ok(Number.isFinite(region.laborMarket.jobToJobTransitionRate));
+      assert.ok(region.laborMarket.jobToJobTransitionRate >= 0 &&
+        region.laborMarket.jobToJobTransitionRate <= 1);
       assert.ok(Math.abs(
         Object.values(region.laborMarket.groupLaborIncomeShares).reduce((total, value) => total + value, 0) - 1
       ) < 1e-8);

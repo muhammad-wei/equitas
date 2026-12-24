@@ -16,6 +16,7 @@ test("labor-market and policy diagnostics have unique UI targets", () => {
     "labor-market-vacancy",
     "labor-market-wage",
     "labor-market-regional-employment",
+    "labor-market-job-to-job",
     "labor-market-summary",
     "firm-finance-count",
     "firm-finance-debt",
@@ -36,6 +37,8 @@ test("labor-market and policy diagnostics have unique UI targets", () => {
   }
   assert.match(main, /function updatePolicy\(row,region\)/);
   assert.match(main, /function updateLaborMarket\(region\)/);
+  assert.match(main, /labor-market-job-to-job/);
+  assert.match(main, /market\.jobToJobTransitionRate/);
   assert.match(main, /function updateFirmFinance\(region\)/);
   assert.match(main, /function updateHouseholdFinance\(region\)/);
   assert.match(main, /updatePolicy\(row,selectedRegion\)/);
