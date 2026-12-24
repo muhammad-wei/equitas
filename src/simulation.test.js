@@ -353,3 +353,12 @@ test("poverty gap evolves continuously even when threshold headcount plateaus", 
       "global poverty gap must reconcile with population-weighted regional gaps");
   }
 });
+
+test("poverty gap responds to different distribution policy paths", () => {
+  const concentrated = runSimulation(scenarioConfig("concentrated")).at(-1);
+  const redistribution = runSimulation(scenarioConfig("redistribution")).at(-1);
+  assert.ok(Math.abs(concentrated.povertyGap - redistribution.povertyGap) > 1e-6,
+    "different distribution policy paths should produce different poverty-gap outcomes");
+  assert.ok(Math.abs(concentrated.povertyRate - redistribution.povertyRate) > 1e-6 ||
+    Math.abs(concentrated.povertyGap - redistribution.povertyGap) > 1e-6);
+});
