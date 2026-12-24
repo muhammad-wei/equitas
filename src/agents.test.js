@@ -316,3 +316,38 @@ test("workers switch active employers when a competing firm materially improves 
   assert.ok(result.laborMarket.jobToJobTransitionRate <= 1);
   assert.equal(result.laborMarket.groupJobToJobTransitionRates[worker.groupId], 1);
 });
+
+
+test("re-employment after an incumbent firm exits is not counted as a job-to-job transition", () => {
+  const initial = initializeRegionalAgents({ id: "test" }, sectors, households);
+  const manufacturingFirms = initial.firms.filter(firm => firm.sectorId === "manufacturing");
+  const exitedEmployer = manufacturingFirms[0];
+  const survivingFirm = manufacturingFirms[1];
+  const worker = {
+    ...initial.workers.find(item => item.sectorId === "manufacturing"),
+    populationWeight: 1,
+    sectorWeight: 1,
+    employment: 1,
+    employerId: exitedEmployer.id,
+    employerTenure: 4,
+    cumulativeJobToJobMoves: 0
+  };
+  const state = {
+    ...initial,
+    workers: [worker],
+    firms: initial.firms.filter(firm => firm.id !== exitedEmployer.id).map(firm =>
+      firm.id === survivingFirm.id
+        ? { ...firm, marketShare: 1, wageOffer: 1.45, productivity: 1.5 }
+        : firm
+    )
+  };
+  const result = stepRegionalAgents(state, context);
+  const rehiredWorker = result.state.workers[0];
+
+  assert.ok(rehiredWorker.employerId);
+  assert.notEqual(rehiredWorker.employerId, exitedEmployer.id);
+  assert.equal(rehiredWorker.jobToJobTransition, false);
+  assert.equal(rehiredWorker.cumulativeJobToJobMoves, 0);
+  assert.equal(result.laborMarket.jobToJobTransitionRate, 0);
+  assert.equal(result.laborMarket.groupJobToJobTransitionRates[worker.groupId], 0);
+});

@@ -361,7 +361,9 @@ function matchWorkersToFirms(workers, firms, sectors, bargainingPower) {
       const priorEmployerActive = Boolean(
         worker.employerId && sectorFirms.some(firm => firm.id === worker.employerId)
       );
-      const continuingMass = Math.min(workerEmployedMass, worker.populationWeight * priorEmployment);
+      const continuingMass = priorEmployerActive
+        ? Math.min(workerEmployedMass, worker.populationWeight * priorEmployment)
+        : 0;
       const jobToJobTransition = priorEmployerActive && employerId !== null &&
         employerId !== worker.employerId && continuingMass > 1e-9;
       const jobToJobMovedMass = jobToJobTransition ? continuingMass : 0;
