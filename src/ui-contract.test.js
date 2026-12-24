@@ -90,3 +90,9 @@ test("small-screen UI keeps chart, metrics and touch controls legible", () => {
   assert.match(css, /@media\(max-width:370px\)/);
   assert.match(css, /\.comparison-row\{grid-template-columns:minmax\(76px/);
 });
+
+
+test("mobile trajectory chart fills its responsive plot area", () => {
+  assert.match(html, /id="evolution-chart"[^>]*preserveAspectRatio="none"/);
+  assert.match(css, /#evolution-chart\{height:150px;aspect-ratio:auto\}/);
+});
