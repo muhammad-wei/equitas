@@ -114,6 +114,7 @@ export function initializeRegionalAgents(region, sectors, householdGroups) {
       return {
         id: `${region.id}:${sector.id}:worker-${group.id}`,
         sectorId: sector.id,
+        groupId: group.id,
         occupationId: occupation.id,
         occupationLabel: occupation.label,
         taskWeights: { ...occupation.taskWeights },
