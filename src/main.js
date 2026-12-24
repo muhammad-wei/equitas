@@ -251,6 +251,7 @@ function updateLaborMarket(region){
   $("labor-market-regional-employment").textContent=region?pct(region.employmentRatio):"—";
   $("labor-market-job-to-job").textContent=market?pct(market.jobToJobTransitionRate):"—";
   $("labor-market-cross-sector").textContent=market?pct(market.crossSectorTransitionRate):"—";
+  $("labor-market-transition-cost").textContent=market?market.averageTransitionCost.toFixed(3):"—";
   $("labor-market-task-displacement").textContent=region?.agentSummary
     ?pct(region.agentSummary.workerEffectiveTaskDisplacement):"—";
   $("labor-market-human-complementarity").textContent=region?.agentSummary
@@ -267,7 +268,9 @@ function updateLaborMarket(region){
     const taskProfile=market?.sectors?.[sector.id];
     detail.textContent=pct(sector.employmentRate)+" employed · "+pct(sector.vacancyRate)+
       " vacant · "+(taskProfile?.occupationLabel ?? "role proxy")+
-      " · displacement "+(taskProfile?pct(taskProfile.averageTaskDisplacement):"—");
+      " · displacement "+(taskProfile?pct(taskProfile.averageTaskDisplacement):"—")+
+      " · mobility in/out "+(taskProfile?pct((taskProfile?.crossSectorInflowMass ?? 0) / Math.max(1e-12, taskProfile?.supply ?? 0)))+
+      "/"+(taskProfile?pct((taskProfile?.crossSectorOutflowMass ?? 0) / Math.max(1e-12, taskProfile?.supply ?? 0)));
     const bar=document.createElement("div");
     bar.className="sector-bar";
     const fill=document.createElement("i");
@@ -699,6 +702,7 @@ function exportCSV(){
         agent_worker_job_to_job_transition_rate:[region.agentSummary?.workerJobToJobTransitionRate ?? "","share"],
         agent_worker_cross_sector_transition_rate:[region.agentSummary?.workerCrossSectorTransitionRate ?? "","share"],
         agent_worker_cross_sector_transition_mass:[region.agentSummary?.workerCrossSectorTransitionMass ?? "","regional-worker-mass"],
+        agent_worker_average_transition_cost:[region.agentSummary?.workerAverageTransitionCost ?? "","synthetic-transition-cost-index"],
         agent_worker_ai_task_exposure:[region.agentSummary?.workerAiTaskExposure ?? "","synthetic-task-exposure-index"],
         agent_worker_robot_task_exposure:[region.agentSummary?.workerRobotTaskExposure ?? "","synthetic-task-exposure-index"],
         agent_worker_human_complementarity:[region.agentSummary?.workerHumanComplementarity ?? "","synthetic-task-complementarity-index"],
@@ -787,6 +791,7 @@ function exportCSV(){
         if(taskProfile){
           append(yearRow.year,region,"sector_cross_sector_inflow_mass",taskProfile.crossSectorInflowMass,"regional-worker-mass",region.id,sector.id);
           append(yearRow.year,region,"sector_cross_sector_outflow_mass",taskProfile.crossSectorOutflowMass,"regional-worker-mass",region.id,sector.id);
+          append(yearRow.year,region,"sector_average_transition_cost",taskProfile.averageTransitionCost,"synthetic-transition-cost-index",region.id,sector.id);
           append(yearRow.year,region,"sector_occupation_profile",taskProfile.occupationId,"synthetic-role-proxy",region.id,sector.id);
           append(yearRow.year,region,"sector_occupation_label",taskProfile.occupationLabel,"synthetic-role-proxy-label",region.id,sector.id);
           append(yearRow.year,region,"sector_ai_task_exposure",taskProfile.averageAiTaskExposure,"synthetic-task-exposure-index",region.id,sector.id);
@@ -799,6 +804,9 @@ function exportCSV(){
         append(yearRow.year,region,"sector_energy_use",sector.energyUse,"synthetic-energy-index",region.id,sector.id);
         append(yearRow.year,region,"sector_capital_stock",sector.capitalStock,"synthetic-capital-index",region.id,sector.id);
       }
+      for(const [flow,mass] of Object.entries(region.laborMarket?.crossSectorFlows ?? {})){
+        append(yearRow.year,region,"cross_sector_worker_flow",mass,"regional-worker-mass",region.id,flow);
+      }
       for(const group of region.households){
         append(yearRow.year,region,"household_income_per_person",group.incomeIndex,"synthetic-income-index",region.id,"",group.id);
         append(yearRow.year,region,"household_disposable_income_per_person",group.disposableIncomeIndex,"synthetic-income-index",region.id,"",group.id);
@@ -808,6 +816,7 @@ function exportCSV(){
         append(yearRow.year,region,"household_labor_income_share",group.laborIncomeShare,"share",region.id,"",group.id);
         append(yearRow.year,region,"household_wage_index",group.wageIndex,"relative-index",region.id,"",group.id);
         append(yearRow.year,region,"household_job_to_job_transition_rate",region.laborMarket?.groupJobToJobTransitionRates?.[group.id] ?? "","share-of-continuing-employed-worker-representatives",region.id,"",group.id);
+        append(yearRow.year,region,"household_cross_sector_transition_rate",region.laborMarket?.groupCrossSectorTransitionRates?.[group.id] ?? "","share-of-group-worker-mass",region.id,"",group.id);
       }
     }
   }

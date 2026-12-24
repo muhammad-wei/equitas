@@ -18,6 +18,7 @@ test("labor-market and policy diagnostics have unique UI targets", () => {
     "labor-market-regional-employment",
     "labor-market-job-to-job",
     "labor-market-cross-sector",
+    "labor-market-transition-cost",
     "labor-market-task-displacement",
     "labor-market-human-complementarity",
     "labor-market-summary",
@@ -45,6 +46,7 @@ test("labor-market and policy diagnostics have unique UI targets", () => {
   assert.match(main, /workerEffectiveTaskDisplacement/);
   assert.match(main, /workerCrossSectorTransitionRate/);
   assert.match(main, /crossSectorTransitionRate/);
+  assert.match(main, /averageTransitionCost/);
   assert.match(main, /workerHumanComplementarity/);
   assert.match(main, /averageTaskDisplacement/);
   assert.match(main, /groupJobToJobTransitionRates/);

@@ -174,7 +174,7 @@ test("regional hybrid model advances household, worker, firm and institutional a
       assert.ok(region.agentSummary.householdMpc >= 0 && region.agentSummary.householdMpc <= 1);
       assert.ok(region.agentSummary.firmAutomation >= 0 && region.agentSummary.firmAutomation <= 1);
       for (const key of ["workerEmploymentRate", "workerVacancyRate", "workerWageIndex",
-        "workerSearchIntensity", "workerAiTaskExposure", "workerRobotTaskExposure",
+        "workerSearchIntensity", "workerAverageTransitionCost", "workerAiTaskExposure", "workerRobotTaskExposure",
         "workerHumanComplementarity", "workerGrossTaskDisplacement", "workerEffectiveTaskDisplacement",
         "groupEmploymentLowWealth", "groupEmploymentWorkers",
         "groupEmploymentMiddle", "groupEmploymentOwners", "policyCrisis", "coalitionSupport",
@@ -241,6 +241,8 @@ test("regional labor matching reconciles employment, wages, firm vacancies and h
       assert.ok(Number.isFinite(labor.crossSectorTransitionRate) &&
         labor.crossSectorTransitionRate >= 0 && labor.crossSectorTransitionRate <= 0.05);
       assert.ok(labor.crossSectorTransitionMass >= 0);
+      assert.ok(Number.isFinite(labor.averageTransitionCost) &&
+        labor.averageTransitionCost >= 0 && labor.averageTransitionCost <= 1);
       for (const sector of region.sectors) {
         assert.ok(sector.employmentRate >= 0 && sector.employmentRate <= 1);
         assert.ok(sector.laborFulfillmentRate >= 0 && sector.laborFulfillmentRate <= 1);
