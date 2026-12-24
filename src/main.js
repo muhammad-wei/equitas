@@ -384,7 +384,7 @@ function updateEvolutionChart(){
     {key:"population",label:"P · Population",value:row=>row.population,format:formatB,color:"series-p"},
     {key:"productivity",label:"Q · Productivity",value:row=>row.productivity,format:value=>value.toFixed(2)+"×",color:"series-q"},
     {key:"consumption",label:"C · Median consumption",value:row=>row.medianConsumptionIndex,format:value=>value.toFixed(1),color:"series-c"},
-    {key:"poverty",label:"V · Poverty gap",value:row=>row.povertyGap,format:pct,color:"series-i"},
+    {key:"poverty",label:"V · Poverty gap",value:row=>row.povertyGap,format:pct,color:"series-v"},
     {key:"institutions",label:"I · Legitimacy",value:row=>row.legitimacy,format:value=>value.toFixed(0)+"%",color:"series-i"}
   ];
   const width=900,height=250,left=48,right=12,top=18,bottom=18;
