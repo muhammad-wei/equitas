@@ -4,7 +4,7 @@
 
 import {
   TASK_FAMILIES, TASK_KEYS, getOccupationProfile,
-  calculateTaskExposure, calculateTaskDisplacement
+  calculateTaskExposure, calculateTaskDisplacement, evaluateOccupationTransition
 } from "./task-model.js";
 
 const clamp = (value, min = 0, max = 1) =>
@@ -20,6 +20,182 @@ const weightedMean = (items, value, weight) => {
     ? items.reduce((total, item) => total + value(item) * Math.max(0, weight(item)), 0) / totalWeight
     : 0;
 };
+
+
+
+function buildSectorMobilitySignals(firms, sectors) {
+  const signals = new Map();
+  for (const sector of sectors) {
+    const active = firms.filter(firm => firm.sectorId === sector.id && firm.active !== false);
+    const demand = weightedMean(active, firm => firm.laborDemand ?? 0.92, firm => firm.marketShare);
+    const vacancy = weightedMean(active, firm => firm.vacancyRate ?? 0, firm => firm.marketShare);
+    const wage = weightedMean(active, firm => firm.wageOffer ?? 0.9, firm => firm.marketShare);
+    signals.set(sector.id, {
+      demand: clamp(0.70 * ((demand - 0.18) / (1.12 - 0.18)) + 0.30 * vacancy),
+      wage: clamp((wage - 0.55) / (1.65 - 0.55)),
+      rawLaborDemand: demand,
+      vacancy
+    });
+  }
+  return signals;
+}
+
+function applyCrossSectorMobility(workers, firms, sectors) {
+  const sectorSignals = buildSectorMobilitySignals(firms, sectors);
+  const workerByGroupSector = new Map(workers.map(worker => [
+    `${worker.groupId}::${worker.sectorId}`, worker
+  ]));
+  const originalMass = new Map(workers.map(worker => [worker.id, Math.max(0, worker.populationWeight)]));
+  const outflowByWorker = new Map();
+  const inflowByWorker = new Map();
+  const flowRecords = [];
+
+  for (const worker of workers) {
+    const mass = originalMass.get(worker.id) ?? 0;
+    if (mass <= 1e-10 || sectors.length < 2) continue;
+    const sourceProfile = getOccupationProfile(worker.sectorId);
+    const sourceSignal = sectorSignals.get(worker.sectorId);
+    if (!sourceSignal) continue;
+
+    let best = null;
+    for (const destinationSector of sectors) {
+      if (destinationSector.id === worker.sectorId) continue;
+      const destinationWorker = workerByGroupSector.get(
+        `${worker.groupId}::${destinationSector.id}`
+      );
+      const destinationSignal = sectorSignals.get(destinationSector.id);
+      if (!destinationWorker || !destinationSignal || destinationSignal.rawLaborDemand <= 0) continue;
+
+      const destinationProfile = getOccupationProfile(destinationSector.id);
+      const evaluation = evaluateOccupationTransition(sourceProfile, destinationProfile, {
+        skillProfile: worker.skillProfile,
+        retrainingAccess: worker.retrainingAccess,
+        employment: worker.employment,
+        automationPressure: worker.displacement ?? 0,
+        sourceDemand: sourceSignal.demand,
+        destinationDemand: destinationSignal.demand,
+        sourceWage: sourceSignal.wage,
+        destinationWage: destinationSignal.wage
+      });
+      if (!evaluation.eligible || evaluation.annualTransitionRate <= 0) continue;
+      const rank = evaluation.netAdvantage + evaluation.readiness * 0.08;
+      if (!best || rank > best.rank) best = { destinationSector, destinationWorker, evaluation, rank };
+    }
+
+    if (!best) continue;
+    const movedMass = Math.min(mass * best.evaluation.annualTransitionRate, mass * 0.05);
+    if (movedMass <= 1e-10) continue;
+    outflowByWorker.set(worker.id, (outflowByWorker.get(worker.id) ?? 0) + movedMass);
+    inflowByWorker.set(
+      best.destinationWorker.id,
+      (inflowByWorker.get(best.destinationWorker.id) ?? 0) + movedMass
+    );
+    flowRecords.push({
+      sourceWorkerId: worker.id,
+      destinationWorkerId: best.destinationWorker.id,
+      groupId: worker.groupId,
+      sourceSectorId: worker.sectorId,
+      destinationSectorId: best.destinationSector.id,
+      mass: movedMass,
+      transitionCost: best.evaluation.transitionCost,
+      transferableSkillFit: best.evaluation.transferableSkillFit
+    });
+  }
+
+  const incomingSkills = new Map();
+  const incomingSecurity = new Map();
+  const incomingSearch = new Map();
+  const incomingCosts = new Map();
+  const flowsByDestination = new Map();
+  for (const flow of flowRecords) {
+    const source = workers.find(worker => worker.id === flow.sourceWorkerId);
+    if (!source) continue;
+    const skills = incomingSkills.get(flow.destinationWorkerId) ??
+      Object.fromEntries(TASK_KEYS.map(key => [key, 0]));
+    for (const key of TASK_KEYS) {
+      const priorSkill = clamp(source.skillProfile?.[key] ?? source.skill ?? 0);
+      const acquiredSkill = clamp(
+        priorSkill * (1 - flow.transitionCost * 0.16) +
+        source.retrainingAccess * flow.transitionCost * (1 - priorSkill) * 0.08
+      );
+      skills[key] += acquiredSkill * flow.mass;
+    }
+    incomingSkills.set(flow.destinationWorkerId, skills);
+    incomingSecurity.set(flow.destinationWorkerId,
+      (incomingSecurity.get(flow.destinationWorkerId) ?? 0) +
+      clamp(source.jobSecurity * 0.72) * flow.mass);
+    incomingSearch.set(flow.destinationWorkerId,
+      (incomingSearch.get(flow.destinationWorkerId) ?? 0) +
+      Math.max(0.62, source.searchIntensity ?? 0.62) * flow.mass);
+    incomingCosts.set(flow.destinationWorkerId,
+      (incomingCosts.get(flow.destinationWorkerId) ?? 0) + flow.transitionCost * flow.mass);
+    const originFlows = flowsByDestination.get(flow.destinationWorkerId) ?? {};
+    originFlows[flow.sourceSectorId] = (originFlows[flow.sourceSectorId] ?? 0) + flow.mass;
+    flowsByDestination.set(flow.destinationWorkerId, originFlows);
+  }
+
+  const workersAfterMobility = workers.map(worker => {
+    const residentMass = Math.max(0,
+      (originalMass.get(worker.id) ?? 0) - (outflowByWorker.get(worker.id) ?? 0));
+    const inflowMass = inflowByWorker.get(worker.id) ?? 0;
+    const nextMass = residentMass + inflowMass;
+    const priorEmployment = clamp(worker.employment ?? 0);
+    const incomingSkillMass = incomingSkills.get(worker.id);
+    let skillProfile = worker.skillProfile ?? Object.fromEntries(TASK_KEYS.map(key => [key, worker.skill ?? 0]));
+    if (inflowMass > 0 && nextMass > 0) {
+      skillProfile = Object.fromEntries(TASK_KEYS.map(key => [
+        key,
+        clamp((
+          (skillProfile[key] ?? worker.skill ?? 0) * residentMass +
+          (incomingSkillMass?.[key] ?? 0)
+        ) / nextMass)
+      ]));
+    }
+    const occupation = getOccupationProfile(worker.sectorId);
+    const skill = weightedMean(
+      TASK_KEYS,
+      key => skillProfile[key] ?? worker.skill ?? 0,
+      key => occupation.taskWeights[key]
+    );
+    const incomingJobSecurity = incomingSecurity.get(worker.id) ?? 0;
+    const incomingSearchIntensity = incomingSearch.get(worker.id) ?? 0;
+    const jobSecurity = nextMass > 0
+      ? clamp((worker.jobSecurity * residentMass + incomingJobSecurity) / nextMass)
+      : worker.jobSecurity;
+    const searchIntensity = nextMass > 0
+      ? clamp((worker.searchIntensity * residentMass + incomingSearchIntensity) / nextMass)
+      : worker.searchIntensity;
+    const incomingCost = incomingCosts.get(worker.id) ?? 0;
+    const origins = flowsByDestination.get(worker.id) ?? {};
+    return {
+      ...worker,
+      populationWeight: nextMass,
+      continuingPopulationWeight: residentMass,
+      continuingEmploymentRate: priorEmployment,
+      employment: nextMass > 0 ? clamp(priorEmployment * residentMass / nextMass) : 0,
+      skillProfile,
+      skill,
+      jobSecurity,
+      searchIntensity,
+      employerId: residentMass > 1e-10 ? worker.employerId : null,
+      employerTenure: residentMass > 1e-10 ? worker.employerTenure : 0,
+      employerIds: residentMass > 1e-10 ? (worker.employerIds ?? []) : [],
+      crossSectorInflowMass: inflowMass,
+      crossSectorOutflowMass: outflowByWorker.get(worker.id) ?? 0,
+      crossSectorTransition: inflowMass > 1e-10 || (outflowByWorker.get(worker.id) ?? 0) > 1e-10,
+      crossSectorInflowByOrigin: origins,
+      averageTransitionCost: inflowMass > 0 ? incomingCost / inflowMass : 0
+    };
+  });
+
+  const crossSectorFlows = {};
+  for (const flow of flowRecords) {
+    const key = `${flow.sourceSectorId}->${flow.destinationSectorId}`;
+    crossSectorFlows[key] = (crossSectorFlows[key] ?? 0) + flow.mass;
+  }
+  const crossSectorTransitionMass = sum(flowRecords, flow => flow.mass);
+  return { workers: workersAfterMobility, flowRecords, crossSectorFlows, crossSectorTransitionMass };
+}
 
 export function initializeRegionalAgents(region, sectors, householdGroups) {
   const totalLaborWeight = sum(sectors, sector => sector.share * sector.labor);
@@ -122,9 +298,10 @@ export function initializeRegionalAgents(region, sectors, householdGroups) {
         aiTaskExposure: exposure.aiTaskExposure,
         robotTaskExposure: exposure.robotTaskExposure,
         humanComplementarity: exposure.humanComplementarity,
-        populationWeight: group.populationShare,
+        populationWeight: group.populationShare *
+          (sector.share * sector.labor / Math.max(1e-12, totalLaborWeight)),
         incomeShareWeight: group.wageShare / Math.max(1e-12, group.populationShare),
-        sectorWeight: sector.share * sector.labor / Math.max(1e-12, totalLaborWeight),
+        sectorWeight: 1,
         skill,
         wage: 0.82 + group.wageShare * 0.18,
         reservationWage: 0.70 + group.wageShare * 0.12,
@@ -303,7 +480,7 @@ export function settleHouseholdBalanceSheets(households, groupAccounts, options 
   return { households: nextHouseholds, groups, summary };
 }
 
-function matchWorkersToFirms(workers, firms, sectors, bargainingPower) {
+function matchWorkersToFirms(workers, firms, sectors, bargainingPower, mobilityDiagnostics = {}) {
   const sectorMarkets = {};
   const firmUpdates = new Map();
   const workerUpdates = new Map();
@@ -318,6 +495,7 @@ function matchWorkersToFirms(workers, firms, sectors, bargainingPower) {
         wageBill: 0,
         continuingEmploymentMass: 0,
         jobToJobTransitionMass: 0,
+        crossSectorTransitionMass: 0,
         incomeShareWeight: Number.isFinite(worker.incomeShareWeight)
           ? Math.max(0, worker.incomeShareWeight)
           : 1
@@ -372,8 +550,13 @@ function matchWorkersToFirms(workers, firms, sectors, bargainingPower) {
           );
           const reservation = worker.reservationWage * (1 - worker.searchIntensity * 0.08);
           // Incumbency creates a modest switching cost; active search weakens it.
+          const incumbentMassShare = clamp(
+            (worker.continuingPopulationWeight ?? worker.populationWeight) /
+            Math.max(1e-12, worker.populationWeight)
+          );
           const incumbentRetention = firm.id === worker.employerId && worker.employment > 0.05
-            ? 0.06 * clamp(worker.jobSecurity) * (1 - clamp(worker.searchIntensity) * 0.65)
+            ? 0.06 * clamp(worker.jobSecurity) * (1 - clamp(worker.searchIntensity) * 0.65) *
+              incumbentMassShare
             : 0;
           const score = offeredWage - reservation +
             firm.productivity * 0.025 + firm.financialCapacity * 0.012 + incumbentRetention;
@@ -400,12 +583,15 @@ function matchWorkersToFirms(workers, firms, sectors, bargainingPower) {
         (employment > 0 ? 0.02 : 0) - worker.displacement * 0.025
       );
       const employerId = [...employerMass.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
-      const priorEmployment = clamp(worker.employment ?? 0);
+      const priorEmployment = clamp(worker.continuingEmploymentRate ?? worker.employment ?? 0);
       const priorEmployerActive = Boolean(
         worker.employerId && sectorFirms.some(firm => firm.id === worker.employerId)
       );
       const continuingMass = priorEmployerActive
-        ? Math.min(workerEmployedMass, worker.populationWeight * priorEmployment)
+        ? Math.min(
+            workerEmployedMass,
+            (worker.continuingPopulationWeight ?? worker.populationWeight) * priorEmployment
+          )
         : 0;
       const jobToJobTransition = priorEmployerActive && employerId !== null &&
         employerId !== worker.employerId && continuingMass > 1e-9;
@@ -431,6 +617,8 @@ function matchWorkersToFirms(workers, firms, sectors, bargainingPower) {
         jobToJobTransition,
         searchIntensity,
         reservationWage,
+        continuingPopulationWeight: worker.populationWeight,
+        continuingEmploymentRate: employment,
         employerIds: [...employerMass.entries()].filter(([, mass]) => mass > 1e-9).map(([id]) => id)
       });
 
@@ -450,6 +638,7 @@ function matchWorkersToFirms(workers, firms, sectors, bargainingPower) {
       group.wageBill += weight * employment * wage;
       group.continuingEmploymentMass += worker.sectorWeight * continuingMass;
       group.jobToJobTransitionMass += worker.sectorWeight * jobToJobMovedMass;
+      group.crossSectorTransitionMass += worker.crossSectorInflowMass ?? 0;
       groupStats.set(worker.groupId, group);
 
       const sectorWeight = worker.sectorWeight;
@@ -482,6 +671,8 @@ function matchWorkersToFirms(workers, firms, sectors, bargainingPower) {
       averageHumanComplementarity: weightedMean(pool, worker => worker.humanComplementarity, worker => worker.populationWeight),
       averageGrossTaskDisplacement: weightedMean(pool, worker => worker.grossTaskDisplacement ?? 0, worker => worker.populationWeight),
       averageTaskDisplacement: weightedMean(pool, worker => worker.displacement ?? 0, worker => worker.populationWeight),
+      crossSectorInflowMass: sum(pool, worker => worker.crossSectorInflowMass ?? 0),
+      crossSectorOutflowMass: sum(pool, worker => worker.crossSectorOutflowMass ?? 0),
       demandRatio: supply > 0 ? initialDemand / supply : 0,
       employmentRate: supply > 0 ? employedMass / supply : 0,
       fulfillmentRate: initialDemand > 0 ? clamp(employedMass / initialDemand) : 1,
@@ -494,13 +685,14 @@ function matchWorkersToFirms(workers, firms, sectors, bargainingPower) {
       demand: initialDemand,
       employed: employedMass
     };
-    totalDemand += sectorMarkets[sector.id].demandRatio * (sum(pool, worker => worker.sectorWeight * worker.populationWeight));
+    totalDemand += sectorMarkets[sector.id].demandRatio * (sum(pool, worker => worker.populationWeight));
   }
 
   const groupEmploymentRates = {};
   const groupLaborIncomeShares = {};
   const groupWageIndices = {};
   const groupJobToJobTransitionRates = {};
+  const groupCrossSectorTransitionRates = {};
   const distributionAdjustedWageBill = sum(
     [...groupStats.values()],
     stats => stats.wageBill * stats.incomeShareWeight
@@ -510,6 +702,9 @@ function matchWorkersToFirms(workers, firms, sectors, bargainingPower) {
     groupWageIndices[groupId] = stats.employed > 0 ? stats.wageBill / stats.employed : 0;
     groupJobToJobTransitionRates[groupId] = stats.continuingEmploymentMass > 0
       ? clamp(stats.jobToJobTransitionMass / stats.continuingEmploymentMass)
+      : 0;
+    groupCrossSectorTransitionRates[groupId] = stats.supply > 0
+      ? clamp(stats.crossSectorTransitionMass / stats.supply)
       : 0;
     groupLaborIncomeShares[groupId] = distributionAdjustedWageBill > 0
       ? stats.wageBill * stats.incomeShareWeight / distributionAdjustedWageBill
@@ -522,17 +717,23 @@ function matchWorkersToFirms(workers, firms, sectors, bargainingPower) {
     groupLaborIncomeShares,
     groupWageIndices,
     groupJobToJobTransitionRates,
+    groupCrossSectorTransitionRates,
+    crossSectorTransitionRate: totalSupply > 0
+      ? clamp(sum(workers, worker => worker.crossSectorInflowMass ?? 0) / totalSupply)
+      : 0,
+    crossSectorTransitionMass: sum(workers, worker => worker.crossSectorInflowMass ?? 0),
+    crossSectorFlows: { ...(mobilityDiagnostics.crossSectorFlows ?? {}) },
     employmentRate: totalSupply > 0 ? clamp(totalEmployment / totalSupply) : 0,
     jobToJobTransitionRate: totalContinuingEmploymentMass > 0
       ? clamp(totalJobToJobTransitionMass / totalContinuingEmploymentMass)
       : 0,
     jobToJobTransitionMass: totalJobToJobTransitionMass,
     continuingEmploymentMass: totalContinuingEmploymentMass,
-    averageAiTaskExposure: weightedMean(workers, worker => worker.aiTaskExposure ?? 0, worker => worker.sectorWeight * worker.populationWeight),
-    averageRobotTaskExposure: weightedMean(workers, worker => worker.robotTaskExposure ?? 0, worker => worker.sectorWeight * worker.populationWeight),
-    averageHumanComplementarity: weightedMean(workers, worker => worker.humanComplementarity ?? 0, worker => worker.sectorWeight * worker.populationWeight),
-    averageGrossTaskDisplacement: weightedMean(workers, worker => worker.grossTaskDisplacement ?? 0, worker => worker.sectorWeight * worker.populationWeight),
-    averageTaskDisplacement: weightedMean(workers, worker => worker.displacement ?? 0, worker => worker.sectorWeight * worker.populationWeight),
+    averageAiTaskExposure: weightedMean(workers, worker => worker.aiTaskExposure ?? 0, worker => worker.populationWeight),
+    averageRobotTaskExposure: weightedMean(workers, worker => worker.robotTaskExposure ?? 0, worker => worker.populationWeight),
+    averageHumanComplementarity: weightedMean(workers, worker => worker.humanComplementarity ?? 0, worker => worker.populationWeight),
+    averageGrossTaskDisplacement: weightedMean(workers, worker => worker.grossTaskDisplacement ?? 0, worker => worker.populationWeight),
+    averageTaskDisplacement: weightedMean(workers, worker => worker.displacement ?? 0, worker => worker.populationWeight),
     wageIndex: clamp((totalEmployment > 0 ? totalWageBill / totalEmployment : 0) / 1.5),
     vacancyRate: totalDemand > 0 ? clamp(Math.max(0, totalDemand - totalEmployment) / totalDemand) : 0,
     totalSupply,
@@ -873,12 +1074,18 @@ export function stepRegionalAgents(previous, context) {
     };
   });
 
-  const bargainingPowerBeforeMatching = clamp(previous.laborOrganization.bargainingPower);
-  const matching = matchWorkersToFirms(
+  const mobility = applyCrossSectorMobility(
     preparedWorkers,
     firms,
+    sectors.map(item => item.sector)
+  );
+  const bargainingPowerBeforeMatching = clamp(previous.laborOrganization.bargainingPower);
+  const matching = matchWorkersToFirms(
+    mobility.workers,
+    firms,
     sectors.map(item => item.sector),
-    bargainingPowerBeforeMatching
+    bargainingPowerBeforeMatching,
+    mobility
   );
   firms = matching.firms;
   const workers = matching.workers;
@@ -887,7 +1094,7 @@ export function stepRegionalAgents(previous, context) {
   const groupSkill = weightedMean(
     workers,
     worker => worker.skill,
-    worker => worker.sectorWeight * worker.populationWeight
+    worker => worker.populationWeight
   );
   const households = previous.households.map(household => {
     const employmentTarget = clamp(
@@ -942,7 +1149,7 @@ export function stepRegionalAgents(previous, context) {
   const displacement = weightedMean(
     workers,
     worker => 1 - worker.jobSecurity,
-    worker => worker.sectorWeight * worker.populationWeight
+    worker => worker.populationWeight
   );
   const organizingPressure = clamp(displacement * 0.42 + (1 - averageProfit) * 0.08);
   const laborOrganization = {
@@ -1085,12 +1292,12 @@ export function stepRegionalAgents(previous, context) {
   const workerSkill = weightedMean(
     workers,
     worker => worker.skill,
-    worker => worker.sectorWeight * worker.populationWeight
+    worker => worker.populationWeight
   );
   const workerSearchIntensity = weightedMean(
     workers,
     worker => worker.searchIntensity,
-    worker => worker.sectorWeight * worker.populationWeight
+    worker => worker.populationWeight
   );
   const totalFirmCapital = sum(firms, firm => firm.capitalStock);
   const totalFirmCash = sum(firms, firm => firm.cash);
@@ -1141,6 +1348,8 @@ export function stepRegionalAgents(previous, context) {
       workerEmploymentRate: laborMarket.employmentRate,
       workerVacancyRate: laborMarket.vacancyRate,
       workerJobToJobTransitionRate: laborMarket.jobToJobTransitionRate,
+      workerCrossSectorTransitionRate: laborMarket.crossSectorTransitionRate,
+      workerCrossSectorTransitionMass: laborMarket.crossSectorTransitionMass,
       workerAiTaskExposure: laborMarket.averageAiTaskExposure,
       workerRobotTaskExposure: laborMarket.averageRobotTaskExposure,
       workerHumanComplementarity: laborMarket.averageHumanComplementarity,
