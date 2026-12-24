@@ -138,7 +138,7 @@ test("snapshot validation rejects duplicated observations", () => {
 });
 
 test("streaming CSV parser handles quoted commas, escaped quotes, CRLF and quoted newlines", async () => {
-  const csv = 'ref_area,source.label,note_source\\r\\nUSA,"LFS, household survey","line one\\nline ""two"""\\r\\nCHN,Census,ok';
+  const csv = ["ref_area,source.label,note_source", 'USA,"LFS, household survey","line one\nline ""two"""', "CHN,Census,ok"].join("\r\n");
   async function* chunks() {
     for (let index = 0; index < csv.length; index += 7) yield Buffer.from(csv.slice(index, index + 7));
   }
@@ -146,7 +146,7 @@ test("streaming CSV parser handles quoted commas, escaped quotes, CRLF and quote
   for await (const row of parseIlostatCsvStream(Readable.from(chunks()))) rows.push(row);
   assert.deepEqual(rows, [
     ["ref_area", "source.label", "note_source"],
-    ["USA", "LFS, household survey", 'line one\\nline "two"'],
+    ["USA", "LFS, household survey", 'line one\nline "two"'],
     ["CHN", "Census", "ok"]
   ]);
 });
