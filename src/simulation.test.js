@@ -362,3 +362,20 @@ test("poverty gap responds to different distribution policy paths", () => {
   assert.ok(Math.abs(concentrated.povertyRate - redistribution.povertyRate) > 1e-6 ||
     Math.abs(concentrated.povertyGap - redistribution.povertyGap) > 1e-6);
 });
+
+
+test("household distribution exposes each group's poverty shortfall against the regional threshold", () => {
+  const rows = runSimulation(DEFAULTS);
+  for (const row of rows) {
+    for (const region of row.regions) {
+      const weightedGap = region.households.reduce((total, group) => {
+        const shortfall = Math.max(0, region.povertyThreshold - group.consumptionIndex) /
+          region.povertyThreshold;
+        assert.ok(Number.isFinite(shortfall) && shortfall >= 0 && shortfall <= 1);
+        return total + shortfall * group.populationShare;
+      }, 0);
+      assert.ok(Math.abs(weightedGap - region.povertyGap) < 1e-8,
+        "group-level shortfalls must reconcile to the regional poverty gap");
+    }
+  }
+});

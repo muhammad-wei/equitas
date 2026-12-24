@@ -369,8 +369,12 @@ function updateComposition(region){
     const name=document.createElement("span");
     name.textContent=group.name;
     const detail=document.createElement("strong");
+    const shortfall=Math.max(0,region.povertyThreshold-group.consumptionIndex)/region.povertyThreshold;
+    const povertyLabel=shortfall>0
+      ? " · "+pct(shortfall)+" below threshold"
+      : " · above threshold";
     detail.textContent=group.consumptionIndex.toFixed(1)+" consumption · "+pct(group.employmentRate)+
-      " employed · NW "+(Number.isFinite(group.netWorth)?group.netWorth.toFixed(1):"—")+
+      " employed"+povertyLabel+" · NW "+(Number.isFinite(group.netWorth)?group.netWorth.toFixed(1):"—")+
       " · debt/assets "+(Number.isFinite(group.debtToAssets)?pct(group.debtToAssets):"—");
     row.append(name,detail);
     householdHost.append(row);
