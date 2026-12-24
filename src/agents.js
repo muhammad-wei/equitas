@@ -307,6 +307,22 @@ function matchWorkersToFirms(workers, firms, sectors, bargainingPower) {
   const firmUpdates = new Map();
   const workerUpdates = new Map();
   const groupStats = new Map();
+  // Keep every represented household group in the output, including groups
+  // that receive no match or wage bill in a particular sector/year.
+  for (const worker of workers) {
+    if (!groupStats.has(worker.groupId)) {
+      groupStats.set(worker.groupId, {
+        supply: 0,
+        employed: 0,
+        wageBill: 0,
+        continuingEmploymentMass: 0,
+        jobToJobTransitionMass: 0,
+        incomeShareWeight: Number.isFinite(worker.incomeShareWeight)
+          ? Math.max(0, worker.incomeShareWeight)
+          : 1
+      });
+    }
+  }
   let totalSupply = 0;
   let totalEmployment = 0;
   let totalWageBill = 0;

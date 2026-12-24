@@ -29,6 +29,11 @@ test("initializes all eight SPEC agent categories with stable identities", () =>
   assert.equal(state.firms.length, sectors.length * 2);
   assert.equal(state.workers.length, sectors.length * households.length);
   assert.equal(state.households.length, households.length * 3);
+  assert.deepEqual(
+    [...new Set(state.workers.map(worker => worker.groupId))].sort(),
+    households.map(group => group.id).sort()
+  );
+
   for (const worker of state.workers) {
     assert.ok(worker.occupationId);
     assert.ok(Math.abs(Object.values(worker.taskWeights).reduce((total, value) => total + value, 0) - 1) < 1e-10);
