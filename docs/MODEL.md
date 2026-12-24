@@ -201,6 +201,15 @@ A job-to-job transition is recorded only when the representative was employed by
 
 This is an explicit, deterministic within-sector employer-matching approximation, not an empirically calibrated search-and-matching model. It does not yet model observed vacancy posting histories, occupation-level changes, cross-sector moves, commuting, negotiated contracts or measured worker-flow data. Search, retention and transition parameters remain synthetic. The resulting rate is a conditional model diagnostic, not an estimate of real-world labor turnover.
 
+### Synthetic occupation and task exposure
+
+The MVP maps each broad sector to one explicit representative occupation archetype: field operations, production/construction, infrastructure technician, digital/market services, or care/education. Each profile contains normalized weights over five task families (routine cognitive, non-routine cognitive, interpersonal, routine manual and physical maintenance). Task-family AI and robotics exposure and human-complementarity coefficients are transparent synthetic assumptions in `src/task-model.js`; these profiles are not observed occupational employment shares and must not be described as empirical occupation data.
+
+Worker representatives retain a task-specific skill vector. Annual training updates each task skill separately. Gross task displacement is the occupation-weighted sum of task automation exposure, sector adoption and the task-substitution control. Effective displacement is reduced by an explicit, bounded human-complementarity protection term. Task components reconcile to the reported effective displacement. The labor-market panel and CSV expose the occupation proxy, AI/robotics task exposure, human complementarity, gross displacement and effective displacement by sector.
+
+This is a task-exposure layer, not complete occupational replacement or occupational mobility. A representative worker still belongs to its initial sector archetype: there are no measured occupation shares, occupation-to-occupation transition matrix, cross-sector retraining, credential requirements or empirically estimated task weights. Those remain calibration and development work.
+
+
 ### Policy adoption and implementation
 
 The government agent now keeps announced policy separate from implemented policy. A bounded logistic policy-change probability responds to modeled crisis pressure, labor organization, household political participation, perceived legitimacy loss and coalition support, offset by lobbying influence, capital-exit pressure and implementation cost. Implementation probability is separately constrained by administrative and fiscal capacity. Announced policy converges toward the configured redistribution target according to the adoption probability; implemented policy then approaches the announced level over the institutional lag. The macro redistribution and effective capital-tax paths respond to the product of adoption and implementation probabilities.

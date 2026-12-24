@@ -17,6 +17,8 @@ test("labor-market and policy diagnostics have unique UI targets", () => {
     "labor-market-wage",
     "labor-market-regional-employment",
     "labor-market-job-to-job",
+    "labor-market-task-displacement",
+    "labor-market-human-complementarity",
     "labor-market-summary",
     "firm-finance-count",
     "firm-finance-debt",
@@ -39,6 +41,9 @@ test("labor-market and policy diagnostics have unique UI targets", () => {
   assert.match(main, /function updateLaborMarket\(region\)/);
   assert.match(main, /labor-market-job-to-job/);
   assert.match(main, /market\.jobToJobTransitionRate/);
+  assert.match(main, /workerEffectiveTaskDisplacement/);
+  assert.match(main, /workerHumanComplementarity/);
+  assert.match(main, /averageTaskDisplacement/);
   assert.match(main, /groupJobToJobTransitionRates/);
   assert.match(main, /household_job_to_job_transition_rate/);
   assert.match(main, /function updateFirmFinance\(region\)/);
@@ -52,6 +57,13 @@ test("labor-market and policy diagnostics have unique UI targets", () => {
 });
 
 test("the browser identifies the deployed model version consistently", () => {
+test("task-displacement diagnostics disclose synthetic occupation proxies", () => {
+  assert.match(html, /synthetic task-weight proxies/);
+  assert.match(html, /not a probability of complete job replacement/);
+  assert.match(main, /sector_effective_task_displacement/);
+  assert.match(main, /sector_occupation_profile/);
+});
+
   assert.match(html, /MODEL 0\.10\.1/);
   assert.match(html, /MODEL 0\.10\.1/);
 });

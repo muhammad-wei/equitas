@@ -1267,6 +1267,8 @@ This distinction is essential.
 
 Automation can eliminate tasks while creating new occupations or increasing demand for complementary labor.
 
+
+**MVP implementation note:** Until occupational microdata and validated task matrices are available, the prototype may use explicit sector-aligned occupation archetypes and synthetic task weights. These must be labeled as assumptions, not empirical occupational distributions. Task displacement must remain distinct from complete job or occupation replacement, and human complementarity must be represented separately.
 ## 7.7 Capital Accumulation
 
 \[

@@ -174,7 +174,9 @@ test("regional hybrid model advances household, worker, firm and institutional a
       assert.ok(region.agentSummary.householdMpc >= 0 && region.agentSummary.householdMpc <= 1);
       assert.ok(region.agentSummary.firmAutomation >= 0 && region.agentSummary.firmAutomation <= 1);
       for (const key of ["workerEmploymentRate", "workerVacancyRate", "workerWageIndex",
-        "workerSearchIntensity", "groupEmploymentLowWealth", "groupEmploymentWorkers",
+        "workerSearchIntensity", "workerAiTaskExposure", "workerRobotTaskExposure",
+        "workerHumanComplementarity", "workerGrossTaskDisplacement", "workerEffectiveTaskDisplacement",
+        "groupEmploymentLowWealth", "groupEmploymentWorkers",
         "groupEmploymentMiddle", "groupEmploymentOwners", "policyCrisis", "coalitionSupport",
         "implementationCost", "policyChangeProbability", "policyImplementationProbability",
         "announcedPolicy", "implementedPolicy", "implementationBacklog"]) {
@@ -186,6 +188,17 @@ test("regional hybrid model advances household, worker, firm and institutional a
       assert.ok(Number.isFinite(region.laborMarket.jobToJobTransitionRate));
       assert.ok(region.laborMarket.jobToJobTransitionRate >= 0 &&
         region.laborMarket.jobToJobTransitionRate <= 1);
+      for (const key of ["averageAiTaskExposure", "averageRobotTaskExposure",
+        "averageHumanComplementarity", "averageGrossTaskDisplacement", "averageTaskDisplacement"]) {
+        assert.ok(Number.isFinite(region.laborMarket[key]) &&
+          region.laborMarket[key] >= 0 && region.laborMarket[key] <= 1,
+        key + " should be finite and bounded");
+      }
+      for (const sector of Object.values(region.laborMarket.sectors)) {
+        assert.ok(sector.occupationId && sector.occupationLabel);
+        assert.ok(Number.isFinite(sector.averageTaskDisplacement) &&
+          sector.averageTaskDisplacement >= 0 && sector.averageTaskDisplacement <= 1);
+      }
       assert.ok(Math.abs(
         Object.values(region.laborMarket.groupLaborIncomeShares).reduce((total, value) => total + value, 0) - 1
       ) < 1e-8);

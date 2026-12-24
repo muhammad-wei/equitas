@@ -250,6 +250,10 @@ function updateLaborMarket(region){
   $("labor-market-wage").textContent=market?market.wageIndex.toFixed(2)+" / 1.00":"—";
   $("labor-market-regional-employment").textContent=region?pct(region.employmentRatio):"—";
   $("labor-market-job-to-job").textContent=market?pct(market.jobToJobTransitionRate):"—";
+  $("labor-market-task-displacement").textContent=region?.agentSummary
+    ?pct(region.agentSummary.workerEffectiveTaskDisplacement):"—";
+  $("labor-market-human-complementarity").textContent=region?.agentSummary
+    ?pct(region.agentSummary.workerHumanComplementarity):"—";
   if(!region)return;
   for(const sector of region.sectors){
     const row=document.createElement("div");
@@ -259,7 +263,10 @@ function updateLaborMarket(region){
     name.textContent=sector.name;
     const detail=document.createElement("span");
     detail.className="sector-detail";
-    detail.textContent=pct(sector.employmentRate)+" employed · "+pct(sector.vacancyRate)+" vacant";
+    const taskProfile=market?.sectors?.[sector.id];
+    detail.textContent=pct(sector.employmentRate)+" employed · "+pct(sector.vacancyRate)+
+      " vacant · "+(taskProfile?.occupationLabel ?? "role proxy")+
+      " · displacement "+(taskProfile?pct(taskProfile.averageTaskDisplacement):"—");
     const bar=document.createElement("div");
     bar.className="sector-bar";
     const fill=document.createElement("i");
@@ -689,6 +696,11 @@ function exportCSV(){
         agent_worker_employment_rate:[region.agentSummary?.workerEmploymentRate ?? "","share"],
         agent_worker_vacancy_rate:[region.agentSummary?.workerVacancyRate ?? "","share"],
         agent_worker_job_to_job_transition_rate:[region.agentSummary?.workerJobToJobTransitionRate ?? "","share"],
+        agent_worker_ai_task_exposure:[region.agentSummary?.workerAiTaskExposure ?? "","synthetic-task-exposure-index"],
+        agent_worker_robot_task_exposure:[region.agentSummary?.workerRobotTaskExposure ?? "","synthetic-task-exposure-index"],
+        agent_worker_human_complementarity:[region.agentSummary?.workerHumanComplementarity ?? "","synthetic-task-complementarity-index"],
+        agent_worker_gross_task_displacement:[region.agentSummary?.workerGrossTaskDisplacement ?? "","synthetic-displacement-index"],
+        agent_worker_effective_task_displacement:[region.agentSummary?.workerEffectiveTaskDisplacement ?? "","synthetic-displacement-index"],
         agent_worker_search_intensity:[region.agentSummary?.workerSearchIntensity ?? "","share"],
         agent_policy_crisis:[region.agentSummary?.policyCrisis ?? "","share"],
         agent_policy_coalition_support:[region.agentSummary?.coalitionSupport ?? "","share"],
@@ -768,6 +780,16 @@ function exportCSV(){
         append(yearRow.year,region,"sector_employment_rate",sector.employmentRate,"share",region.id,sector.id);
         append(yearRow.year,region,"sector_labor_fulfillment",sector.laborFulfillmentRate,"share",region.id,sector.id);
         append(yearRow.year,region,"sector_job_vacancy_rate",sector.vacancyRate,"share",region.id,sector.id);
+        const taskProfile=region.laborMarket?.sectors?.[sector.id];
+        if(taskProfile){
+          append(yearRow.year,region,"sector_occupation_profile",taskProfile.occupationId,"synthetic-role-proxy",region.id,sector.id);
+          append(yearRow.year,region,"sector_occupation_label",taskProfile.occupationLabel,"synthetic-role-proxy-label",region.id,sector.id);
+          append(yearRow.year,region,"sector_ai_task_exposure",taskProfile.averageAiTaskExposure,"synthetic-task-exposure-index",region.id,sector.id);
+          append(yearRow.year,region,"sector_robot_task_exposure",taskProfile.averageRobotTaskExposure,"synthetic-task-exposure-index",region.id,sector.id);
+          append(yearRow.year,region,"sector_human_complementarity",taskProfile.averageHumanComplementarity,"synthetic-task-complementarity-index",region.id,sector.id);
+          append(yearRow.year,region,"sector_gross_task_displacement",taskProfile.averageGrossTaskDisplacement,"synthetic-displacement-index",region.id,sector.id);
+          append(yearRow.year,region,"sector_effective_task_displacement",taskProfile.averageTaskDisplacement,"synthetic-displacement-index",region.id,sector.id);
+        }
         append(yearRow.year,region,"sector_technical_feasibility",sector.technicalFeasibility,"share",region.id,sector.id);
         append(yearRow.year,region,"sector_energy_use",sector.energyUse,"synthetic-energy-index",region.id,sector.id);
         append(yearRow.year,region,"sector_capital_stock",sector.capitalStock,"synthetic-capital-index",region.id,sector.id);
