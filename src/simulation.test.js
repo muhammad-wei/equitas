@@ -322,6 +322,7 @@ test("household balance sheets reconcile assets, liabilities and annual saving o
 test("2025 poverty proxy reflects the explicit household wage distribution", () => {
   const baseline = runSimulation(DEFAULTS)[0];
   assert.equal(baseline.povertyThreshold, POVERTY_CONSUMPTION_THRESHOLD);
+  assert.ok(baseline.povertyGap >= 0 && baseline.povertyGap <= 1);
   assert.equal(POVERTY_CONSUMPTION_THRESHOLD, 30);
   assert.ok(baseline.povertyRate > 0,
     "the initial baseline should not erase the low-wealth group from the poverty measure");
@@ -338,4 +339,17 @@ test("2025 poverty proxy reflects the explicit household wage distribution", () 
   });
   assert.ok(lowWealthGroups.some(Boolean),
     "at least one baseline archetype should identify low-wealth consumption below the synthetic threshold");
+});
+
+test("poverty gap evolves continuously even when threshold headcount plateaus", () => {
+  const rows = runSimulation(DEFAULTS);
+  assert.ok(rows.every(row => Number.isFinite(row.povertyGap) && row.povertyGap >= 0 && row.povertyGap <= 1));
+  assert.ok(rows.some((row, index) => index > 0 &&
+    Math.abs(row.povertyGap - rows[index - 1].povertyGap) > 1e-8),
+  "poverty gap should respond to changing household consumption across simulation years");
+  for (const row of rows) {
+    const regionalGap = row.regions.reduce((total, region) => total + region.povertyGap * region.population, 0) / row.population;
+    assert.ok(Math.abs(regionalGap - row.povertyGap) < 1e-8,
+      "global poverty gap must reconcile with population-weighted regional gaps");
+  }
 });
