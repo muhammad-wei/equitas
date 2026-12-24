@@ -384,6 +384,7 @@ function updateEvolutionChart(){
     {key:"population",label:"P · Population",value:row=>row.population,format:formatB,color:"series-p"},
     {key:"productivity",label:"Q · Productivity",value:row=>row.productivity,format:value=>value.toFixed(2)+"×",color:"series-q"},
     {key:"consumption",label:"C · Median consumption",value:row=>row.medianConsumptionIndex,format:value=>value.toFixed(1),color:"series-c"},
+    {key:"poverty",label:"V · Poverty gap",value:row=>row.povertyGap,format:pct,color:"series-i"},
     {key:"institutions",label:"I · Legitimacy",value:row=>row.legitimacy,format:value=>value.toFixed(0)+"%",color:"series-i"}
   ];
   const width=900,height=250,left=48,right=12,top=18,bottom=18;
@@ -479,8 +480,8 @@ function render(){
   $("consumption-change").textContent="Median household consumption · index";
   $("bottom20-total").textContent=row.bottom20Consumption.toFixed(1);
   $("bottom20-change").textContent="Bottom quintile consumption · index";
-  $("poverty-total").textContent=pct(row.povertyRate);
-  $("poverty-change").textContent="Below synthetic consumption index "+row.povertyThreshold;
+  $("poverty-total").textContent=pct(row.povertyGap);
+  $("poverty-change").textContent="Poverty gap · headcount "+pct(row.povertyRate)+" · threshold "+row.povertyThreshold;
   $("employment-total").textContent=pct(row.employmentRate);
   $("employment-change").textContent="Employment / modeled labor supply";
   $("energy-total").textContent=pct(row.energyPressure);
@@ -588,7 +589,9 @@ function exportCSV(){
       ["births",yearRow.flows.births,"billions"],
       ["deaths",yearRow.flows.deaths,"billions"],
       ["net_migration",yearRow.flows.netMigration,"billions"],
-      ["poverty_threshold",yearRow.povertyThreshold,"synthetic-consumption-index"]
+      ["poverty_threshold",yearRow.povertyThreshold,"synthetic-consumption-index"],
+      ["poverty_rate",yearRow.povertyRate,"population-share"],
+      ["poverty_gap",yearRow.povertyGap,"normalized-shortfall-share"]
     ]){
       rows.push([simulationId,scenarioId,simulationId+"-"+yearRow.year,yearRow.year,"global","","",metric[0],metric[1],metric[2],dataSource,"derived",uncertaintyLabel,parameterSnapshot].map(csvCell).join(","));
     }
@@ -607,6 +610,7 @@ function exportCSV(){
         median_consumption:[region.medianConsumption,"synthetic-consumption-index"],
         bottom_20_consumption:[region.bottom20Consumption,"synthetic-consumption-index"],
         poverty_rate:[region.povertyRate,"share"],
+        poverty_gap:[region.povertyGap,"normalized-shortfall-share"],
         employment_rate:[region.employmentRatio,"share"],
         unemployment_rate:[region.unemploymentRate,"share"],
         labor_share:[region.laborShare,"share"],
