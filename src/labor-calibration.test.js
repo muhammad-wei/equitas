@@ -184,7 +184,7 @@ test("ILOSTAT importer reads a local CSV, filters years and normalizes its data 
       header,
       'USA,United States,US:LFS,National labour force survey,EMP_TEMP_SEX_OCU_EC2_NB,SEX_T,OCU_ISCO08_TOTAL,Total,EC2_ISIC4_10,Manufacturing,2023,1000,,C1,S1',
       'USA,United States,US:LFS,National labour force survey,EMP_TEMP_SEX_OCU_EC2_NB,SEX_T,OCU_ISCO08_7,Craft workers,EC2_ISIC4_10,Manufacturing,2023,420,E,C1,S1',
-      'USA,United States,US:LFS,National labour force survey,EMP_TEMP_SEX_OCU_EC2_NB,SEX_F,Female,EC2_ISIC4_10,Manufacturing,2023,500,,C1,S1',
+      'USA,United States,US:LFS,National labour force survey,EMP_TEMP_SEX_OCU_EC2_NB,SEX_F,OCU_ISCO08_TOTAL,Total,EC2_ISIC4_10,Manufacturing,2023,500,,C1,S1',
       'USA,United States,US:LFS,National labour force survey,EMP_TEMP_SEX_OCU_EC2_NB,SEX_T,OCU_ISCO08_7,Craft workers,EC2_ISIC4_10,Manufacturing,2022,400,,C1,S1'
     ];
     await writeFile(input, rows.join("\r\n") + "\r\n", "utf8");
