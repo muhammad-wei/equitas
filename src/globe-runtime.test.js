@@ -16,7 +16,7 @@ test("ThreeGlobe world scale, camera and regional markers use the same radius", 
 });
 
 test("the procedural Earth texture is actually connected to the globe material", () => {
-  assert.match(main, /import \{ drawEarthTexture, EARTH_TEXTURE_WIDTH, EARTH_TEXTURE_HEIGHT \} from "\.\/earth-texture\.js"/);
+  assert.match(main, /drawEarthTexture, drawCloudTexture, EARTH_TEXTURE_WIDTH, EARTH_TEXTURE_HEIGHT[\s\S]*from "\.\/earth-texture\.js"/);
   assert.match(main, /getContext\("2d", \{ alpha: false \}\)/);
   assert.match(main, /new THREE\.CanvasTexture\(earthTextureCanvas\)/);
   assert.match(main, /map: earthTexture/);

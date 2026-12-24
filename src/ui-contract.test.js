@@ -100,5 +100,5 @@ test("mobile trajectory chart fills its responsive plot area", () => {
 
 test("poverty tile discloses its synthetic threshold and non-empirical meaning", () => {
   assert.match(html, /synthetic index 30/);
-  assert.match(main, /Below synthetic consumption index \+row\.povertyThreshold/);
+  assert.match(main, /Below synthetic consumption index "\+row\.povertyThreshold/);
 });
