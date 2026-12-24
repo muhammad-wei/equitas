@@ -7,6 +7,7 @@ import { initializeRegionalAgents, settleHouseholdBalanceSheets, stepRegionalAge
 
 export const BASE_YEAR = 2025;
 export const END_YEAR = 2075;
+export const POVERTY_CONSUMPTION_THRESHOLD = 30;
 
 export const SECTORS = Object.freeze([
   { id: "primary", name: "Primary production & resources", share: 0.10, labor: 0.70, capital: 0.42, aiExposure: 0.34, robotExposure: 0.38, complementarity: 0.15, energy: 0.78, depreciation: 0.055 },
@@ -294,7 +295,7 @@ function accountHouseholds(region, config, accounts) {
   const meanIncome = sum(households, h => h.incomeIndex * h.populationShare);
   const topIncome = households.find(h => h.id === "owners")?.incomeIndex || 0;
   const topIncomeShare = safeRatio(topIncome * 0.08, meanIncome, 0);
-  const povertyThreshold = 30;
+  const povertyThreshold = POVERTY_CONSUMPTION_THRESHOLD;
   const povertyRate = sum(households.filter(h => h.consumptionIndex < povertyThreshold), h => h.populationShare);
   const inequality = clamp(0.18 + topIncomeShare * 0.55 + safeRatio(topIncome, Math.max(1, meanIncome), 0) * 0.04, 0.1, 0.9);
   const serviceCoverage = clamp(config.publicServices / 30);
@@ -319,7 +320,7 @@ function accountHouseholds(region, config, accounts) {
   );
   return {
     households, meanConsumption, medianConsumption, bottom20Consumption, meanIncome,
-    topIncomeShare, povertyRate, inequality, serviceCoverage, serviceSatisfaction,
+    topIncomeShare, povertyRate, povertyThreshold, inequality, serviceCoverage, serviceSatisfaction,
     capacityUtilization, investmentRate, investment, aggregateDemand,
     governmentRevenue, governmentExpenditure, fiscalBalance, debtNext, debtToGDP,
     welfareIndex, householdConsumption, governmentConsumption,
@@ -570,6 +571,7 @@ function calculateRegion(region, config, annualFlows) {
     meanConsumption: householdAccounts.meanConsumption,
     bottom20Consumption: householdAccounts.bottom20Consumption,
     povertyRate: householdAccounts.povertyRate,
+    povertyThreshold: householdAccounts.povertyThreshold,
     topIncomeShare: householdAccounts.topIncomeShare,
     capitalIncomeShare: safeRatio(privateCapitalIncome + employeeIncome + publicFundIncome, gdp, 0),
     profitShare: safeRatio(privateCapitalIncome + employeeIncome, gdp, 0),
@@ -748,6 +750,7 @@ export function runSimulation(inputConfig = DEFAULTS, options = {}) {
       ),
       bottom20Consumption: weightedMean(regions, r => r.bottom20Consumption),
       povertyRate: weightedMean(regions, r => r.povertyRate),
+      povertyThreshold: weightedMean(regions, r => r.povertyThreshold),
       employmentRate: weightedMean(regions, r => r.employmentRatio),
       unemploymentRate: weightedMean(regions, r => r.unemploymentRate),
       ai: weightedMean(regions, r => r.ai),

@@ -98,6 +98,7 @@ export function initializeRegionalAgents(region, sectors, householdGroups) {
     sectorId: sector.id,
     groupId: group.id,
     populationWeight: group.populationShare,
+    incomeShareWeight: group.wageShare / Math.max(1e-12, group.populationShare),
     sectorWeight: sector.share * sector.labor / Math.max(1e-12, totalLaborWeight),
     skill: clamp(0.28 + group.wageShare * 0.38 + sector.labor * 0.10),
     wage: 0.82 + group.wageShare * 0.18,
@@ -363,7 +364,14 @@ function matchWorkersToFirms(workers, firms, sectors, bargainingPower) {
         employerIds: [...employerMass.entries()].filter(([, mass]) => mass > 1e-9).map(([id]) => id)
       });
 
-      const group = groupStats.get(worker.groupId) ?? { supply: 0, employed: 0, wageBill: 0 };
+      const group = groupStats.get(worker.groupId) ?? {
+        supply: 0,
+        employed: 0,
+        wageBill: 0,
+        incomeShareWeight: Number.isFinite(worker.incomeShareWeight)
+          ? Math.max(0, worker.incomeShareWeight)
+          : 1
+      };
       const weight = worker.sectorWeight * worker.populationWeight;
       group.supply += weight;
       group.employed += weight * employment;
@@ -404,10 +412,16 @@ function matchWorkersToFirms(workers, firms, sectors, bargainingPower) {
   const groupEmploymentRates = {};
   const groupLaborIncomeShares = {};
   const groupWageIndices = {};
+  const distributionAdjustedWageBill = sum(
+    [...groupStats.values()],
+    stats => stats.wageBill * stats.incomeShareWeight
+  );
   for (const [groupId, stats] of groupStats) {
     groupEmploymentRates[groupId] = stats.supply > 0 ? clamp(stats.employed / stats.supply) : 0;
     groupWageIndices[groupId] = stats.employed > 0 ? stats.wageBill / stats.employed : 0;
-    groupLaborIncomeShares[groupId] = totalWageBill > 0 ? stats.wageBill / totalWageBill : 0;
+    groupLaborIncomeShares[groupId] = distributionAdjustedWageBill > 0
+      ? stats.wageBill * stats.incomeShareWeight / distributionAdjustedWageBill
+      : 0;
   }
 
   const laborMarket = {

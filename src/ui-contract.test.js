@@ -47,8 +47,8 @@ test("labor-market and policy diagnostics have unique UI targets", () => {
 });
 
 test("the browser identifies the deployed model version consistently", () => {
-  assert.match(html, /MODEL 0\.10/);
-  assert.match(html, /MODEL 0\.10\.0/);
+  assert.match(html, /MODEL 0\.10\.1/);
+  assert.match(html, /MODEL 0\.10\.1/);
 });
 
 
@@ -95,4 +95,10 @@ test("small-screen UI keeps chart, metrics and touch controls legible", () => {
 test("mobile trajectory chart fills its responsive plot area", () => {
   assert.match(html, /id="evolution-chart"[^>]*preserveAspectRatio="none"/);
   assert.match(css, /#evolution-chart\{height:150px;aspect-ratio:auto\}/);
+});
+
+
+test("poverty tile discloses its synthetic threshold and non-empirical meaning", () => {
+  assert.match(html, /synthetic index 30/);
+  assert.match(main, /Below synthetic consumption index \+row\.povertyThreshold/);
 });

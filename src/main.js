@@ -453,7 +453,7 @@ function render(){
   $("bottom20-total").textContent=row.bottom20Consumption.toFixed(1);
   $("bottom20-change").textContent="Bottom quintile consumption · index";
   $("poverty-total").textContent=pct(row.povertyRate);
-  $("poverty-change").textContent="Below illustrative threshold";
+  $("poverty-change").textContent="Below synthetic consumption index "+row.povertyThreshold;
   $("employment-total").textContent=pct(row.employmentRate);
   $("employment-change").textContent="Employment / modeled labor supply";
   $("energy-total").textContent=pct(row.energyPressure);
@@ -560,7 +560,8 @@ function exportCSV(){
     for(const metric of [
       ["births",yearRow.flows.births,"billions"],
       ["deaths",yearRow.flows.deaths,"billions"],
-      ["net_migration",yearRow.flows.netMigration,"billions"]
+      ["net_migration",yearRow.flows.netMigration,"billions"],
+      ["poverty_threshold",yearRow.povertyThreshold,"synthetic-consumption-index"]
     ]){
       rows.push([simulationId,scenarioId,simulationId+"-"+yearRow.year,yearRow.year,"global","","",metric[0],metric[1],metric[2],dataSource,"derived",uncertaintyLabel,parameterSnapshot].map(csvCell).join(","));
     }

@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   runSimulation, DEFAULTS, scenarioConfig, BASE_YEAR, END_YEAR,
-  SECTORS, HOUSEHOLD_GROUPS
+  SECTORS, HOUSEHOLD_GROUPS, POVERTY_CONSUMPTION_THRESHOLD
 } from "./simulation.js";
 
 test("simulation returns one deterministic annual row per model year", () => {
@@ -316,4 +316,26 @@ test("household balance sheets reconcile assets, liabilities and annual saving o
   }
   assert.notEqual(rows.at(-1).regions[0].householdFinance.averageNetWorth,
     rows[0].regions[0].householdFinance.averageNetWorth);
+});
+
+
+test("2025 poverty proxy reflects the explicit household wage distribution", () => {
+  const baseline = runSimulation(DEFAULTS)[0];
+  assert.equal(baseline.povertyThreshold, POVERTY_CONSUMPTION_THRESHOLD);
+  assert.equal(POVERTY_CONSUMPTION_THRESHOLD, 30);
+  assert.ok(baseline.povertyRate > 0,
+    "the initial baseline should not erase the low-wealth group from the poverty measure");
+
+  const lowWealthGroups = baseline.regions.map(region => {
+    const lowWealth = region.households.find(group => group.id === "lowWealth");
+    const incomeShares = region.laborMarket.groupLaborIncomeShares;
+    const shareTotal = Object.values(incomeShares).reduce((total, value) => total + value, 0);
+    assert.ok(Math.abs(shareTotal - 1) < 1e-8,
+      "distribution-adjusted labor income shares must reconcile");
+    assert.ok(incomeShares.lowWealth < 0.25,
+      "low-wealth households must not receive a population-proportional wage share");
+    return lowWealth.consumptionIndex < region.povertyThreshold;
+  });
+  assert.ok(lowWealthGroups.some(Boolean),
+    "at least one baseline archetype should identify low-wealth consumption below the synthetic threshold");
 });
