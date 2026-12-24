@@ -250,6 +250,7 @@ function updateLaborMarket(region){
   $("labor-market-wage").textContent=market?market.wageIndex.toFixed(2)+" / 1.00":"—";
   $("labor-market-regional-employment").textContent=region?pct(region.employmentRatio):"—";
   $("labor-market-job-to-job").textContent=market?pct(market.jobToJobTransitionRate):"—";
+  $("labor-market-cross-sector").textContent=market?pct(market.crossSectorTransitionRate):"—";
   $("labor-market-task-displacement").textContent=region?.agentSummary
     ?pct(region.agentSummary.workerEffectiveTaskDisplacement):"—";
   $("labor-market-human-complementarity").textContent=region?.agentSummary
@@ -696,6 +697,8 @@ function exportCSV(){
         agent_worker_employment_rate:[region.agentSummary?.workerEmploymentRate ?? "","share"],
         agent_worker_vacancy_rate:[region.agentSummary?.workerVacancyRate ?? "","share"],
         agent_worker_job_to_job_transition_rate:[region.agentSummary?.workerJobToJobTransitionRate ?? "","share"],
+        agent_worker_cross_sector_transition_rate:[region.agentSummary?.workerCrossSectorTransitionRate ?? "","share"],
+        agent_worker_cross_sector_transition_mass:[region.agentSummary?.workerCrossSectorTransitionMass ?? "","regional-worker-mass"],
         agent_worker_ai_task_exposure:[region.agentSummary?.workerAiTaskExposure ?? "","synthetic-task-exposure-index"],
         agent_worker_robot_task_exposure:[region.agentSummary?.workerRobotTaskExposure ?? "","synthetic-task-exposure-index"],
         agent_worker_human_complementarity:[region.agentSummary?.workerHumanComplementarity ?? "","synthetic-task-complementarity-index"],
@@ -782,6 +785,8 @@ function exportCSV(){
         append(yearRow.year,region,"sector_job_vacancy_rate",sector.vacancyRate,"share",region.id,sector.id);
         const taskProfile=region.laborMarket?.sectors?.[sector.id];
         if(taskProfile){
+          append(yearRow.year,region,"sector_cross_sector_inflow_mass",taskProfile.crossSectorInflowMass,"regional-worker-mass",region.id,sector.id);
+          append(yearRow.year,region,"sector_cross_sector_outflow_mass",taskProfile.crossSectorOutflowMass,"regional-worker-mass",region.id,sector.id);
           append(yearRow.year,region,"sector_occupation_profile",taskProfile.occupationId,"synthetic-role-proxy",region.id,sector.id);
           append(yearRow.year,region,"sector_occupation_label",taskProfile.occupationLabel,"synthetic-role-proxy-label",region.id,sector.id);
           append(yearRow.year,region,"sector_ai_task_exposure",taskProfile.averageAiTaskExposure,"synthetic-task-exposure-index",region.id,sector.id);

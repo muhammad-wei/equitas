@@ -732,7 +732,7 @@ Decision rules:
 
 - Accept employment offers.
 - Change employers.
-- Retrain.
+- Retrain toward occupations and sectors with transferable skills and viable labor demand, subject to access and transition costs.
 - Bargain collectively.
 - Reduce working hours.
 - Migrate.
