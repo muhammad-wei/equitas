@@ -295,3 +295,10 @@ input[type=range]{min-height:30px;touch-action:pan-y}
 @media(max-width:760px){
   .globe-frame{height:clamp(300px,88vw,420px)}
 }
+
+
+/* v0.10.1 planetary presentation */
+.globe-frame{background:radial-gradient(ellipse at 50% 46%,#15364b 0%,#0a1b2b 48%,#030813 84%)}
+.globe-frame:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,transparent 48%,rgba(2,8,18,.14) 72%,rgba(2,8,18,.48) 100%);z-index:1}
+#globe{z-index:0}
+.globe-label,.globe-footer,.globe-year{z-index:3}

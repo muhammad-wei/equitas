@@ -6,7 +6,7 @@ Equitas is an exploratory simulator for studying how AI, robotics, population ch
 
 **Prototype 0.10.1** is a browser-based, deterministic hybrid system-dynamics and early agent-based demonstration model. It advances the earlier Earth monitor with:
 
-- A recognizable 3D Earth with a locally generated, offline surface texture, Natural Earth country boundaries, archetype markers and a year-by-year simulation timeline. Country polygons stay neutral until a source snapshot provides the country income-group classification.
+- A recognizable 3D Earth with a locally generated, offline surface texture, Natural Earth country boundaries, a separate drifting cloud shell, daylight and atmospheric lighting, archetype markers and a year-by-year simulation timeline. Clouds are illustrative visuals, not meteorological observations. Country polygons stay neutral until a source snapshot provides the country income-group classification.
 - Three economic archetypes: high-income (HIC), upper-middle-income (UMC), and low-/lower-middle-income (LIC/LMC) groups when a WDI snapshot is loaded; otherwise illustrative synthetic starting categories.
 - Five productive sectors with separate exposure, feasibility, adoption, labor demand, output, capital and energy indicators.
 - Four representative household groups with modeled labor/capital income, taxes, UBI, consumption, median and bottom-quintile consumption, and a poverty proxy.

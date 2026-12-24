@@ -8,7 +8,9 @@ import { validateWdiSnapshot, verifyWdiSnapshotChecksum, buildCalibratedRegionSe
 import { runHistoricalDemographicBacktest } from "./demographic-validation.js";
 import { evaluateScenarioPresets, runParameterUncertainty } from "./experiments.js";
 import isoNumericToAlpha3 from "./iso-numeric-to-alpha3.json";
-import { drawEarthTexture, EARTH_TEXTURE_WIDTH, EARTH_TEXTURE_HEIGHT } from "./earth-texture.js";
+import {
+  drawEarthTexture, drawCloudTexture, EARTH_TEXTURE_WIDTH, EARTH_TEXTURE_HEIGHT
+} from "./earth-texture.js";
 import "./styles.css";
 
 const $ = id => document.getElementById(id);
@@ -46,13 +48,14 @@ controls.maxDistance = 650;
 controls.autoRotate = !reduceMotion;
 controls.autoRotateSpeed = 0.22;
 
-scene.add(new THREE.AmbientLight(0x8ba9c4, 1.2));
-const keyLight = new THREE.DirectionalLight(0xb7e3f4, 2.25);
+scene.add(new THREE.AmbientLight(0x8ba9c4, 0.78));
+scene.add(new THREE.HemisphereLight(0x79b8d7, 0x09111c, 0.38));
+const keyLight = new THREE.DirectionalLight(0xffe5c6, 2.15);
 keyLight.position.set(-3, 2, 4);
 scene.add(keyLight);
-const rimLight = new THREE.PointLight(0x3289ad, 22, 8);
-rimLight.position.set(2, -1, -3);
-scene.add(rimLight);
+const fillLight = new THREE.DirectionalLight(0x327da7, 0.42);
+fillLight.position.set(4, -1, -4);
+scene.add(fillLight);
 
 const earthGroup = new THREE.Group();
 scene.add(earthGroup);
@@ -65,6 +68,16 @@ if (!earthTextureContext) throw new Error("Equitas could not create the Earth te
 const earthTexture = new THREE.CanvasTexture(earthTextureCanvas);
 earthTexture.colorSpace = THREE.SRGBColorSpace;
 earthTexture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+
+const cloudTextureCanvas = document.createElement("canvas");
+cloudTextureCanvas.width = EARTH_TEXTURE_WIDTH;
+cloudTextureCanvas.height = EARTH_TEXTURE_HEIGHT;
+const cloudTextureContext = cloudTextureCanvas.getContext("2d");
+if (!cloudTextureContext) throw new Error("Equitas could not create the cloud texture canvas.");
+drawCloudTexture(cloudTextureContext, { width: EARTH_TEXTURE_WIDTH, height: EARTH_TEXTURE_HEIGHT });
+const cloudTexture = new THREE.CanvasTexture(cloudTextureCanvas);
+cloudTexture.colorSpace = THREE.SRGBColorSpace;
+cloudTexture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
 
 // Country polygons come from the Natural Earth-derived world-atlas 1:110m dataset.
 // They provide recognizable coastlines and national boundaries, not subnational precision.
@@ -102,6 +115,19 @@ camera.position.set(0, 0, GLOBE_RADIUS * cameraOrbitDistance);
 controls.minDistance = GLOBE_RADIUS * 1.35;
 controls.maxDistance = GLOBE_RADIUS * 6.5;
 earthGroup.add(globe);
+const cloudLayer = new THREE.Mesh(
+  new THREE.SphereGeometry(GLOBE_RADIUS * 1.014, 80, 80),
+  new THREE.MeshBasicMaterial({
+    map: cloudTexture,
+    color: 0xffffff,
+    transparent: true,
+    opacity: 0.58,
+    depthWrite: false,
+    side: THREE.FrontSide
+  })
+);
+cloudLayer.renderOrder = 2;
+earthGroup.add(cloudLayer);
 globe.setPointOfView(camera);
 controls.addEventListener("change", () => globe.setPointOfView(camera));
 
@@ -182,6 +208,7 @@ function updateGlobe(){
 function animate(){
   requestAnimationFrame(animate);
   controls.update();
+  if (!reduceMotion) cloudLayer.rotation.y += 0.000035;
   for(const [id,marker] of markers){
     const active=id===state.selected;
     marker.ring.scale.setScalar(active?1.28:1);

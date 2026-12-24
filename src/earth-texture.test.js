@@ -1,16 +1,18 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  drawEarthTexture, projectEquirectangular, unwrapLongitudeRing
+  drawCloudTexture, drawEarthTexture, projectEquirectangular, unwrapLongitudeRing
 } from "./earth-texture.js";
 
 function mockContext() {
-  const calls = { fills: 0, strokes: 0, moves: 0, lines: 0, clips: 0, rects: 0 };
+  const calls = { fills: 0, strokes: 0, moves: 0, lines: 0, clips: 0, rects: 0, ellipses: 0 };
   const gradient = { addColorStop() {} };
   return {
     calls,
     clearRect() {},
     createLinearGradient() { return gradient; },
+    createRadialGradient() { return gradient; },
+    ellipse() { calls.ellipses++; },
     fillRect() { calls.rects++; },
     save() {},
     restore() {},
@@ -80,4 +82,20 @@ test("Earth texture handles empty and unsupported GeoJSON features without throw
   ], { width: 100, height: 50 });
   assert.equal(result.renderedCountries, 0);
   assert.equal(result.renderedPolygons, 0);
+});
+
+
+test("cloud envelope generation is deterministic and remains a separate transparent texture", () => {
+  const firstContext = mockContext();
+  const secondContext = mockContext();
+  const options = { width: 512, height: 256, clusterCount: 24, seed: 41 };
+  const first = drawCloudTexture(firstContext, options);
+  const second = drawCloudTexture(secondContext, options);
+  assert.deepEqual(first, second);
+  assert.equal(first.width, 512);
+  assert.equal(first.height, 256);
+  assert.equal(first.cloudSystems, 24);
+  assert.ok(first.puffCount > 100);
+  assert.ok(firstContext.calls.ellipses > 100);
+  assert.ok(firstContext.calls.fills > 100);
 });

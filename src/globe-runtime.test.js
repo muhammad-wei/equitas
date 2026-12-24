@@ -29,3 +29,14 @@ test("the Earth viewport gives the planet sufficient space and keeps it responsi
   assert.match(css, /#globe\{position:absolute;inset:0;height:100%;width:100%/);
   assert.match(css, /@media\(max-width:760px\)\{\s*\.globe-frame\{height:clamp\(300px,88vw,420px\)\}/);
 });
+
+
+test("the Earth uses a separate animated transparent cloud shell and directional daylight", () => {
+  assert.match(main, /drawCloudTexture\(cloudTextureContext/);
+  assert.match(main, /new THREE\.CanvasTexture\(cloudTextureCanvas\)/);
+  assert.match(main, /new THREE\.SphereGeometry\(GLOBE_RADIUS \* 1\.014, 80, 80\)/);
+  assert.match(main, /cloudLayer\.rotation\.y \+= 0\.000035/);
+  assert.match(main, /new THREE\.HemisphereLight/);
+  assert.match(main, /new THREE\.DirectionalLight\(0xffe5c6, 2\.15\)/);
+  assert.doesNotMatch(main, /new THREE\.PointLight\(0x3289ad, 22, 8\)/);
+});

@@ -128,3 +128,63 @@ export function drawEarthTexture(context, countries, options = {}) {
 
   return { width, height, renderedCountries, renderedPolygons };
 }
+
+
+/**
+ * Paint a deterministic transparent cloud field for the globe's independent
+ * cloud shell. This is an illustrative visual layer, not weather data.
+ */
+export function drawCloudTexture(context, options = {}) {
+  const width = Number(options.width || EARTH_TEXTURE_WIDTH);
+  const height = Number(options.height || EARTH_TEXTURE_HEIGHT);
+  const clusterCount = Math.max(1, Math.floor(options.clusterCount ?? 88));
+  const seed = Number.isFinite(options.seed) ? options.seed >>> 0 : 73;
+  if (!context || !(width > 0) || !(height > 0)) {
+    throw new Error("Cloud texture needs a 2D context and positive dimensions.");
+  }
+
+  let randomState = seed || 1;
+  const random = () => {
+    randomState = (randomState * 1664525 + 1013904223) >>> 0;
+    return randomState / 4294967296;
+  };
+
+  context.clearRect(0, 0, width, height);
+  context.save();
+  let puffCount = 0;
+  for (let cluster = 0; cluster < clusterCount; cluster++) {
+    const centerX = random() * width;
+    const latitude = -66 + random() * 132;
+    const centerY = (90 - latitude) / 180 * height;
+    const systemWidth = width * (0.006 + random() * 0.035);
+    const systemHeight = height * (0.004 + random() * 0.018);
+    const rotation = (random() - 0.5) * 0.42;
+    const puffs = 7 + Math.floor(random() * 10);
+
+    for (let puff = 0; puff < puffs; puff++) {
+      const x = (centerX + (random() - 0.5) * systemWidth * 1.8 + width) % width;
+      const y = Math.max(2, Math.min(height - 2,
+        centerY + (random() - 0.5) * systemHeight * 1.7));
+      const radiusX = width * (0.0018 + random() * 0.0038);
+      const radiusY = height * (0.0015 + random() * 0.0035);
+      const radius = Math.max(radiusX, radiusY) * 1.8;
+      const alpha = 0.16 + random() * 0.16;
+      const gradient = context.createRadialGradient(x, y, 0, x, y, radius);
+      gradient.addColorStop(0, `rgba(235, 245, 250, ${alpha})`);
+      gradient.addColorStop(0.52, `rgba(216, 234, 244, ${alpha * 0.58})`);
+      gradient.addColorStop(1, "rgba(210, 230, 242, 0)");
+      context.fillStyle = gradient;
+
+      const positions = x < radius ? [x, x + width]
+        : x > width - radius ? [x, x - width] : [x];
+      for (const drawX of positions) {
+        context.beginPath();
+        context.ellipse(drawX, y, radiusX * 1.65, radiusY * 1.5, rotation, 0, Math.PI * 2);
+        context.fill();
+      }
+      puffCount++;
+    }
+  }
+  context.restore();
+  return { width, height, cloudSystems: clusterCount, puffCount, seed };
+}
