@@ -297,6 +297,12 @@ function accountHouseholds(region, config, accounts) {
   const topIncomeShare = safeRatio(topIncome * 0.08, meanIncome, 0);
   const povertyThreshold = POVERTY_CONSUMPTION_THRESHOLD;
   const povertyRate = sum(households.filter(h => h.consumptionIndex < povertyThreshold), h => h.populationShare);
+  // Headcount is threshold-based and can plateau with four representative groups.
+  // Poverty gap captures the depth of shortfall continuously in each model year.
+  const povertyGap = sum(households, household =>
+    Math.max(0, povertyThreshold - household.consumptionIndex) /
+    povertyThreshold * household.populationShare
+  );
   const inequality = clamp(0.18 + topIncomeShare * 0.55 + safeRatio(topIncome, Math.max(1, meanIncome), 0) * 0.04, 0.1, 0.9);
   const serviceCoverage = clamp(config.publicServices / 30);
   const householdConsumption = meanConsumption * population;
@@ -320,7 +326,7 @@ function accountHouseholds(region, config, accounts) {
   );
   return {
     households, meanConsumption, medianConsumption, bottom20Consumption, meanIncome,
-    topIncomeShare, povertyRate, povertyThreshold, inequality, serviceCoverage, serviceSatisfaction,
+    topIncomeShare, povertyRate, povertyGap, povertyThreshold, inequality, serviceCoverage, serviceSatisfaction,
     capacityUtilization, investmentRate, investment, aggregateDemand,
     governmentRevenue, governmentExpenditure, fiscalBalance, debtNext, debtToGDP,
     welfareIndex, householdConsumption, governmentConsumption,
@@ -571,6 +577,7 @@ function calculateRegion(region, config, annualFlows) {
     meanConsumption: householdAccounts.meanConsumption,
     bottom20Consumption: householdAccounts.bottom20Consumption,
     povertyRate: householdAccounts.povertyRate,
+    povertyGap: householdAccounts.povertyGap,
     povertyThreshold: householdAccounts.povertyThreshold,
     topIncomeShare: householdAccounts.topIncomeShare,
     capitalIncomeShare: safeRatio(privateCapitalIncome + employeeIncome + publicFundIncome, gdp, 0),
@@ -750,6 +757,7 @@ export function runSimulation(inputConfig = DEFAULTS, options = {}) {
       ),
       bottom20Consumption: weightedMean(regions, r => r.bottom20Consumption),
       povertyRate: weightedMean(regions, r => r.povertyRate),
+      povertyGap: weightedMean(regions, r => r.povertyGap),
       povertyThreshold: weightedMean(regions, r => r.povertyThreshold),
       employmentRate: weightedMean(regions, r => r.employmentRatio),
       unemploymentRate: weightedMean(regions, r => r.unemploymentRate),
