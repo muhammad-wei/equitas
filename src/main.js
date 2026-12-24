@@ -269,8 +269,12 @@ function updateLaborMarket(region){
     detail.textContent=pct(sector.employmentRate)+" employed · "+pct(sector.vacancyRate)+
       " vacant · "+(taskProfile?.occupationLabel ?? "role proxy")+
       " · displacement "+(taskProfile?pct(taskProfile.averageTaskDisplacement):"—")+
-      " · mobility in/out "+(taskProfile?pct((taskProfile?.crossSectorInflowMass ?? 0) / Math.max(1e-12, taskProfile?.supply ?? 0)))+
-      "/"+(taskProfile?pct((taskProfile?.crossSectorOutflowMass ?? 0) / Math.max(1e-12, taskProfile?.supply ?? 0)));
+      " · mobility in/out "+(taskProfile
+        ? pct(taskProfile.crossSectorInflowMass / Math.max(1e-12, taskProfile.supply))
+        : "—")+
+      "/"+(taskProfile
+        ? pct(taskProfile.crossSectorOutflowMass / Math.max(1e-12, taskProfile.supply))
+        : "—");
     const bar=document.createElement("div");
     bar.className="sector-bar";
     const fill=document.createElement("i");
