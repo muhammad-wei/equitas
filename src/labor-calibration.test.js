@@ -1,6 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { Readable } from "node:stream";
+import { mkdtemp, writeFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import {
   ILOSTAT_SCHEMA_VERSION,
   parseIsicRev4Industry,
@@ -164,4 +167,34 @@ test("ILOSTAT importer CLI validates year ranges and country filters", async () 
   assert.equal(url.searchParams.get("ref_area"), "USA CHN");
   assert.throws(() => parseArgs(["--countries=USA,not-a-code"], 2026), /ISO3/);
   assert.throws(() => parseArgs(["--from=2027"], 2026), /year range/);
+});
+
+
+test("ILOSTAT importer reads a local CSV, filters years and normalizes its data columns", async () => {
+  const { parseArgs, importIlostatFile } = await import("../scripts/fetch-ilostat-occupational-data.mjs");
+  const directory = await mkdtemp(join(tmpdir(), "equitas-ilostat-"));
+  const input = join(directory, "fixture.csv");
+  try {
+    const header = [
+      "ref_area", "ref_area.label", "source", "source.label", "indicator",
+      "sex", "classif1", "classif1.label", "classif2", "classif2.label",
+      "time", "obs_value", "obs_status", "note_classif", "note_source"
+    ].join(",");
+    const rows = [
+      header,
+      'USA,United States,US:LFS,National labour force survey,EMP_TEMP_SEX_OCU_EC2_NB,SEX_T,OCU_ISCO08_TOTAL,Total,EC2_ISIC4_10,Manufacturing,2023,1000,,C1,S1',
+      'USA,United States,US:LFS,National labour force survey,EMP_TEMP_SEX_OCU_EC2_NB,SEX_T,OCU_ISCO08_7,Craft workers,EC2_ISIC4_10,Manufacturing,2023,420,E,C1,S1',
+      'USA,United States,US:LFS,National labour force survey,EMP_TEMP_SEX_OCU_EC2_NB,SEX_F,Female,EC2_ISIC4_10,Manufacturing,2023,500,,C1,S1',
+      'USA,United States,US:LFS,National labour force survey,EMP_TEMP_SEX_OCU_EC2_NB,SEX_T,OCU_ISCO08_7,Craft workers,EC2_ISIC4_10,Manufacturing,2022,400,,C1,S1'
+    ];
+    await writeFile(input, rows.join("\r\n") + "\r\n", "utf8");
+    const imported = await importIlostatFile(input, parseArgs(["--from=2023", "--to=2023"], 2026));
+    assert.equal(imported.observations.length, 2);
+    assert.equal(imported.observations[0].occupationTotal, true);
+    assert.equal(imported.observations[1].iscoMajorGroup, 7);
+    assert.equal(imported.observations[1].valueThousands, 420);
+    assert.equal(imported.diagnostics.nonTotalSexRows, 1);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
 });
