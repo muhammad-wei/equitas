@@ -688,7 +688,7 @@ function exportCSV(){
         agent_worker_displacement:[region.agentSummary?.displacement ?? "","share"],
         agent_worker_employment_rate:[region.agentSummary?.workerEmploymentRate ?? "","share"],
         agent_worker_vacancy_rate:[region.agentSummary?.workerVacancyRate ?? "","share"],
-         agent_worker_job_to_job_transition_rate:[region.agentSummary?.workerJobToJobTransitionRate ?? "","share"],
+        agent_worker_job_to_job_transition_rate:[region.agentSummary?.workerJobToJobTransitionRate ?? "","share"],
         agent_worker_search_intensity:[region.agentSummary?.workerSearchIntensity ?? "","share"],
         agent_policy_crisis:[region.agentSummary?.policyCrisis ?? "","share"],
         agent_policy_coalition_support:[region.agentSummary?.coalitionSupport ?? "","share"],
@@ -780,6 +780,7 @@ function exportCSV(){
         append(yearRow.year,region,"household_employment_rate",group.employmentRate,"share",region.id,"",group.id);
         append(yearRow.year,region,"household_labor_income_share",group.laborIncomeShare,"share",region.id,"",group.id);
         append(yearRow.year,region,"household_wage_index",group.wageIndex,"relative-index",region.id,"",group.id);
+        append(yearRow.year,region,"household_job_to_job_transition_rate",region.laborMarket?.groupJobToJobTransitionRates?.[group.id] ?? "","share-of-continuing-employed-worker-representatives",region.id,"",group.id);
       }
     }
   }

@@ -39,6 +39,8 @@ test("labor-market and policy diagnostics have unique UI targets", () => {
   assert.match(main, /function updateLaborMarket\(region\)/);
   assert.match(main, /labor-market-job-to-job/);
   assert.match(main, /market\.jobToJobTransitionRate/);
+  assert.match(main, /groupJobToJobTransitionRates/);
+  assert.match(main, /household_job_to_job_transition_rate/);
   assert.match(main, /function updateFirmFinance\(region\)/);
   assert.match(main, /function updateHouseholdFinance\(region\)/);
   assert.match(main, /updatePolicy\(row,selectedRegion\)/);

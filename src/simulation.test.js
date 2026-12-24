@@ -233,6 +233,9 @@ test("regional labor matching reconciles employment, wages, firm vacancies and h
       for (const group of region.households) {
         assert.ok(group.employmentRate >= 0 && group.employmentRate <= 1);
         assert.ok(group.laborIncomeShare >= 0 && group.laborIncomeShare <= 1);
+        const transitionRate = labor.groupJobToJobTransitionRates[group.id];
+        assert.ok(Number.isFinite(transitionRate) && transitionRate >= 0 && transitionRate <= 1,
+          "group-level job-to-job transition rate must be finite and bounded");
       }
     }
   }
