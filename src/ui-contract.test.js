@@ -50,3 +50,25 @@ test("the browser identifies the deployed model version consistently", () => {
   assert.match(html, /MODEL 0\.10/);
   assert.match(html, /MODEL 0\.10\.0/);
 });
+
+
+test("diagnostic inspector uses accessible tabs and keeps every diagnostic group addressable", () => {
+  const tabs = ["region", "policy", "economy", "people"];
+  for (const tab of tabs) {
+    assert.match(html, new RegExp('id="tab-' + tab + '"[^>]*role="tab"'));
+    assert.match(html, new RegExp('id="panel-' + tab + '"[^>]*role="tabpanel"'));
+  }
+  assert.match(main, /function setInsightTab\(tabId\)/);
+  assert.match(main, /event\.key!=="ArrowLeft"&&event\.key!=="ArrowRight"/);
+  assert.match(main, /setInsightTab\("region"\)/);
+  assert.match(css, /\.insight-tab-panel\[hidden\]\{display:none!important\}/);
+});
+
+test("the interface explains the primary workflow and keeps desktop controls accessible", () => {
+  assert.match(html, /A SIMPLE WORKFLOW/);
+  assert.match(html, /Choose a scenario/);
+  assert.match(html, /Adjust assumptions/);
+  assert.match(html, /Explore the outcomes/);
+  assert.match(css, /\.control-panel\{position:sticky/);
+  assert.match(css, /\.control-panel\{position:static;max-height:none;overflow:visible\}/);
+});

@@ -457,6 +457,17 @@ function selectRegion(id){
   updateComposition(region);
 }
 
+function setInsightTab(tabId){
+  const buttons=[...document.querySelectorAll("[data-insight-tab]")];
+  const panels=[...document.querySelectorAll(".insight-tab-panel")];
+  for(const button of buttons){
+    const active=button.dataset.insightTab===tabId;
+    button.setAttribute("aria-selected",String(active));
+    button.tabIndex=active?0:-1;
+  }
+  for(const panel of panels)panel.hidden=panel.id!=="panel-"+tabId;
+}
+
 function setConfigFromControls(){
   const numericKeys=Object.keys(DEFAULTS).filter(key=>key!=="scenario");
   state.config={scenario:$("scenario").value};
@@ -1140,6 +1151,19 @@ $("compare-scenario").addEventListener("change",event=>{
 $("step-back").addEventListener("click",()=>{stop();state.year=Math.max(BASE_YEAR,state.year-1);render();});
 $("step-forward").addEventListener("click",()=>{stop();state.year=Math.min(END_YEAR,state.year+1);render();});
 document.querySelectorAll(".region-option").forEach(button=>button.addEventListener("click",()=>selectRegion(button.dataset.region)));
+const insightTabs=[...document.querySelectorAll("[data-insight-tab]")];
+for(const [index,button] of insightTabs.entries()){
+  button.addEventListener("click",()=>setInsightTab(button.dataset.insightTab));
+  button.addEventListener("keydown",event=>{
+    if(event.key!=="ArrowLeft"&&event.key!=="ArrowRight")return;
+    event.preventDefault();
+    const direction=event.key==="ArrowRight"?1:-1;
+    const next=insightTabs[(index+direction+insightTabs.length)%insightTabs.length];
+    next.focus();
+    setInsightTab(next.dataset.insightTab);
+  });
+}
+setInsightTab("region");
 $("reset").addEventListener("click",()=>{
   stop();$("scenario").value="baseline";
   for(const [key,value] of Object.entries(DEFAULTS)){

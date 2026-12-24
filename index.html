@@ -117,6 +117,15 @@
         </aside>
 
         <section class="world-column">
+          <section class="workflow-guide panel" aria-label="How to use Equitas">
+            <div class="workflow-kicker">A SIMPLE WORKFLOW</div>
+            <div class="workflow-steps">
+              <span><b>01</b> Choose a scenario</span>
+              <span><b>02</b> Adjust assumptions</span>
+              <span><b>03</b> Explore the outcomes</span>
+            </div>
+            <p>Changes recalculate the full 2025–2075 simulation. Use the timeline to inspect a year, then compare scenarios or run robustness checks.</p>
+          </section>
           <div class="world-heading">
             <div><div class="eyebrow">PLANETARY OVERVIEW</div><h2>Earth system monitor</h2></div>
             <div class="layer-control"><label for="layer">Visualize</label><select id="layer"><option value="population">Population</option><option value="ai">AI capability</option><option value="robotics">Robotics deployment</option><option value="prosperity">Median consumption index</option><option value="inequality">Wealth concentration</option><option value="energy">Energy pressure</option><option value="age">Age dependency</option><option value="productivity">Productivity</option></select></div>
@@ -195,7 +204,14 @@
           </section>
         </section>
 
-        <aside class="insight-panel">
+        <aside class="insight-panel" aria-label="Selected region diagnostics">
+          <nav class="insight-tabs" role="tablist" aria-label="Diagnostic categories">
+            <button id="tab-region" class="insight-tab" type="button" role="tab" data-insight-tab="region" aria-controls="panel-region" aria-selected="true" title="Regional overview">Region</button>
+            <button id="tab-policy" class="insight-tab" type="button" role="tab" data-insight-tab="policy" aria-controls="panel-policy" aria-selected="false" title="Institutions and labor">Policy</button>
+            <button id="tab-economy" class="insight-tab" type="button" role="tab" data-insight-tab="economy" aria-controls="panel-economy" aria-selected="false" title="Firms and production">Firms</button>
+            <button id="tab-people" class="insight-tab" type="button" role="tab" data-insight-tab="people" aria-controls="panel-people" aria-selected="false" title="Households and distribution">People</button>
+          </nav>
+          <div class="insight-tab-panel" id="panel-region" role="tabpanel" aria-labelledby="tab-region">
           <section class="panel region-card">
             <div class="eyebrow">REGIONAL INTELLIGENCE</div>
             <h2 id="region-name">Upper-middle-income archetype</h2>
@@ -223,6 +239,8 @@
               <div id="age-pyramid-chart" class="age-pyramid-chart" role="img" aria-label="Population pyramid by five-year age group and sex"></div>
             </section>
           </section>
+          </div>
+          <div class="insight-tab-panel" id="panel-policy" role="tabpanel" aria-labelledby="tab-policy">
           <section class="panel policy-card">
             <div class="eyebrow">INSTITUTIONAL RESPONSE</div>
             <h2>Policy adaptation</h2>
@@ -250,6 +268,8 @@
             <div id="labor-market-summary" class="sector-list"></div>
             <p class="fine-print">The worker pool is a representative matching approximation, not a measured labor-market sample.</p>
           </section>
+          </div>
+          <div class="insight-tab-panel" id="panel-economy" role="tabpanel" aria-labelledby="tab-economy">
           <section class="panel firm-finance-card">
             <div class="eyebrow">FIRM FINANCIAL CONDITIONS</div>
             <h2>Firm balance sheets</h2>
@@ -268,6 +288,8 @@
             <h2>Production & automation</h2>
             <div id="sector-summary" class="sector-list"></div>
           </section>
+          </div>
+          <div class="insight-tab-panel" id="panel-people" role="tabpanel" aria-labelledby="tab-people">
           <section class="panel household-finance-card">
             <div class="eyebrow">HOUSEHOLD BALANCE SHEETS</div>
             <h2>Household wealth &amp; debt</h2>
@@ -287,6 +309,7 @@
             <div id="household-summary" class="household-list"></div>
             <p class="fine-print">Four stylized groups are not a substitute for household microdata. Values are synthetic indices.</p>
           </section>
+          </div>
           <section class="panel note-card"><div class="eyebrow">MODEL TRANSPARENCY</div><p>Three synthetic economic archetypes · country choropleth only after WDI classification is loaded · five sectors · four household groups · annual accounting, 2025–2075.</p><a href="https://github.com/muhammad-wei/equitas" target="_blank" rel="noreferrer">Explore source & assumptions ↗</a></section>
         </aside>
       </main>
