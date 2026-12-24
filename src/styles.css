@@ -283,3 +283,15 @@ input[type=range]{min-height:30px;touch-action:pan-y}
 @media(prefers-reduced-motion:reduce){
   .insight-tab,.bar i{transition:none}
 }
+
+
+/* v0.12 Earth viewport: the globe is the primary visual, not a small widget */
+.globe-frame{height:520px;background:radial-gradient(ellipse at 50% 48%,#102a3e 0%,#071321 52%,#030813 82%);border-color:#284056}
+#globe{position:absolute;inset:0;height:100%;width:100%;touch-action:pan-y}
+#globe canvas{display:block;width:100%;height:100%;outline:none}
+.globe-label{z-index:3}
+.globe-footer{z-index:3;text-shadow:0 1px 5px #020812}
+.globe-year{z-index:3;text-shadow:0 1px 5px #020812}
+@media(max-width:760px){
+  .globe-frame{height:clamp(300px,88vw,420px)}
+}

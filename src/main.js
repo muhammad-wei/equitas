@@ -8,6 +8,7 @@ import { validateWdiSnapshot, verifyWdiSnapshotChecksum, buildCalibratedRegionSe
 import { runHistoricalDemographicBacktest } from "./demographic-validation.js";
 import { evaluateScenarioPresets, runParameterUncertainty } from "./experiments.js";
 import isoNumericToAlpha3 from "./iso-numeric-to-alpha3.json";
+import { drawEarthTexture, EARTH_TEXTURE_WIDTH, EARTH_TEXTURE_HEIGHT } from "./earth-texture.js";
 import "./styles.css";
 
 const $ = id => document.getElementById(id);
@@ -30,9 +31,9 @@ const clamp = (n, lo=0, hi=1) => Math.max(lo, Math.min(hi,n));
 
 const host = $("globe");
 const scene = new THREE.Scene();
-scene.background = new THREE.Color("#091421");
-const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
-camera.position.set(0, 0, 4.15);
+scene.background = new THREE.Color("#030813");
+const camera = new THREE.PerspectiveCamera(38, 1, 1, 2600);
+const cameraOrbitDistance = 3.65;
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -40,8 +41,8 @@ host.appendChild(renderer.domElement);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 controls.dampingFactor = 0.055;
-controls.minDistance = 2.35;
-controls.maxDistance = 6.5;
+controls.minDistance = 135;
+controls.maxDistance = 650;
 controls.autoRotate = !reduceMotion;
 controls.autoRotateSpeed = 0.22;
 
@@ -55,6 +56,15 @@ scene.add(rimLight);
 
 const earthGroup = new THREE.Group();
 scene.add(earthGroup);
+
+const earthTextureCanvas = document.createElement("canvas");
+earthTextureCanvas.width = EARTH_TEXTURE_WIDTH;
+earthTextureCanvas.height = EARTH_TEXTURE_HEIGHT;
+const earthTextureContext = earthTextureCanvas.getContext("2d", { alpha: false });
+if (!earthTextureContext) throw new Error("Equitas could not create the Earth texture canvas.");
+const earthTexture = new THREE.CanvasTexture(earthTextureCanvas);
+earthTexture.colorSpace = THREE.SRGBColorSpace;
+earthTexture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
 
 // Country polygons come from the Natural Earth-derived world-atlas 1:110m dataset.
 // They provide recognizable coastlines and national boundaries, not subnational precision.
@@ -73,22 +83,34 @@ for (const country of countries) {
 const globe = new ThreeGlobe()
   .showGlobe(true)
   .showAtmosphere(true)
-  .atmosphereColor("#3d91b4")
+  .atmosphereColor("#55a7d0")
   .atmosphereAltitude(0.105)
-  .globeMaterial(new THREE.MeshPhongMaterial({ color: 0x102b3b, emissive: 0x061725, shininess: 18, specular: 0x244b61 }))
+  .globeMaterial(new THREE.MeshPhongMaterial({
+    map: earthTexture,
+    color: 0xffffff,
+    emissive: 0x04111a,
+    shininess: 24,
+    specular: 0x366a85
+  }))
   .polygonsData(countries)
-  .polygonCapColor(() => "#355d68")
+  .polygonCapColor(() => "#668b77")
   .polygonSideColor(() => "rgba(15,42,54,0.8)")
-  .polygonStrokeColor(() => "rgba(146,190,196,0.52)")
+  .polygonStrokeColor(() => "rgba(190,218,202,0.72)")
   .polygonAltitude(0.004);
+const GLOBE_RADIUS = globe.getGlobeRadius();
+camera.position.set(0, 0, GLOBE_RADIUS * cameraOrbitDistance);
+controls.minDistance = GLOBE_RADIUS * 1.35;
+controls.maxDistance = GLOBE_RADIUS * 6.5;
 earthGroup.add(globe);
+globe.setPointOfView(camera);
+controls.addEventListener("change", () => globe.setPointOfView(camera));
 
 function seededRandom(seed) { let x=seed; return () => { x=(x*1664525+1013904223)%4294967296; return x/4294967296; }; }
 const rand=seededRandom(41), starPositions=[];
-for(let i=0;i<950;i++){const r=7+rand()*12,a=rand()*Math.PI*2,z=rand()*2-1,q=Math.sqrt(1-z*z);starPositions.push(r*q*Math.cos(a),r*z,r*q*Math.sin(a));}
+for(let i=0;i<1400;i++){const r=GLOBE_RADIUS*(7+rand()*12),a=rand()*Math.PI*2,z=rand()*2-1,q=Math.sqrt(1-z*z);starPositions.push(r*q*Math.cos(a),r*z,r*q*Math.sin(a));}
 const starGeo=new THREE.BufferGeometry();
 starGeo.setAttribute("position",new THREE.Float32BufferAttribute(starPositions,3));
-scene.add(new THREE.Points(starGeo,new THREE.PointsMaterial({color:0x8ba9bd,size:.018,transparent:true,opacity:.65})));
+scene.add(new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xa8c6dc,size:1.8,transparent:true,opacity:.68})));
 
 const regions=[
   {id:"advanced",lat:39,lon:-98,color:0x78d5b8},
@@ -96,15 +118,15 @@ const regions=[
   {id:"labor_abundant",lat:19,lon:78,color:0xe6b76d}
 ];
 const markers=new Map();
-function latLon(lat,lon,r=1.025){
+function latLon(lat,lon,r=GLOBE_RADIUS*1.025){
   const phi=(90-lat)*Math.PI/180,theta=(lon+180)*Math.PI/180;
   return new THREE.Vector3(-r*Math.sin(phi)*Math.cos(theta),r*Math.cos(phi),r*Math.sin(phi)*Math.sin(theta));
 }
 for(const region of regions){
   const point=latLon(region.lat,region.lon);
-  const marker=new THREE.Mesh(new THREE.SphereGeometry(.025,18,14),new THREE.MeshBasicMaterial({color:region.color}));
+  const marker=new THREE.Mesh(new THREE.SphereGeometry(GLOBE_RADIUS*.025,18,14),new THREE.MeshBasicMaterial({color:region.color}));
   marker.position.copy(point);marker.userData.region=region.id;earthGroup.add(marker);
-  const ring=new THREE.Mesh(new THREE.RingGeometry(.034,.041,36),new THREE.MeshBasicMaterial({color:region.color,side:THREE.DoubleSide,transparent:true,opacity:.8}));
+  const ring=new THREE.Mesh(new THREE.RingGeometry(GLOBE_RADIUS*.034,GLOBE_RADIUS*.041,36),new THREE.MeshBasicMaterial({color:region.color,side:THREE.DoubleSide,transparent:true,opacity:.8}));
   ring.position.copy(point.clone().multiplyScalar(1.005));
   ring.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),point.clone().normalize());
   ring.userData.region=region.id;earthGroup.add(ring);
