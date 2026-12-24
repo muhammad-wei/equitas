@@ -42,7 +42,7 @@
 .evolution-legend{display:flex;flex-wrap:wrap;gap:8px 15px;margin:14px 0 4px}
 .legend-item{font:9px 'DM Mono',monospace;color:#9dafc1;white-space:nowrap}
 .legend-item:before{content:"";display:inline-block;width:15px;height:2px;vertical-align:middle;margin-right:6px;background:currentColor}
-.series-a{color:#78d5b8}.series-r{color:#75b9eb}.series-d{color:#e6b76d}.series-p{color:#b69be8}.series-q{color:#e58fa1}.series-c{color:#82c6d2}.series-i{color:#d3d98b}
+.series-a{color:#78d5b8}.series-r{color:#75b9eb}.series-d{color:#e6b76d}.series-p{color:#b69be8}.series-q{color:#e58fa1}.series-c{color:#82c6d2}.series-i{color:#d3d98b}.series-v{color:#f09a78}
 #evolution-chart{display:block;width:100%;height:auto;overflow:visible}
 .chart-grid{stroke:#243548;stroke-width:1;stroke-dasharray:3 5}
 .chart-series{fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round;opacity:.86}
