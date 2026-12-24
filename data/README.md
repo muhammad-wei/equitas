@@ -147,3 +147,26 @@ Official sources: ILOSTAT bulk downloads (https://ilostat.ilo.org/data/bulk/), I
 ## Research safeguard
 
 Do not interpret the calibration year as a forecast starting date if the input dataset's year coverage differs. Preserve the raw snapshot, source metadata, transformations, country classification vintage and code commit for any research run. Calibration improves the starting conditions; it does not prove that structural equations or future mechanisms are valid.
+
+## O*NET task evidence snapshot
+
+Requirements: Node.js 22 or newer.
+
+```bash
+npm run data:fetch:onet
+```
+
+For local source files or a custom output path:
+
+```bash
+npm run data:fetch:onet -- --input-tasks=data/raw/task_statements.csv --input-ratings=data/raw/task_ratings.csv
+npm run data:fetch:onet -- --output=data/raw/onet-task-evidence.json --refresh
+```
+
+The importer downloads the paired O*NET 31.1 CSV files for task statements and task ratings. It joins them by O*NET-SOC occupation code and task ID and preserves task text, Core/Supplemental designation, incumbent response count, update date, domain source, rating scale ID/name, category, value, sample size, standard error, confidence bounds and suppression flag. Raw source and normalized snapshot checksums are recorded. The snapshot is not bundled into the application.
+
+O*NET 31.1 lists 18,838 task statements and 165,780 task ratings. Core tasks meet O*NET relevance and importance criteria; Supplemental tasks are less relevant and/or important. Original rating scales are preserved, not converted into task time shares, AI exposure, robotics exposure, automation probabilities or displacement rates. Low-precision/suppression flags remain explicit.
+
+**Geographic and classification limitation:** O*NET is a U.S.-focused occupational taxonomy. O*NET-SOC codes are not ISCO-08 codes. No automatic crosswalk is applied and U.S. task profiles are not assumed to represent every country. A separately versioned many-to-many crosswalk with provenance, direction, match confidence and unmatched coverage is required before joining O*NET task evidence to ILOSTAT ISCO-08 employment distributions.
+
+The downloadable O*NET database files are CC BY 4.0. Attribute the O*NET 31.1 Database and the U.S. Department of Labor, Employment and Training Administration, link the license and disclose modifications. Official sources: https://www.onetcenter.org/database.html and https://www.onetcenter.org/db_releases.html.

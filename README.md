@@ -89,3 +89,8 @@ See [data acquisition and calibration](data/README.md) for the WDI, UN WPP and I
 
 
 Poverty reporting distinguishes a threshold-based headcount from a continuous poverty gap (average normalized shortfall below the synthetic consumption-index threshold of 30). Neither is a measured real-world poverty rate.
+
+
+### Occupational task evidence
+
+Download O*NET 31.1 task statements and ratings with `npm run data:fetch:onet`. This preserves source task/rating data and classification provenance; it does not change the simulator's synthetic task-exposure assumptions. See [data acquisition and calibration](data/README.md#onet-task-evidence-snapshot).
