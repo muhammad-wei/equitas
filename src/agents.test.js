@@ -29,6 +29,17 @@ test("initializes all eight SPEC agent categories with stable identities", () =>
   assert.equal(state.firms.length, sectors.length * 2);
   assert.equal(state.workers.length, sectors.length * households.length);
   assert.equal(state.households.length, households.length * 3);
+  const workerMassByGroup = Object.fromEntries(households.map(group => [
+    group.id,
+    state.workers.filter(worker => worker.groupId === group.id)
+      .reduce((total, worker) => total + worker.populationWeight, 0)
+  ]));
+  for (const group of households) {
+    assert.ok(Math.abs(workerMassByGroup[group.id] - group.populationShare) < 1e-10,
+      "regional worker mass should reconcile to each household group's population share");
+  }
+  assert.ok(Math.abs(state.workers.reduce((total, worker) => total + worker.populationWeight, 0) - 1) < 1e-10);
+
   assert.deepEqual(
     [...new Set(state.workers.map(worker => worker.groupId))].sort(),
     households.map(group => group.id).sort()
@@ -396,4 +407,77 @@ test("task-aware displacement responds to sector complementarity and decomposes 
     assert.ok(Math.abs(Object.values(worker.taskDisplacementByFamily)
       .reduce((total, value) => total + value, 0) - worker.displacement) < 1e-10);
   }
+});
+
+
+test("cross-sector mobility conserves household-group labor mass and responds to labor demand", () => {
+  const initial = initializeRegionalAgents({ id: "test" }, sectors, households);
+  const source = {
+    ...initial.workers.find(worker => worker.sectorId === "manufacturing" && worker.groupId === "lowWealth"),
+    employment: 0.15,
+    retrainingAccess: 1,
+    jobSecurity: 0.20,
+    searchIntensity: 0.90,
+    skillProfile: {
+      routineCognitive: 0.78,
+      nonRoutineCognitive: 0.82,
+      interpersonal: 0.80,
+      routineManual: 0.68,
+      physicalMaintenance: 0.88
+    }
+  };
+  const destination = {
+    ...initial.workers.find(worker => worker.sectorId === "services" && worker.groupId === "lowWealth"),
+    employment: 0.82
+  };
+  const state = { ...initial, workers: [source, destination] };
+  const mobilityContext = {
+    ...context,
+    config: { ...config, taskSubstitution: 1 },
+    sectors: [
+      {
+        sector: { ...sectors[0], aiExposure: 0.98, complementarity: 0.04 },
+        feasibility: 0.8, adoption: 0.95
+      },
+      {
+        sector: { ...sectors[1], aiExposure: 0.05, complementarity: 0.92 },
+        feasibility: 0.8, adoption: 0.95
+      }
+    ]
+  };
+  const result = stepRegionalAgents(state, mobilityContext);
+  const movedSource = result.state.workers.find(worker => worker.sectorId === "manufacturing");
+  const movedDestination = result.state.workers.find(worker => worker.sectorId === "services");
+
+  assert.ok(result.laborMarket.crossSectorTransitionMass > 0,
+    "a highly exposed, unemployed cohort should move toward stronger destination demand");
+  assert.ok(movedSource.populationWeight < source.populationWeight);
+  assert.ok(movedDestination.populationWeight > destination.populationWeight);
+  assert.ok(movedSource.populationWeight >= 0 && movedDestination.populationWeight >= 0);
+  assert.ok(Math.abs(
+    movedSource.populationWeight + movedDestination.populationWeight -
+    source.populationWeight - destination.populationWeight
+  ) < 1e-10);
+  assert.ok(result.laborMarket.crossSectorTransitionRate > 0 &&
+    result.laborMarket.crossSectorTransitionRate <= 0.05);
+  assert.ok(result.laborMarket.groupCrossSectorTransitionRates.lowWealth > 0);
+  assert.ok(result.laborMarket.crossSectorFlows["manufacturing->services"] > 0);
+  assert.ok(movedDestination.crossSectorInflowMass > 0);
+  assert.ok(movedDestination.averageTransitionCost >= 0 &&
+    movedDestination.averageTransitionCost <= 1);
+});
+
+test("cross-sector mobility does not manufacture mass when the destination cohort is unavailable", () => {
+  const initial = initializeRegionalAgents({ id: "test" }, sectors, households);
+  const onlySource = {
+    ...initial.workers.find(worker => worker.sectorId === "manufacturing"),
+    populationWeight: 0.4,
+    employment: 0.1,
+    retrainingAccess: 1,
+    displacement: 0.9
+  };
+  const result = stepRegionalAgents({ ...initial, workers: [onlySource] }, context);
+  assert.equal(result.laborMarket.crossSectorTransitionMass, 0);
+  assert.equal(result.state.workers.length, 1);
+  assert.ok(result.state.workers[0].populationWeight >= 0);
 });

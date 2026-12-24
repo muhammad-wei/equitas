@@ -238,6 +238,9 @@ test("regional labor matching reconciles employment, wages, firm vacancies and h
       assert.ok(Math.abs(region.employmentRatio + region.unemploymentRate - 1) < 1e-10);
       assert.ok(labor.totalEmployment <= labor.totalSupply + 1e-9);
       assert.ok(labor.totalWageBill >= 0);
+      assert.ok(Number.isFinite(labor.crossSectorTransitionRate) &&
+        labor.crossSectorTransitionRate >= 0 && labor.crossSectorTransitionRate <= 0.05);
+      assert.ok(labor.crossSectorTransitionMass >= 0);
       for (const sector of region.sectors) {
         assert.ok(sector.employmentRate >= 0 && sector.employmentRate <= 1);
         assert.ok(sector.laborFulfillmentRate >= 0 && sector.laborFulfillmentRate <= 1);
@@ -249,6 +252,9 @@ test("regional labor matching reconciles employment, wages, firm vacancies and h
         const transitionRate = labor.groupJobToJobTransitionRates[group.id];
         assert.ok(Number.isFinite(transitionRate) && transitionRate >= 0 && transitionRate <= 1,
           "group-level job-to-job transition rate must be finite and bounded");
+        const crossSectorRate = labor.groupCrossSectorTransitionRates[group.id];
+        assert.ok(Number.isFinite(crossSectorRate) && crossSectorRate >= 0 && crossSectorRate <= 0.05,
+          "group-level cross-sector transition rate must be finite and bounded");
       }
     }
   }
