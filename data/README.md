@@ -116,6 +116,34 @@ Official source and licence:
 - UN WPP 2024 downloads and corrections: https://population.un.org/wpp/assets/downloads.json
 - Data are made available under CC BY 3.0 IGO. Cite the UN Population Division and preserve the source/revision, update and transformation metadata when reusing the dataset.
 
+## ILOSTAT occupation-by-industry snapshot
+
+Requirements: Node.js 22 or newer.
+
+```bash
+npm run data:fetch:ilostat -- --from=2015 --to=2024
+```
+
+For a smaller country subset or a local source file:
+
+```bash
+npm run data:fetch:ilostat -- --from=2015 --to=2024 --countries=USA,CHN,IND
+npm run data:fetch:ilostat -- --input=data/raw/EMP_TEMP_SEX_OCU_EC2_NB_A.csv.gz --from=2015 --to=2024
+```
+
+The importer uses ILOSTAT's annual national-source employment by sex, occupation and economic activity (ISIC Rev.4 level 2) table, dataset code EMP_TEMP_SEX_OCU_EC2_NB_A. The ILO bulk catalogue listed approximately 3.54 million source rows across 135 reference areas for this joint table on 22 December 2026. Values remain in the source unit of thousands of employed persons.
+
+The importer retains total-sex (SEX_T) observations, one-digit ISCO-08 major groups, ISIC Rev.4 two-digit divisions, source identifiers, observation status and classification/source notes. ISIC divisions are mapped transparently into Equitas's five broad sectors. The output reports sector employment totals, classified occupation mass and their coverage ratio when the source provides a sector denominator. Occupation shares are normalized only over the included ISCO-08 major groups; sector shares are calculated only over observed mapped sectors. Neither is silently presented as complete national employment composition.
+
+Unsupported ISCO-88 / ISIC Rev.3 classifications are excluded and counted in diagnostics rather than force-converted. Missing values remain missing. Equitas performs no interpolation or imputation. Raw-source and normalized-snapshot checksums are recorded.
+
+This snapshot is a separate research input and is not automatically applied to the simulator. Country/year/source selection, classification-vintage harmonization, coverage gates and comparison against independent totals must be reviewed before applying these observations to the model's five sector shares or worker profiles. National-source observations must also remain distinct from ILO modelled estimates (for example, EMP_2EMP_SEX_OCU_NB_A); those source classes must not be blended without a declared hierarchy.
+
+The ILO warns that national definitions, age coverage, armed-forces treatment, reporting frequency and classification revisions can affect international and time-series comparability. Source, status, notes and classification are retained so later calibration can screen these differences.
+
+Official sources: ILOSTAT bulk downloads (https://ilostat.ilo.org/data/bulk/), ILOSTAT data tools (https://ilostat.ilo.org/data/), ISCO-08 and ISIC Rev.4 classification documentation.
+
+
 ## Research safeguard
 
 Do not interpret the calibration year as a forecast starting date if the input dataset's year coverage differs. Preserve the raw snapshot, source metadata, transformations, country classification vintage and code commit for any research run. Calibration improves the starting conditions; it does not prove that structural equations or future mechanisms are valid.

@@ -10,7 +10,8 @@
     "test": "node --test",
     "data:fetch:wdi": "node scripts/fetch-world-bank-data.mjs",
     "deploy:dry-run": "wrangler deploy --dry-run",
-    "data:fetch:wpp": "node scripts/fetch-un-wpp-age-sex.mjs"
+    "data:fetch:wpp": "node scripts/fetch-un-wpp-age-sex.mjs",
+    "data:fetch:ilostat": "node scripts/fetch-ilostat-occupational-data.mjs"
   },
   "dependencies": {
     "three": "^0.182.0",

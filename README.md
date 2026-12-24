@@ -23,6 +23,7 @@ Equitas is an exploratory simulator for studying how AI, robotics, population ch
 - Long-form CSV export with calibration/source and parameter provenance labels.
 - Optional World Bank WDI snapshot import with explicit coverage checks, income-group mapping and no silent imputation.
 - Optional UN WPP 2024 age-by-sex snapshot import, including the official January 2026 Togo correction; when loaded, 21 five-year male/female cohorts drive age transitions and a source-calibrated crude-mortality baseline, while WDI supplies total population and macro indicators.
+- An ILOSTAT occupation-by-industry research-data importer that preserves national-source employment by ISCO-08 major group and ISIC Rev.4 industry, maps industries to the five model sectors, measures classification coverage and retains source/status metadata. The resulting snapshot is not yet applied to model parameters.
 - A regional age/sex population pyramid that follows the selected archetype and simulation year, exposing the detailed WPP cohorts used by the model.
 - Retrospective demographic-only backtest against annual WDI population, births and deaths, with migration/statistical-revision residuals reported rather than fitted.
 - Seven-objective Pareto-frontier explorer across all 14 scenario presets.
@@ -46,6 +47,7 @@ npm run build
 npm run deploy:dry-run
 npm run data:fetch:wdi -- --from=2000 --to=2024
 npm run data:fetch:wpp -- --year=2023
+npm run data:fetch:ilostat -- --from=2015 --to=2024
 ```
 
 ## Cloudflare deployment
@@ -83,7 +85,7 @@ Equitas must not assume that automation, population decline, redistribution, pub
 
 ## Data and provenance
 
-See [data acquisition and calibration](data/README.md) for the WDI and UN WPP importers, source vintages, grouping rules, coverage thresholds and limitations. Raw snapshots are not committed by default; archive exact data versions for reproducible research.
+See [data acquisition and calibration](data/README.md) for the WDI, UN WPP and ILOSTAT importers, source vintages, grouping rules, coverage thresholds and limitations. Raw snapshots are not committed by default; archive exact data versions for reproducible research.
 
 
 Poverty reporting distinguishes a threshold-based headcount from a continuous poverty gap (average normalized shortfall below the synthetic consumption-index threshold of 30). Neither is a measured real-world poverty rate.

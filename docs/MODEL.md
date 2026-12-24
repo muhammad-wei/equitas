@@ -201,6 +201,12 @@ A job-to-job transition is recorded only when the representative was employed by
 
 This is an explicit, deterministic within-sector employer-matching approximation, not an empirically calibrated search-and-matching model. It does not yet model observed vacancy posting histories, credential requirements, commuting, negotiated contracts or measured worker-flow data. Search, retention and employer-transition parameters remain synthetic. The resulting rate is a conditional model diagnostic, not an estimate of real-world labor turnover.
 
+### Occupational and industry evidence (acquisition only)
+
+The optional ILOSTAT importer uses national-source annual employment by sex, occupation and economic activity at ISIC Rev.4 level 2 (EMP_TEMP_SEX_OCU_EC2_NB_A). It retains total-sex observations, one-digit ISCO-08 major groups and ISIC Rev.4 two-digit divisions, preserves source identifiers and quality/status notes, and reports the share of sector employment represented by the included major groups when a source sector denominator exists. Values are retained in thousands of employed persons.
+
+The importer maps ISIC Rev.4 divisions to the model's five sectors but does not automatically alter simulation parameters. Country/source/time selection, completeness checks, source-vintage review and classification harmonization are required before empirical application. Unsupported ISCO-88 and ISIC Rev.3 rows are counted and excluded rather than force-mapped. National-source data are distinct from ILO's modelled estimates; modelled estimates must not be blended with national observations without an explicit source hierarchy.
+
 ### Synthetic occupation and task exposure
 
 The MVP maps each broad sector to one explicit representative occupation archetype: field operations, production/construction, infrastructure technician, digital/market services, or care/education. Each profile contains normalized weights over five task families (routine cognitive, non-routine cognitive, interpersonal, routine manual and physical maintenance). Task-family AI and robotics exposure and human-complementarity coefficients are transparent synthetic assumptions in `src/task-model.js`; these profiles are not observed occupational employment shares and must not be described as empirical occupation data.
@@ -223,7 +229,7 @@ These probabilities are used as deterministic expected transition intensities, n
 The following requirements remain open; items that are already present in the prototype are deliberately not repeated here:
 
 - Demographically and economically calibrated household, worker, firm, government, union, capital-owner and financial-agent populations. Current agents are deterministic representatives with synthetic behavioral coefficients.
-- Task- and occupation-level data, worker-to-job transitions, occupation switching, heterogeneous retraining and labor-market histories.
+- Reviewed application of occupation-by-industry evidence to model starting sector shares and worker profiles. The ILOSTAT importer now produces a separate evidence snapshot, but country/year/source selection, coverage gates and empirical parameter application remain outstanding.
 - A complete national-accounts and flow-of-funds system linking households, firms, banks, government and the external sector. Current firm and household balance sheets are simplified ledgers; mortgage lending is not matched to bank deposit creation or a complete creditor network.
 - Separate tax schedules, tax evasion, pension formulas, social-insurance cohorts, endogenous tax bases and a full fiscal reaction function.
 - Real price formation, inventories, trade balances, international capital and migration networks, credit constraints, maturity-specific debt contracts and financial-crisis dynamics.
@@ -256,7 +262,7 @@ The calibrated initial state uses source year 2024 by default for the 2025 simul
 
 CO2 per capita is retained in calibration metadata for later ecological modeling but is not yet fed into a carbon stock. If optional participation or energy series coverage is insufficient, the synthetic fallback is listed explicitly in the calibration metadata and UI status. The WDI net-migration reference is always kept out of the annual migration equation because the indicator is a five-year estimate. The labor-force participation series covers ages 15+; applying it to working-age stock is an approximation.
 
-The current output remains mixed calibrated/synthetic: AI capability and access, robotics, task exposure, five-sector output weights, four household-group weights, ownership allocation, taxes, transfers, policy response and most coefficients remain illustrative. Calibrated population and initial relative productivity do not validate the production or institutional equations.
+The current output remains mixed calibrated/synthetic: AI capability and access, robotics, task exposure, five-sector output weights, four household-group weights, ownership allocation, taxes, transfers, policy response and most coefficients remain illustrative. The ILOSTAT occupational pipeline is an acquisition step only and does not yet empirically calibrate sector weights, task profiles or mobility parameters. Calibrated population and initial relative productivity do not validate the production or institutional equations.
 
 ## 15. Version 0.4 scenario and uncertainty experiments
 

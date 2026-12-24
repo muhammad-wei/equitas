@@ -2679,7 +2679,7 @@ Acceptance:
 
 Deliverables:
 
-- Historical calibration.
+- Historical calibration, including reviewed occupational and industry distributions, source-vintage harmonization, occupation/task profile calibration and held-out labor-market validation.
 - Structural tests.
 - Extreme-condition tests.
 - Sensitivity reports.

@@ -4,6 +4,7 @@ import { createReadStream, createWriteStream } from "node:fs";
 import { access, mkdir, rm, stat, writeFile } from "node:fs/promises";
 import { createGunzip } from "node:zlib";
 import { dirname, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import {
@@ -194,7 +195,7 @@ async function main(argv = process.argv.slice(2)) {
   process.stdout.write(JSON.stringify(snapshot.metadata.diagnostics, null, 2) + "\n");
 }
 
-if (process.argv[1] && import.meta.url === new URL("file://" + resolve(process.argv[1])).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   main().catch(error => {
     process.stderr.write("ILOSTAT import failed: " + (error?.stack || error) + "\n");
     process.exitCode = 1;
