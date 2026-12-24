@@ -150,3 +150,18 @@ test("streaming CSV parser handles quoted commas, escaped quotes, CRLF and quote
     ["CHN", "Census", "ok"]
   ]);
 });
+
+
+test("ILOSTAT importer CLI validates year ranges and country filters", async () => {
+  const { parseArgs, buildSourceUrl } = await import("../scripts/fetch-ilostat-occupational-data.mjs");
+  const args = parseArgs(["--from=2018", "--to=2024", "--countries=usa,chn"], 2026);
+  assert.deepEqual(args.countries, ["USA", "CHN"]);
+  const url = new URL(buildSourceUrl(args));
+  assert.equal(url.searchParams.get("id"), "EMP_TEMP_SEX_OCU_EC2_NB_A");
+  assert.equal(url.searchParams.get("sex"), "SEX_T");
+  assert.equal(url.searchParams.get("timefrom"), "2018");
+  assert.equal(url.searchParams.get("timeto"), "2024");
+  assert.equal(url.searchParams.get("ref_area"), "USA CHN");
+  assert.throws(() => parseArgs(["--countries=USA,not-a-code"], 2026), /ISO3/);
+  assert.throws(() => parseArgs(["--from=2027"], 2026), /year range/);
+});
