@@ -363,20 +363,33 @@ function updateComposition(region){
   }
   const householdHost=$("household-summary");
   householdHost.replaceChildren();
+  const referenceRow=state.referenceRows[state.year-BASE_YEAR];
+  const referenceRegion=referenceRow?.regions.find(item=>item.id===region.id);
   for(const group of region.households){
     const row=document.createElement("div");
     row.className="household-row";
+    const main=document.createElement("div");
+    main.className="household-row-main";
     const name=document.createElement("span");
     name.textContent=group.name;
     const detail=document.createElement("strong");
     const shortfall=Math.max(0,region.povertyThreshold-group.consumptionIndex)/region.povertyThreshold;
-    const povertyLabel=shortfall>0
-      ? " · "+pct(shortfall)+" below threshold"
-      : " · above threshold";
-    detail.textContent=group.consumptionIndex.toFixed(1)+" consumption · "+pct(group.employmentRate)+
-      " employed"+povertyLabel+" · NW "+(Number.isFinite(group.netWorth)?group.netWorth.toFixed(1):"—")+
-      " · debt/assets "+(Number.isFinite(group.debtToAssets)?pct(group.debtToAssets):"—");
-    row.append(name,detail);
+    const povertyLabel=shortfall>0 ? " · "+pct(shortfall)+" below threshold" : " · above threshold";
+    detail.textContent=group.consumptionIndex.toFixed(1)+" consumption · "+pct(group.employmentRate)+" employed"+povertyLabel+" · NW "+(Number.isFinite(group.netWorth)?group.netWorth.toFixed(1):"—")+" · debt/assets "+(Number.isFinite(group.debtToAssets)?pct(group.debtToAssets):"—");
+    main.append(name,detail);
+    row.append(main);
+    const referenceGroup=referenceRegion?.households.find(item=>item.id===group.id);
+    if(referenceGroup){
+      const comparison=document.createElement("small");
+      comparison.className="household-row-comparison";
+      const consumptionDelta=group.consumptionIndex-referenceGroup.consumptionIndex;
+      const employmentDelta=group.employmentRate-referenceGroup.employmentRate;
+      const signed=value=>(value>0?"+":"")+value.toFixed(1);
+      comparison.textContent="vs "+state.referenceScenario+" · consumption "+signed(consumptionDelta)+" · employment "+signed(employmentDelta*100)+" pp";
+      comparison.classList.toggle("favorable",consumptionDelta>1e-8);
+      comparison.classList.toggle("unfavorable",consumptionDelta< -1e-8);
+      row.append(comparison);
+    }
     householdHost.append(row);
   }
 }

@@ -104,3 +104,12 @@ test("poverty gap tile discloses its synthetic threshold and non-empirical meani
   assert.match(main, /Poverty gap · headcount "\+pct\(row\.povertyRate\)/);
   assert.match(main, /row\.povertyGap/);
 });
+
+
+test("household panel compares each group's consumption and employment with the selected reference path", () => {
+  assert.match(main, /const referenceRow=state\\.referenceRows\\[state\\.year-BASE_YEAR\\]/);
+  assert.match(main, /consumption \\"\\+signed\\(consumptionDelta\\)/);
+  assert.match(main, /employment \\"\\+signed\\(employmentDelta\\*100\\)\\+\\" pp\\"/);
+  assert.match(css, /\\.household-row-comparison\\.favorable/);
+  assert.match(css, /\\.household-row-comparison\\.unfavorable/);
+});

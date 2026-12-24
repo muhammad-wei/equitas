@@ -23,8 +23,12 @@
 .sector-detail{font:9px 'DM Mono',monospace;color:var(--mint);text-align:right}
 .sector-bar{grid-column:1/-1;height:4px;background:#1a2939;border-radius:4px;overflow:hidden}
 .sector-bar i{display:block;height:100%;background:linear-gradient(90deg,#397b76,#86d8ba);border-radius:4px}
-.household-row{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid #1c2b3d}
-.household-row strong{font:500 9px 'DM Mono',monospace;color:#d9e5ee;text-align:right}
+.household-row{display:grid;gap:4px;padding:7px 0;border-bottom:1px solid #1c2b3d}
+.household-row-main{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.household-row-main strong{font:500 9px 'DM Mono',monospace;color:#d9e5ee;text-align:right}
+.household-row-comparison{font:9px 'DM Mono',monospace;color:#8fa4b8;text-align:right}
+.household-row-comparison.favorable{color:var(--mint)}
+.household-row-comparison.unfavorable{color:#f09a78}
 .metric-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 .metric-name{white-space:normal;min-height:20px;line-height:1.4}
 @media(max-width:1400px){.metric-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
