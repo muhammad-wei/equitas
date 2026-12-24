@@ -671,6 +671,9 @@ function matchWorkersToFirms(workers, firms, sectors, bargainingPower, mobilityD
       averageHumanComplementarity: weightedMean(pool, worker => worker.humanComplementarity, worker => worker.populationWeight),
       averageGrossTaskDisplacement: weightedMean(pool, worker => worker.grossTaskDisplacement ?? 0, worker => worker.populationWeight),
       averageTaskDisplacement: weightedMean(pool, worker => worker.displacement ?? 0, worker => worker.populationWeight),
+      averageTransitionCost: weightedMean(
+        pool, worker => worker.averageTransitionCost ?? 0, worker => worker.crossSectorInflowMass ?? 0
+      ),
       crossSectorInflowMass: sum(pool, worker => worker.crossSectorInflowMass ?? 0),
       crossSectorOutflowMass: sum(pool, worker => worker.crossSectorOutflowMass ?? 0),
       demandRatio: supply > 0 ? initialDemand / supply : 0,
@@ -734,6 +737,9 @@ function matchWorkersToFirms(workers, firms, sectors, bargainingPower, mobilityD
     averageHumanComplementarity: weightedMean(workers, worker => worker.humanComplementarity ?? 0, worker => worker.populationWeight),
     averageGrossTaskDisplacement: weightedMean(workers, worker => worker.grossTaskDisplacement ?? 0, worker => worker.populationWeight),
     averageTaskDisplacement: weightedMean(workers, worker => worker.displacement ?? 0, worker => worker.populationWeight),
+    averageTransitionCost: weightedMean(
+      workers, worker => worker.averageTransitionCost ?? 0, worker => worker.crossSectorInflowMass ?? 0
+    ),
     wageIndex: clamp((totalEmployment > 0 ? totalWageBill / totalEmployment : 0) / 1.5),
     vacancyRate: totalDemand > 0 ? clamp(Math.max(0, totalDemand - totalEmployment) / totalDemand) : 0,
     totalSupply,
@@ -1350,6 +1356,7 @@ export function stepRegionalAgents(previous, context) {
       workerJobToJobTransitionRate: laborMarket.jobToJobTransitionRate,
       workerCrossSectorTransitionRate: laborMarket.crossSectorTransitionRate,
       workerCrossSectorTransitionMass: laborMarket.crossSectorTransitionMass,
+      workerAverageTransitionCost: laborMarket.averageTransitionCost,
       workerAiTaskExposure: laborMarket.averageAiTaskExposure,
       workerRobotTaskExposure: laborMarket.averageRobotTaskExposure,
       workerHumanComplementarity: laborMarket.averageHumanComplementarity,
