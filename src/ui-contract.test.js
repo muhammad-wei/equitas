@@ -98,7 +98,9 @@ test("mobile trajectory chart fills its responsive plot area", () => {
 });
 
 
-test("poverty tile discloses its synthetic threshold and non-empirical meaning", () => {
-  assert.match(html, /synthetic index 30/);
-  assert.match(main, /Below synthetic consumption index "\+row\.povertyThreshold/);
+test("poverty gap tile discloses its synthetic threshold and non-empirical meaning", () => {
+  assert.match(html, /Population-weighted average shortfall below synthetic consumption index 30/);
+  assert.match(html, /POVERTY GAP PROXY/);
+  assert.match(main, /Poverty gap · headcount "\+pct\(row\.povertyRate\)/);
+  assert.match(main, /row\.povertyGap/);
 });
