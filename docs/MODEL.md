@@ -1,6 +1,6 @@
 # Equitas model notes
 
-**Implementation:** 0.10.0 hybrid SD–ABM prototype  
+**Implementation:** 0.10.1 hybrid SD–ABM prototype  
 **Simulation horizon:** 2025–2075  
 **Time step:** one year  
 **Spatial resolution:** three synthetic economic archetypes  
@@ -207,20 +207,20 @@ These probabilities are used as deterministic expected transition intensities, n
 
 ## 13. Important omissions and next stages
 
-Still not implemented:
+The following requirements remain open; items that are already present in the prototype are deliberately not repeated here:
 
-- Demographically and economically calibrated micro-level household, worker, firm, government, union, capital-owner and financial agent populations; the current layer uses a small deterministic representative population.
-- Ten-sector extension and explicit international trade, capital flows and migration networks.
-- Task/occupation-level data and heterogeneous worker retraining/reemployment.
-- A complete national-accounts flow-of-funds system.
-- Separate tax schedules, tax evasion, fiscal rules, pension formulas and social-insurance cohorts.
-- Real price formation, housing, credit and household balance sheets.
-- Physical energy, mineral, carbon, water and compute stock-flow models.
-- Shocks with duration/recovery and stochastic innovation.
-- Full agent negotiation, matching markets, endogenous price formation, maturity-specific debt contracts, creditor recovery and workout negotiations, and explicit agent-to-agent networks.
-- Factorial experiments, Monte Carlo, Latin-hypercube sampling, sensitivity analysis and uncertainty intervals.
-- Pareto-frontier comparison and user-defined welfare weights.
-- Historical calibration, back-testing, held-out validation, and a provenance-controlled real data pipeline.
+- Demographically and economically calibrated household, worker, firm, government, union, capital-owner and financial-agent populations. Current agents are deterministic representatives with synthetic behavioral coefficients.
+- Task- and occupation-level data, worker-to-job transitions, occupation switching, heterogeneous retraining and labor-market histories.
+- A complete national-accounts and flow-of-funds system linking households, firms, banks, government and the external sector. Current firm and household balance sheets are simplified ledgers; mortgage lending is not matched to bank deposit creation or a complete creditor network.
+- Separate tax schedules, tax evasion, pension formulas, social-insurance cohorts, endogenous tax bases and a full fiscal reaction function.
+- Real price formation, inventories, trade balances, international capital and migration networks, credit constraints, maturity-specific debt contracts and financial-crisis dynamics.
+- Physical energy, mineral, water, land, carbon and compute stock-flow models, including generation technologies, storage, grids, supply-chain bottlenecks and rebound effects.
+- Duration- and recovery-based shocks, stochastic innovation, stochastic agent events and stochastic simulation runs. Current Latin-hypercube draws represent parameter uncertainty only.
+- Full agent negotiation, explicit agent-to-agent networks, supplier/customer relationships, legal enforcement, creditor recovery and workout negotiations.
+- Factorial experiment orchestration and Monte Carlo treatment of structural uncertainty. The current application already includes fourteen deterministic presets, counterfactual comparisons, one-factor sensitivity, reproducible Latin-hypercube parameter draws and a seven-objective Pareto comparison.
+- Historical calibration and held-out validation of the economic, AI/robotics, ownership, labor, fiscal, institutional and welfare mechanisms. The current retrospective check is limited to demographic accounting.
+
+The next development sequence is to strengthen structural and extreme-condition tests, improve demographic and agent calibration, introduce controlled shocks and factorial experiments, and only then expand historical validation. Passing software invariants does not establish empirical validity.
 
 Do not use this prototype to rank real countries, recommend a particular tax or ownership regime, or forecast future prosperity. Its purpose is to make assumptions visible and allow conditional experiments that later versions can calibrate and test.
 

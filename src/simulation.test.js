@@ -379,3 +379,126 @@ test("household distribution exposes each group's poverty shortfall against the 
     }
   }
 });
+
+
+test("extreme but UI-valid control bundles preserve regional, fiscal and household invariants", () => {
+  const configurations = [
+    {
+      name: "high automation, scarce energy and concentrated ownership",
+      config: {
+        ...DEFAULTS,
+        aiGrowth: 18, robotics: 15, redistribution: 0, bargaining: 0,
+        fertility: -1.2, migration: -3, taskSubstitution: 1,
+        capitalTax: 0, inheritanceTax: 0, ubi: 0, consumptionPropensity: 30,
+        publicServices: 0, employeeOwnership: 0, capitalMobility: 100,
+        institutionalLag: 2, energyConstraint: 40, lobbyingIntensity: 100,
+        demandFeedback: 25
+      }
+    },
+    {
+      name: "shared automation gains, strong services and high demand",
+      config: {
+        ...DEFAULTS,
+        aiGrowth: 18, robotics: 15, redistribution: 100, bargaining: 100,
+        fertility: 1, migration: 3, taskSubstitution: 0.1,
+        capitalTax: 60, inheritanceTax: 60, ubi: 30, consumptionPropensity: 100,
+        publicServices: 40, employeeOwnership: 50, capitalMobility: 0,
+        institutionalLag: 25, energyConstraint: 120, lobbyingIntensity: 0,
+        demandFeedback: 175
+      }
+    }
+  ];
+
+  for (const { name, config } of configurations) {
+    const rows = runSimulation(config);
+    assert.equal(rows.length, END_YEAR - BASE_YEAR + 1, name);
+    for (let index = 0; index < rows.length; index++) {
+      const row = rows[index];
+      assert.ok(Number.isFinite(row.population) && row.population > 0, name + " global population");
+      assert.ok(Number.isFinite(row.gdp) && row.gdp > 0, name + " global output");
+      assert.ok(Number.isFinite(row.povertyGap) && row.povertyGap >= 0 && row.povertyGap <= 1,
+        name + " global poverty gap");
+      assert.ok(Number.isFinite(row.employmentRate) && row.employmentRate >= 0 && row.employmentRate <= 1,
+        name + " global employment");
+      const regionalPopulation = row.regions.reduce((total, region) => total + region.population, 0);
+      assert.ok(Math.abs(regionalPopulation - row.population) < 1e-7, name + " regional population reconciliation");
+
+      for (const region of row.regions) {
+        assert.ok(region.population > 0 && Number.isFinite(region.gdp) && region.gdp > 0,
+          name + " regional stocks and output");
+        assert.ok(Number.isFinite(region.debt) && region.debt >= 0, name + " public debt");
+        assert.ok(Math.abs(region.fiscalBalance -
+          (region.governmentRevenue - region.governmentExpenditure)) < 1e-7,
+        name + " fiscal identity");
+        assert.ok(Math.abs(region.employeeOwnership + region.publicOwnership +
+          region.privateOwnership - 100) < 1e-7, name + " ownership shares");
+
+        const populationShare = region.households.reduce((total, group) => total + group.populationShare, 0);
+        const laborIncomeShare = Object.values(region.laborMarket.groupLaborIncomeShares)
+          .reduce((total, share) => total + share, 0);
+        assert.ok(Math.abs(populationShare - 1) < 1e-10, name + " household population shares");
+        assert.ok(Math.abs(laborIncomeShare - 1) < 1e-8, name + " household labor-income shares");
+
+        for (const group of region.households) {
+          for (const key of ["incomeIndex", "disposableIncomeIndex", "consumptionIndex",
+            "netWorth", "totalAssets", "totalDebt", "debtToAssets", "employmentRate"]) {
+            assert.ok(Number.isFinite(group[key]), name + " household " + group.id + " " + key);
+          }
+          assert.ok(group.consumptionIndex >= 0 && group.totalAssets >= 0 && group.totalDebt >= 0,
+            name + " nonnegative household values");
+          assert.ok(group.employmentRate >= 0 && group.employmentRate <= 1,
+            name + " household employment bounds");
+        }
+
+        for (const household of region.agents.households) {
+          assert.ok(household.liquidAssets >= 0 && household.housingAssets >= 0 &&
+            household.housingDebt >= 0 && household.consumerDebt >= 0,
+          name + " nonnegative household balance-sheet components");
+          assert.ok(Math.abs(household.netWorth -
+            (household.liquidAssets + household.housingAssets -
+              household.housingDebt - household.consumerDebt)) < 1e-7,
+          name + " household balance-sheet identity");
+          assert.ok(Math.abs(household.netWorthChange -
+            (household.savingsFlow + household.housingCapitalGain)) < 1e-7,
+          name + " household net-worth flow identity");
+        }
+
+        for (const firm of region.agents.firms) {
+          assert.ok(firm.capitalStock >= 0 && firm.cash >= 0 && firm.debt >= 0,
+            name + " nonnegative firm balance-sheet components");
+          assert.ok(Math.abs(firm.equity -
+            (firm.capitalStock + firm.cash - firm.debt)) < 1e-7,
+          name + " firm balance-sheet identity");
+        }
+      }
+
+      if (index > 0) {
+        const prior = rows[index - 1];
+        const expectedPopulation = prior.population + row.flows.births -
+          row.flows.deaths + row.flows.netMigration;
+        assert.ok(Math.abs(row.population - expectedPopulation) < 1e-6,
+          name + " population stock-flow identity in " + row.year);
+      }
+    }
+  }
+});
+
+test("automation ownership contrasts remain visible in each economic archetype", () => {
+  const concentrated = runSimulation(scenarioConfig("agi_concentrated")).at(-1);
+  const shared = runSimulation(scenarioConfig("agi_shared")).at(-1);
+  assert.equal(concentrated.regions.length, 3);
+  assert.equal(shared.regions.length, 3);
+
+  for (let index = 0; index < concentrated.regions.length; index++) {
+    const concentratedRegion = concentrated.regions[index];
+    const sharedRegion = shared.regions[index];
+    const differences = concentratedRegion.households.map(group => {
+      const comparison = sharedRegion.households.find(item => item.id === group.id);
+      assert.ok(comparison, "matching household group should exist in the shared-gains path");
+      return Math.abs(group.consumptionIndex - comparison.consumptionIndex);
+    });
+    assert.ok(differences.filter(delta => delta > 1e-6).length >= 2,
+      "ownership regime should produce group-level consumption differences in " +
+        concentratedRegion.id);
+  }
+});

@@ -75,11 +75,11 @@ Equitas must not assume that automation, population decline, redistribution, pub
 
 ## Roadmap
 
-1. Validate and archive reviewed WDI/WPP source vintages; add age-specific fertility schedules and life-table mortality sensitivity.
-2. Expand and calibrate the representative agent populations and labor market; add job-to-job transitions, occupation-level matching, empirically constrained firm entry/exit, richer bargaining and policy decisions.
-3. Add factor interactions, stochastic shocks, Monte Carlo structural uncertainty and controlled counterfactual experiments.
-4. Add a multi-objective dashboard, vulnerability-group analysis and Pareto-frontier exploration.
-5. Extend demographic backtesting with source-vintage sensitivity and held-out checks; separately develop historical validation for the full economic model before any real-world policy interpretation.
+1. Archive reviewed WDI/WPP source vintages and checksums; add age-specific fertility schedules, life-table mortality and demographic source-vintage sensitivity.
+2. Expand and calibrate representative agent populations and labor markets; add job-to-job transitions, occupation-level matching, empirically constrained firm entry/exit, richer bargaining and policy decisions.
+3. Add controlled factorial experiments, duration/recovery-based shocks, stochastic simulation and Monte Carlo treatment of structural uncertainty; keep these distinct from existing parameter-only Latin-hypercube draws.
+4. Reconcile household, firm, bank and government balance sheets into a complete national-accounts flow-of-funds framework; extend the energy/resource model with physical constraints.
+5. Develop held-out historical validation for production, AI/robotics adoption, ownership, labor, fiscal, institutional and welfare mechanisms. The current demographic backtest must remain clearly separated from validation of the full economic model.
 
 ## Data and provenance
 
