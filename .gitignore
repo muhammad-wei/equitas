@@ -12,3 +12,8 @@ dist/
 
 # Downloaded and normalized occupational crosswalk source files
 /data/raw/occupation-crosswalk-sources/
+
+# Local Python research-data preparation environment
+.venv-data/
+__pycache__/
+*.py[cod]
