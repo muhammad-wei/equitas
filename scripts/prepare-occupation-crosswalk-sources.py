@@ -22,8 +22,8 @@ DEFAULT_OUTPUT = ROOT / "data" / "raw" / "occupation-crosswalk-sources"
 
 SOURCES = {
     "onet": {
-        "url": "https://www.onetcenter.org/taxonomy/2019/soc/2019_to_SOC_Crosswalk.csv?fmt=csv",
-        "filename": "onet_soc2019_to_soc2018.csv",
+        "url": "https://www.onetcenter.org/taxonomy/2019/soc/2019_to_SOC_Crosswalk.xlsx?fmt=xlsx",
+        "filename": "onet_soc2019_to_soc2018.xlsx",
     },
     "bls": {
         "url": "https://www.bls.gov/soc/2018/soc_2010_to_2018_crosswalk.xlsx",
@@ -63,7 +63,8 @@ def download(url: str, destination: Path, refresh: bool = False) -> dict:
     request = urllib.request.Request(
         url,
         headers={
-            "User-Agent": "Equitas research data preparation/1.0",
+            "User-Agent": "Mozilla/5.0 (compatible; Equitas research data preparation/1.0)",
+            "Referer": "https://www.onetcenter.org/crosswalks.html",
             "Accept": "text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/zip,*/*",
         },
     )
@@ -133,6 +134,58 @@ def read_onet_csv(source: Path, destination: Path) -> int:
         raise ValueError(
             f"Expected the documented 1,016 O*NET-SOC 2019 rows, found {len(rows)}. "
             "Inspect the source release before proceeding."
+        )
+    write_csv(destination, list(aliases), rows)
+    return len(rows)
+
+
+def read_onet_xlsx(source: Path, destination: Path) -> int:
+    try:
+        from openpyxl import load_workbook
+    except ImportError as exc:
+        raise RuntimeError("Install data-preparation requirements: python -m pip install -r scripts/requirements-data.txt") from exc
+
+    aliases = {
+        "onet_soc_code": ("O*NET-SOC 2019 Code", "O*NET-SOC Code"),
+        "onet_soc_title": ("O*NET-SOC 2019 Title", "O*NET-SOC Title"),
+        "soc_2018_code": ("2018 SOC Code", "SOC 2018 Code"),
+        "soc_2018_title": ("2018 SOC Title", "SOC 2018 Title"),
+    }
+    workbook = load_workbook(source, read_only=True, data_only=True)
+    try:
+        match = None
+        for sheet in workbook.worksheets:
+            for row_number, cells in enumerate(sheet.iter_rows(min_row=1, max_row=40, values_only=True), start=1):
+                headers = [str(value).strip() if value is not None else "" for value in cells]
+                try:
+                    selected = {name: find_header(headers, names) for name, names in aliases.items()}
+                except ValueError:
+                    continue
+                index = {header: i for i, header in enumerate(headers)}
+                match = (sheet, row_number, {name: index[column] for name, column in selected.items()})
+                break
+            if match:
+                break
+        if not match:
+            raise ValueError("Could not identify the O*NET-SOC 2019 and SOC 2018 code/title columns.")
+        sheet, header_row, columns = match
+        rows = []
+        for values in sheet.iter_rows(min_row=header_row + 1, values_only=True):
+            record = {
+                name: code_from_cell(values[index] if index < len(values) else None)
+                for name, index in columns.items()
+            }
+            if not any(record.values()):
+                continue
+            if not record["onet_soc_code"] or not record["soc_2018_code"]:
+                raise ValueError(f"O*NET crosswalk row has a missing code: {record}")
+            rows.append(record)
+    finally:
+        workbook.close()
+    if len(rows) != 1016:
+        raise ValueError(
+            f"Expected the documented 1,016 O*NET-SOC 2019 rows, found {len(rows)}. "
+            "Inspect the downloaded source release before proceeding."
         )
     write_csv(destination, list(aliases), rows)
     return len(rows)
@@ -286,14 +339,17 @@ def prepare(output_dir: Path, refresh: bool = False) -> dict:
     source_paths = {}
     for name, info in SOURCES.items():
         path = output_dir / info["filename"]
-        downloaded[name] = download(info["url"], path, refresh)
+        try:
+            downloaded[name] = download(info["url"], path, refresh)
+        except Exception as exc:
+            raise RuntimeError(f"{name.upper()} source download failed: {exc}") from exc
         source_paths[name] = path
 
     onet_csv = output_dir / "onet-soc2019-to-soc2018.csv"
     bls_csv = output_dir / "soc2010-to-soc2018.csv"
     ibs_csv = output_dir / "soc2010-to-isco08.csv"
 
-    onet_count = read_onet_csv(source_paths["onet"], onet_csv)
+    onet_count = read_onet_xlsx(source_paths["onet"], onet_csv)
     bls_count = read_bls_xlsx(source_paths["bls"], bls_csv)
 
     with zipfile.ZipFile(source_paths["ibs"]) as archive:
