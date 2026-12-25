@@ -9,3 +9,6 @@ dist/
 /data/raw/*.csv.gz
 /data/raw/*.zip
 /data/raw/*.csv
+
+# Downloaded and normalized occupational crosswalk source files
+/data/raw/occupation-crosswalk-sources/

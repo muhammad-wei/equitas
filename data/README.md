@@ -173,4 +173,4 @@ The downloadable O*NET database files are CC BY 4.0. Attribute the O*NET 31.1 Da
 
 ## O*NET-SOC to ISCO-08 crosswalk
 
-See [crosswalk source preparation and interpretation](crosswalks/README.md). The BLS transition can be supplied from either Appendix A (2010→2018, reoriented pair-by-pair) or Appendix B (2018→2010); both preserve the BLS split/merge annotations. This separate research artifact is not automatically joined to ILOSTAT or the simulator.
+See [crosswalk source preparation and interpretation](crosswalks/README.md) for the automated Python downloader/normalizer and the many-to-many bridge builder. The BLS transition can be supplied from either Appendix A (2010→2018, reoriented pair-by-pair) or Appendix B (2018→2010); both preserve the BLS split/merge annotations. This separate research artifact is not automatically joined to ILOSTAT or the simulator.
