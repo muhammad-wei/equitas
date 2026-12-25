@@ -94,3 +94,7 @@ Poverty reporting distinguishes a threshold-based headcount from a continuous po
 ### Occupational task evidence
 
 Download O*NET 31.1 task statements and ratings with `npm run data:fetch:onet`. This preserves source task/rating data and classification provenance; it does not change the simulator's synthetic task-exposure assumptions. See [data acquisition and calibration](data/README.md#onet-task-evidence-snapshot).
+
+### Occupational classification bridge
+
+Build the provenance-preserving many-to-many O*NET-SOC 2019 to ISCO-08 bridge with `npm run data:build:occupation-crosswalk`. See [crosswalk source preparation](data/crosswalks/README.md).

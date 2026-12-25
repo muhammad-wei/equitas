@@ -354,3 +354,7 @@ The optional O*NET 31.1 snapshot is a research input, not a replacement for the 
 The model does not translate O*NET importance, relevance or frequency ratings into task-time weights or AI/robotics exposure. Such a transformation requires an explicit measurement model and validation; rating scales are not interchangeable with time allocation or automation probabilities. Existing five-family exposures and sector occupation profiles remain synthetic assumptions until a separately reviewed calibration method is implemented.
 
 O*NET-SOC and ISCO-08 are distinct classifications. No automatic crosswalk is applied. A future bridge must retain many-to-many matches, classification vintages, match direction, confidence/ambiguity and unmatched coverage. O*NET's U.S.-focused task data must not be presented as globally representative. ILOSTAT national-source employment distributions remain independent of O*NET task content until a validated join exists.
+
+## Occupational classification crosswalk boundary
+
+The optional O*NET-SOC 2019 to ISCO-08 bridge expands source-supported paths through SOC 2018 and SOC 2010 and retains BLS split/merge annotations. It does not assign probabilities or weights, average O*NET ratings, or redistribute U.S. task profiles into global labor markets. No task-based automation coefficient or employment distribution is calibrated from this bridge. Stage-level unmatched coverage and source checksums accompany downstream analysis.

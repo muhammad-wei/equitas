@@ -2763,3 +2763,7 @@ The final evaluation must answer three questions for every scenario:
 The project succeeds when it can demonstrate, transparently and reproducibly, how different assumptions produce different evolutionary trajectories, identify which mechanisms explain those differences, and establish which conclusions remain robust under uncertainty.
 
 **The model must discover conditional outcomes, not encode a predetermined future.**
+
+## Occupational classification bridge research requirement
+
+Preserve the full many-to-many O*NET-SOC 2019 → SOC 2018 → SOC 2010 → ISCO-08 mapping path, source versions, split/merge and partial mapping notes, unmatched coverage and raw-source checksums. Do not assign arbitrary mapping probabilities or treat path counts as employment weights. Transforming O*NET ratings into task-time shares or AI/robotics exposure requires a separate measurement model, validation and sensitivity analysis.

@@ -12,7 +12,8 @@
     "deploy:dry-run": "wrangler deploy --dry-run",
     "data:fetch:wpp": "node scripts/fetch-un-wpp-age-sex.mjs",
     "data:fetch:ilostat": "node scripts/fetch-ilostat-occupational-data.mjs",
-    "data:fetch:onet": "node scripts/fetch-onet-task-data.mjs"
+    "data:fetch:onet": "node scripts/fetch-onet-task-data.mjs",
+    "data:build:occupation-crosswalk": "node scripts/build-occupation-crosswalk.mjs"
   },
   "dependencies": {
     "three": "^0.182.0",

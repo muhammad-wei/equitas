@@ -170,3 +170,7 @@ O*NET 31.1 lists 18,838 task statements and 165,780 task ratings. Core tasks mee
 **Geographic and classification limitation:** O*NET is a U.S.-focused occupational taxonomy. O*NET-SOC codes are not ISCO-08 codes. No automatic crosswalk is applied and U.S. task profiles are not assumed to represent every country. A separately versioned many-to-many crosswalk with provenance, direction, match confidence and unmatched coverage is required before joining O*NET task evidence to ILOSTAT ISCO-08 employment distributions.
 
 The downloadable O*NET database files are CC BY 4.0. Attribute the O*NET 31.1 Database and the U.S. Department of Labor, Employment and Training Administration, link the license and disclose modifications. Official sources: https://www.onetcenter.org/database.html and https://www.onetcenter.org/db_releases.html.
+
+## O*NET-SOC to ISCO-08 crosswalk
+
+See [crosswalk source preparation and interpretation](crosswalks/README.md). This separate research artifact is not automatically joined to ILOSTAT or the simulator.
