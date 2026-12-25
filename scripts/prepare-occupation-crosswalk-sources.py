@@ -114,7 +114,7 @@ def read_onet_csv(source: Path, destination: Path) -> int:
         "onet_soc_code": ("O*NET-SOC 2019 Code", "O*NET-SOC Code"),
         "onet_soc_title": ("O*NET-SOC 2019 Title", "O*NET-SOC Title"),
         "soc_2018_code": ("2018 SOC Code", "SOC 2018 Code"),
-        "soc_2018_title": ("2018 SOC Title", "2018 SOC Title"),
+        "soc_2018_title": ("2018 SOC Title", "SOC 2018 Title"),
     }
     with source.open("r", encoding="utf-8-sig", newline="") as handle:
         reader = csv.DictReader(handle)

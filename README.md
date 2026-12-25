@@ -85,7 +85,7 @@ Equitas must not assume that automation, population decline, redistribution, pub
 
 ## Data and provenance
 
-See [data acquisition and calibration](data/README.md) for the WDI, UN WPP and ILOSTAT importers, source vintages, grouping rules, coverage thresholds and limitations. Raw snapshots are not committed by default; archive exact data versions for reproducible research.
+See [data acquisition and calibration](data/README.md) for the WDI, UN WPP, ILOSTAT and occupational crosswalk data pipelines, source vintages, grouping rules, coverage thresholds and limitations. Raw snapshots are not committed by default; archive exact data versions for reproducible research.
 
 
 Poverty reporting distinguishes a threshold-based headcount from a continuous poverty gap (average normalized shortfall below the synthetic consumption-index threshold of 30). Neither is a measured real-world poverty rate.

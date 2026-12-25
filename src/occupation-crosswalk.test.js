@@ -15,6 +15,11 @@ test("reorients the official BLS Appendix A SOC 2010 to 2018 table and preserves
  assert.equal(split.relation,"split");assert.equal(split.partial,true);
  assert.ok(rows.every(r=>r.sourceReference.includes("Appendix A")));
 });
+test("keeps IBS partial-match status unknown when the source does not specify it",()=>{
+ const rows=normalizeSoc2010Isco08([{soc_2010_code:"15-1252",isco08_code:"2512",relation:"source_defined",partial:""}]);
+ assert.equal(rows[0].partial,null);
+ assert.equal(rows[0].relation,"source_defined");
+});
 test("rejects malformed codes and duplicate mappings",()=>{assert.throws(()=>normalizeOnetSoc2018([{onet_soc_code:"bad",soc_2018_code:"15-1252"}]),/O\*NET-SOC code/);assert.throws(()=>normalizeSoc2010Isco08([{soc_2010_code:"15-1132",isco08_code:"2512"},{soc_2010_code:"15-1132",isco08_code:"2512"}]),/Duplicate/);});
 test("rejects synthetic path weights",()=>{const s=buildOccupationCrosswalk({onetToSoc2018:a,soc2018ToSoc2010:b,soc2010ToIsco08:c});s.paths[0].weighting="0.5";assert.throws(()=>validateOccupationCrosswalk(s),/invent confidence or weights/);});
 test("crosswalk CLI requires all source files and preserves output options",()=>{assert.throws(()=>parseArgs(["--onet-to-soc2018=a.csv"]),/All three/);const a=parseArgs(["--onet-to-soc2018=a.csv","--soc2018-to-soc2010=b.csv","--soc2010-to-isco08=c.csv","--output=out.json"]);assert.equal(a.onet,"a.csv");assert.equal(a.soc18,"b.csv");assert.equal(a.soc10,"c.csv");assert.equal(a.output,"out.json");const reverse=parseArgs(["--onet-to-soc2018=a.csv","--soc2010-to-soc2018=b.csv","--soc2010-to-isco08=c.csv"]);assert.equal(reverse.soc10to18,"b.csv");assert.throws(()=>parseArgs(["--onet-to-soc2018=a.csv","--soc2018-to-soc2010=b.csv","--soc2010-to-soc2018=c.csv","--soc2010-to-isco08=d.csv"]),/only one BLS/);});
