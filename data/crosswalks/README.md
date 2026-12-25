@@ -11,7 +11,7 @@ Build:
 ```bash
 npm run data:build:occupation-crosswalk -- \
   --onet-to-soc2018=data/raw/onet-soc2019-to-soc2018.csv \
-  --soc2018-to-soc2010=data/raw/soc2018-to-soc2010.csv \
+  --soc2010-to-soc2018=data/raw/soc2010-to-soc2018.csv \
   --soc2010-to-isco08=data/raw/soc2010-to-isco08.csv \
   --onet-snapshot=data/raw/onet-31.1-task-evidence.json
 ```
