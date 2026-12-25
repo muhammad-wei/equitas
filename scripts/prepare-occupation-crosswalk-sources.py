@@ -297,7 +297,7 @@ def prepare(output_dir: Path, refresh: bool = False) -> dict:
     bls_count = read_bls_xlsx(source_paths["bls"], bls_csv)
 
     with zipfile.ZipFile(source_paths["ibs"]) as archive:
-        candidates = [name for name in archive.namelist() if name.replace("\\\\", "/").lower().endswith("/soc10_isco08.dta") or name.replace("\\\\", "/").lower() == "soc10_isco08.dta"]
+        candidates = [name for name in archive.namelist() if name.replace("\\", "/").lower().endswith("/soc10_isco08.dta") or name.replace("\\", "/").lower() == "soc10_isco08.dta"]
         if len(candidates) != 1:
             raise ValueError(
                 "IBS source archive must contain exactly one soc10_isco08.dta; "
