@@ -297,7 +297,7 @@ def prepare(output_dir: Path, refresh: bool = False) -> dict:
     bls_count = read_bls_xlsx(source_paths["bls"], bls_csv)
 
     with zipfile.ZipFile(source_paths["ibs"]) as archive:
-        candidates = [name for name in archive.namelist() if name.lower().endswith("/soc10_isco08.dta") or name.lower() == "soc10_isco08.dta"]
+        candidates = [name for name in archive.namelist() if name.replace("\\\\", "/").lower().endswith("/soc10_isco08.dta") or name.replace("\\\\", "/").lower() == "soc10_isco08.dta"]
         if len(candidates) != 1:
             raise ValueError(
                 "IBS source archive must contain exactly one soc10_isco08.dta; "
@@ -305,11 +305,13 @@ def prepare(output_dir: Path, refresh: bool = False) -> dict:
             )
         dta_path = output_dir / "soc10_isco08.dta"
         dta_path.write_bytes(archive.read(candidates[0]))
+    dta_source = {"archiveMember": candidates[0], "bytes": dta_path.stat().st_size, "sha256": sha256_file(dta_path)}
 
     ibs_counts = read_ibs_dta(dta_path, ibs_csv)
     result = {
         "schemaVersion": "equitas-occupation-crosswalk-source-manifest-v1",
         "sources": downloaded,
+        "extractedSourceFiles": {"soc10_isco08.dta": dta_source},
         "normalizedOutputs": {
             "onet-soc2019-to-soc2018.csv": {"rows": onet_count, "sha256": sha256_file(onet_csv)},
             "soc2010-to-soc2018.csv": {"rows": bls_count, "sha256": sha256_file(bls_csv)},
