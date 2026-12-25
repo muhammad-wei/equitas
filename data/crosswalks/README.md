@@ -21,7 +21,13 @@ The script downloads the official O*NET-SOC 2019 → SOC 2018 CSV, the BLS SOC 2
 
 Outputs are written to `data/raw/occupation-crosswalk-sources/`, which is ignored by Git. `source-manifest.json` records all source URLs, byte counts, SHA-256 hashes and normalized row counts. The expected IBS reference diagnostics are 1,131 pairs, 839 SOC 2010 codes and 436 ISCO-08 unit groups; deviations are reported as warnings for inspection, not silently forced.
 
-After source preparation, build the mapping:
+After source preparation, build the mapping. To include the distinct occupations present in the O*NET 31.1 task snapshot as the coverage denominator, first fetch it:
+
+```bash
+npm run data:fetch:onet
+```
+
+The O*NET task snapshot is optional. If you do not download it, omit the final `--onet-snapshot=...` argument from the build command; the denominator will then use the 1,016 occupations in the O*NET-SOC 2019 crosswalk.
 
 ```bash
 npm run data:build:occupation-crosswalk -- \\
